@@ -1,0 +1,16 @@
+{
+  "name": "Axolotl.dl · Code Fauna",
+  "short_name": "Axolotl.dl",
+  "start_url": "/axolotl-dl/",
+  "scope": "/axolotl-dl/",
+  "display": "standalone",
+  "background_color": "#150d2c",
+  "theme_color": "#150d2c",
+  "icons": [
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

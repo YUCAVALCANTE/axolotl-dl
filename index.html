@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Gerado por scripts/gerar.py a partir de conteudo/. Não edite à mão. -->
+<title>Curso de deep learning grátis, do neurônio ao transformer · Axolotl.dl</title>
+<meta name="description" content="Curso grátis de deep learning e redes neurais, jogando: 18 mundos de tensores, backpropagation, otimização, CNN, RNN, embeddings, atenção, transformers e modelos generativos. Em breve, em português e inglês.">
+<meta name="theme-color" content="#150d2c">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/axolotl-dl/">
+<link rel="alternate" hreflang="en" href="https://yucavalcante.com/axolotl-dl/?lang=en">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Curso de deep learning grátis, do neurônio ao transformer · Axolotl.dl">
+<meta property="og:description" content="Curso grátis de deep learning e redes neurais, jogando: 18 mundos de tensores, backpropagation, otimização, CNN, RNN, embeddings, atenção, transformers e modelos generativos. Em breve, em português e inglês.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/capa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=1">
+<link rel="stylesheet" href="css/tema.css?v=1">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Course",
+ "name": "Curso de deep learning grátis, do neurônio ao transformer · Axolotl.dl",
+ "description": "Curso grátis de deep learning e redes neurais, jogando: 18 mundos de tensores, backpropagation, otimização, CNN, RNN, embeddings, atenção, transformers e modelos generativos. Em breve, em português e inglês.",
+ "url": "https://yucavalcante.com/axolotl-dl/",
+ "inLanguage": [
+  "pt-BR",
+  "en"
+ ],
+ "isAccessibleForFree": true,
+ "educationalLevel": "Iniciante",
+ "teaches": [
+  "deep learning",
+  "redes neurais",
+  "backpropagation",
+  "redes convolucionais",
+  "atenção e transformers",
+  "embeddings",
+  "regularização",
+  "modelos generativos"
+ ],
+ "image": "https://yucavalcante.com/axolotl-dl/img/capa.png",
+ "provider": {
+  "@type": "Organization",
+  "name": "Code Fauna",
+  "url": "https://yucavalcante.com/code-fauna/"
+ },
+ "author": {
+  "@type": "Person",
+  "name": "Yury Cavalcante",
+  "url": "https://yucavalcante.com/"
+ },
+ "offers": {
+  "@type": "Offer",
+  "price": 0,
+  "priceCurrency": "BRL",
+  "category": "Free"
+ },
+ "syllabusSections": [
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 1: Tensors",
+   "description": "Tensores, formas e operações"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 2: Neuron",
+   "description": "Perceptron e ativações"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 3: Forward",
+   "description": "Propagação e funções de perda"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 4: Gradient",
+   "description": "Derivadas e gradientes"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 5: Backprop",
+   "description": "Regra da cadeia e backpropagation"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 6: Optimize",
+   "description": "SGD, Adam e learning rate"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 7: Dense",
+   "description": "MLPs e aproximação"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 8: Generalize",
+   "description": "Regularização, dropout e early stopping"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 9: Convolution",
+   "description": "CNN e filtros"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 10: Vision",
+   "description": "Classificação de imagens e transferência"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 11: Sequence",
+   "description": "RNN, LSTM e sequências"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 12: Embeddings",
+   "description": "Representações vetoriais"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 13: Attention",
+   "description": "Atenção e máscaras"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 14: Transformers",
+   "description": "Arquitetura e tokenização"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 15: Generative",
+   "description": "Autoencoders e noções de difusão"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 16: Evaluate",
+   "description": "Avaliação, vieses e ablação"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 17: Efficient",
+   "description": "Quantização, inferência e orçamento computacional"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Mundo 18: Project",
+   "description": "Projeto final documentado"
+  }
+ ]
+}
+</script>
+</head>
+<body data-titulo-pt="Curso de deep learning grátis, do neurônio ao transformer · Axolotl.dl" data-titulo-en="Free deep learning course, from neuron to transformer · Axolotl.dl">
+<a class="skip" href="#principal"><span data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</span></a>
+<div class="fundo" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<rect width="1440" height="900" fill="#150d2c"/>
+<g fill="none" stroke="#4fe0e6" stroke-opacity=".07" stroke-width="1.5"><path d="M980 80 L1100 160 L1240 100 L1380 200 M1100 160 L1160 300 L1300 340 M1240 100 L1300 340 M1160 300 L1040 380"/><path d="M60 620 L200 700 L320 640 M200 700 L240 840"/></g>
+<g fill="#4fe0e6" fill-opacity=".14"><circle cx="980" cy="80" r="5"/><circle cx="1100" cy="160" r="6"/><circle cx="1240" cy="100" r="5"/><circle cx="1380" cy="200" r="5"/><circle cx="1160" cy="300" r="6"/><circle cx="1300" cy="340" r="5"/><circle cx="1040" cy="380" r="5"/></g>
+<g fill="#c49bff" fill-opacity=".14"><circle cx="60" cy="620" r="5"/><circle cx="200" cy="700" r="6"/><circle cx="320" cy="640" r="5"/><circle cx="240" cy="840" r="5"/></g>
+<g fill="#c49bff" fill-opacity=".06"><circle cx="1200" cy="700" r="120"/></g>
+</svg></div>
+
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-aria-pt="Voltar para a Code Fauna" data-aria-en="Back to Code Fauna"><span aria-hidden="true">&lt;</span><span class="voltar-tx" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="32" height="32"><span>Axolotl<b>.dl</b></span></a>
+    <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections"><a href="#jornada"><span data-pt="Jornada" data-en="Journey">Jornada</span></a><a href="#ementa"><span data-pt="Ementa" data-en="Syllabus">Ementa</span></a><a href="#missao"><span data-pt="Missão" data-en="Mission">Missão</span></a><a href="#personagens"><span data-pt="Personagens" data-en="Characters">Personagens</span></a><a href="#projeto"><span data-pt="Projeto" data-en="Project">Projeto</span></a></nav>
+    <div class="ajustes">
+      <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="pt" aria-pressed="true">PT</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
+    </div>
+  </div>
+</header>
+
+<main id="principal">
+  <section class="hero" id="inicio" aria-labelledby="titulo">
+    <div class="wrap hero-in">
+      <div class="hero-txt">
+        <p class="kicker"><a href="/code-fauna/">Code Fauna</a> / <span data-pt="Deep learning" data-en="Deep learning">Deep learning</span></p>
+        <h1 id="titulo" style="--letras:10">Axolotl<span>.dl</span></h1>
+        <p class="slogan" lang="en">Build networks. Understand learning.</p>
+        <p class="lead" data-pt="No laboratório Synapse, uma rede de módulos adaptativos parou de aprender. Com o axolote Axolotl, você religa neurônio por neurônio e vê, em cada missão, como pesos, ativações e gradientes transformam sinais em representações." data-en="In the Synapse lab, a network of adaptive modules has stopped learning. With Axolotl the axolotl, you rewire it neuron by neuron and see, in every mission, how weights, activations and gradients turn signals into representations.">No laboratório Synapse, uma rede de módulos adaptativos parou de aprender. Com o axolote Axolotl, você religa neurônio por neurônio e vê, em cada missão, como pesos, ativações e gradientes transformam sinais em representações.</p>
+        <div class="hero-acoes">
+          <a class="btn primario" href="#ementa"><span data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</span></a>
+          <span class="status"><i aria-hidden="true"></i><span data-pt="Em desenho · jogo ainda não disponível" data-en="In design · game not available yet">Em desenho · jogo ainda não disponível</span></span>
+        </div>
+        <ul class="stats"><li><b>18</b><span data-pt="mundos" data-en="worlds">mundos</span></li><li><b>4</b><span data-pt="atos" data-en="acts">atos</span></li><li><b>PT/EN</b><span data-pt="bilíngue" data-en="bilingual">bilíngue</span></li><li><b>0</b><span data-pt="custo" data-en="cost">custo</span></li></ul>
+      </div>
+      <div class="hero-arte">
+        <div class="mascote"><svg viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ax-t"><title id="ax-t">Axolotl, o axolote pesquisador, nada num aquário neural com brânquias que acendem como neurônios</title>
+<defs><clipPath id="axc"><circle cx="220" cy="214" r="176"/></clipPath>
+<radialGradient id="aq" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#2c1f5c"/><stop offset="1" stop-color="#1a1240"/></radialGradient></defs>
+<circle cx="220" cy="214" r="190" fill="none" stroke="#4fe0e6" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 10" class="orbita"/>
+<circle cx="220" cy="214" r="176" fill="url(#aq)" stroke="#c49bff" stroke-opacity=".5" stroke-width="3"/>
+<g clip-path="url(#axc)">
+ <g class="rede" stroke="#4fe0e6" stroke-opacity=".28" stroke-width="1.5">
+  <path d="M70 120 L150 90 M70 120 L150 150 M70 180 L150 90 M70 180 L150 150 M70 180 L150 210 M70 240 L150 150 M70 240 L150 210 M300 90 L370 140 M300 150 L370 140 M300 150 L370 200 M300 210 L370 200"/>
+ </g>
+ <g class="nos" fill="#4fe0e6"><circle cx="70" cy="120" r="6"/><circle cx="70" cy="180" r="6"/><circle cx="70" cy="240" r="6"/><circle cx="150" cy="90" r="6"/><circle cx="150" cy="150" r="6"/><circle cx="150" cy="210" r="6"/></g>
+ <g class="nos" fill="#c49bff"><circle cx="300" cy="90" r="6"/><circle cx="300" cy="150" r="6"/><circle cx="300" cy="210" r="6"/><circle cx="370" cy="140" r="6"/><circle cx="370" cy="200" r="6"/></g>
+ <g class="bolhas" fill="none" stroke="#f1eaff" stroke-opacity=".5" stroke-width="2"><circle cx="330" cy="300" r="6"/><circle cx="345" cy="270" r="4"/><circle cx="110" cy="320" r="5"/></g>
+ <path d="M40 370 C120 350 160 360 220 352 S340 340 400 360 V420 H40z" fill="#120c30"/>
+ <g fill="#3d8f7a"><path d="M90 370 C86 340 100 320 96 296 C110 320 104 344 110 370z"/><path d="M350 360 C344 330 360 312 356 290 C372 316 362 338 368 360z"/></g>
+</g>
+<g class="axolotl" transform="translate(222 236)">
+ <path class="cauda" d="M40 30 C90 40 130 20 150 -10 C130 40 90 70 40 66z" fill="#ffb3cf" stroke="#2a1640" stroke-width="5" stroke-linejoin="round"/>
+ <ellipse cx="0" cy="40" rx="66" ry="40" fill="#ffc4da" stroke="#2a1640" stroke-width="5"/>
+ <g fill="#ffb3cf" stroke="#2a1640" stroke-width="4" stroke-linejoin="round"><path class="pe1" d="M-40 70 l-10 22 l18 -4z"/><path class="pe2" d="M20 74 l-4 22 l16 -6z"/></g>
+ <g class="cabeca">
+  <g class="branquias">
+   <g class="br e"><path d="M-62 -40 C-96 -60 -104 -84 -96 -100" fill="none" stroke="#2a1640" stroke-width="12" stroke-linecap="round"/><path d="M-62 -40 C-96 -60 -104 -84 -96 -100" fill="none" stroke="#ff7fae" stroke-width="6" stroke-linecap="round"/><circle cx="-96" cy="-100" r="8" fill="#4fe0e6" stroke="#2a1640" stroke-width="3" class="luz"/></g>
+   <g class="br e"><path d="M-66 -20 C-104 -24 -120 -40 -126 -56" fill="none" stroke="#2a1640" stroke-width="12" stroke-linecap="round"/><path d="M-66 -20 C-104 -24 -120 -40 -126 -56" fill="none" stroke="#ff7fae" stroke-width="6" stroke-linecap="round"/><circle cx="-126" cy="-56" r="8" fill="#c49bff" stroke="#2a1640" stroke-width="3" class="luz l2"/></g>
+   <g class="br e"><path d="M-66 0 C-100 10 -118 2 -130 -8" fill="none" stroke="#2a1640" stroke-width="12" stroke-linecap="round"/><path d="M-66 0 C-100 10 -118 2 -130 -8" fill="none" stroke="#ff7fae" stroke-width="6" stroke-linecap="round"/><circle cx="-130" cy="-8" r="8" fill="#4fe0e6" stroke="#2a1640" stroke-width="3" class="luz l3"/></g>
+   <g class="br d"><path d="M62 -40 C96 -60 104 -84 96 -100" fill="none" stroke="#2a1640" stroke-width="12" stroke-linecap="round"/><path d="M62 -40 C96 -60 104 -84 96 -100" fill="none" stroke="#ff7fae" stroke-width="6" stroke-linecap="round"/><circle cx="96" cy="-100" r="8" fill="#c49bff" stroke="#2a1640" stroke-width="3" class="luz l2"/></g>
+   <g class="br d"><path d="M66 -20 C104 -24 120 -40 126 -56" fill="none" stroke="#2a1640" stroke-width="12" stroke-linecap="round"/><path d="M66 -20 C104 -24 120 -40 126 -56" fill="none" stroke="#ff7fae" stroke-width="6" stroke-linecap="round"/><circle cx="126" cy="-56" r="8" fill="#4fe0e6" stroke="#2a1640" stroke-width="3" class="luz l3"/></g>
+   <g class="br d"><path d="M66 0 C100 10 118 2 130 -8" fill="none" stroke="#2a1640" stroke-width="12" stroke-linecap="round"/><path d="M66 0 C100 10 118 2 130 -8" fill="none" stroke="#ff7fae" stroke-width="6" stroke-linecap="round"/><circle cx="130" cy="-8" r="8" fill="#c49bff" stroke="#2a1640" stroke-width="3" class="luz"/></g>
+  </g>
+  <ellipse cx="0" cy="-28" rx="72" ry="54" fill="#ffc4da" stroke="#2a1640" stroke-width="5"/>
+  <g class="olho"><circle cx="-34" cy="-38" r="10" fill="#2a1640"/><circle cx="-31" cy="-41" r="3.5" fill="#fff"/></g>
+  <g class="olho"><circle cx="34" cy="-38" r="10" fill="#2a1640"/><circle cx="37" cy="-41" r="3.5" fill="#fff"/></g>
+  <path d="M-26 -8 C-12 6 12 6 26 -8" fill="none" stroke="#2a1640" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="-50" cy="-14" r="8" fill="#ff7fae" fill-opacity=".55"/><circle cx="50" cy="-14" r="8" fill="#ff7fae" fill-opacity=".55"/>
+ </g>
+</g>
+</svg></div>
+        <figure class="widget" aria-label="Aquário neural · simulado" data-aria-pt="Aquário neural · simulado" data-aria-en="Neural tank · simulated">
+          <figcaption><span data-pt="Aquário neural · simulado" data-en="Neural tank · simulated">Aquário neural · simulado</span><span class="w-luzes" aria-hidden="true"><i></i><i></i><i></i></span></figcaption>
+          <ol class="w-linhas"><li class="w-info"><time>ép 1</time><b>TREINO</b><span data-pt="perda 0,69 · validação 0,70" data-en="loss 0.69 · validation 0.70">perda 0,69 · validação 0,70</span></li><li class="w-ok"><time>ép 20</time><b>TREINO</b><span data-pt="perda 0,21 · validação 0,24" data-en="loss 0.21 · validation 0.24">perda 0,21 · validação 0,24</span></li><li class="w-alerta"><time>ép 80</time><b>ALERTA</b><span data-pt="treino 0,02 · validação sobe para 0,41" data-en="train 0.02 · validation up to 0.41">treino 0,02 · validação sobe para 0,41</span></li><li class="w-info"><time>ép 80</time><b>DIAG.</b><span data-pt="overfitting: rede grande demais" data-en="overfitting: network too big">overfitting: rede grande demais</span></li><li class="w-ok"><time>v2</time><b>OK</b><span data-pt="dropout 0,2 + parada antecipada" data-en="dropout 0.2 + early stopping">dropout 0,2 + parada antecipada</span></li><li class="w-ok"><time>v2</time><b>OK</b><span data-pt="validação estável em 0,19" data-en="validation steady at 0.19">validação estável em 0,19</span></li></ol>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="sobre" class="bloco faixa">
+    <div class="wrap sobre">
+      <div class="revela"><p class="rotulo" data-pt="Sobre o curso" data-en="About the course">Sobre o curso</p><p class="sobre-txt" data-pt="Raccoon.ml ensina o aprendizado de máquina clássico. Axolotl.dl abre a caixa das redes neurais: do neurônio sozinho até a atenção dos transformers, sempre olhando curvas, gradientes e o custo de cada escolha." data-en="Raccoon.ml teaches classic machine learning. Axolotl.dl opens the box of neural networks: from a single neuron to transformer attention, always watching curves, gradients and the cost of every choice.">Raccoon.ml ensina o aprendizado de máquina clássico. Axolotl.dl abre a caixa das redes neurais: do neurônio sozinho até a atenção dos transformers, sempre olhando curvas, gradientes e o custo de cada escolha.</p></div>
+      <dl class="revela">
+        <div><dt data-pt="Para quem é" data-en="Who it is for">Para quem é</dt><dd data-pt="Quem já tem Python e fundamentos de ML, com noções de álgebra linear e derivadas. Há uma ponte didática para revisar a matemática." data-en="People with Python and ML fundamentals, plus some linear algebra and derivatives. There&#x27;s a teaching bridge to review the maths.">Quem já tem Python e fundamentos de ML, com noções de álgebra linear e derivadas. Há uma ponte didática para revisar a matemática.</dd></div>
+        <div><dt data-pt="Lugar na coleção" data-en="Place in the collection">Lugar na coleção</dt><dd data-pt="Trilha de Dados e IA, depois do Raccoon.ml e antes do Orca.ml." data-en="Data &amp; AI track, after Raccoon.ml and before Orca.ml.">Trilha de Dados e IA, depois do Raccoon.ml e antes do Orca.ml.</dd></div>
+        <div><dt data-pt="Número no portfólio" data-en="Portfolio number">Número no portfólio</dt><dd>Nº 16 · Core Learning Games</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="jornada" class="bloco">
+    <div class="wrap">
+      <h2><small><span data-pt="A jornada" data-en="The journey">A jornada</span></small><span data-pt="Quatro atos, do primeiro neurônio ao transformer" data-en="Four acts, from the first neuron to the transformer">Quatro atos, do primeiro neurônio ao transformer</span></h2>
+      <p class="intro" data-pt="A ordem é sugerida e um diagnóstico pode indicar por onde começar. Cada ato termina com um desafio em que você explica o seu raciocínio." data-en="The order is a suggestion and a diagnostic can point you to a starting place. Each act ends with a challenge where you explain your reasoning.">A ordem é sugerida e um diagnóstico pode indicar por onde começar. Cada ato termina com um desafio em que você explica o seu raciocínio.</p>
+      <ol class="atos"><li class="revela"><span class="num">01</span><h3 data-pt="Descobrir" data-en="Discover">Descobrir</h3><p data-pt="Entender tensores, neurônios, a passada para a frente e o que é um gradiente." data-en="Understand tensors, neurons, the forward pass and what a gradient is.">Entender tensores, neurônios, a passada para a frente e o que é um gradiente.</p><span class="a-mundos">Tensors, Neuron, Forward, Gradient</span></li><li class="revela"><span class="num">02</span><h3 data-pt="Fundamentar" data-en="Lay foundations">Fundamentar</h3><p data-pt="Fazer a rede aprender com backprop e otimizadores, e impedir que ela decore os dados." data-en="Make the network learn with backprop and optimisers, and stop it memorising the data.">Fazer a rede aprender com backprop e otimizadores, e impedir que ela decore os dados.</p><span class="a-mundos">Backprop, Optimize, Dense, Generalize</span></li><li class="revela"><span class="num">03</span><h3 data-pt="Investigar" data-en="Investigate">Investigar</h3><p data-pt="Ver com convoluções, lembrar com sequências e representar com embeddings e atenção." data-en="See with convolutions, remember with sequences and represent with embeddings and attention.">Ver com convoluções, lembrar com sequências e representar com embeddings e atenção.</p><span class="a-mundos">Convolution, Vision, Sequence, Embeddings, Attention</span></li><li class="revela"><span class="num">04</span><h3 data-pt="Entregar" data-en="Deliver">Entregar</h3><p data-pt="Montar transformers e modelos generativos, avaliar com honestidade e caber no orçamento." data-en="Build transformers and generative models, evaluate honestly and fit the budget.">Montar transformers e modelos generativos, avaliar com honestidade e caber no orçamento.</p><span class="a-mundos">Transformers, Generative, Evaluate, Efficient, Project</span></li></ol>
+    </div>
+  </section>
+
+  <section id="ementa" class="bloco">
+    <div class="wrap">
+      <h2><small><span data-pt="Ementa" data-en="Syllabus">Ementa</span></small><span data-pt="18 mundos, do primeiro passo à entrega" data-en="18 worlds, from first step to delivery">18 mundos, do primeiro passo à entrega</span></h2>
+      <p class="intro" data-pt="Cada mundo tem introdução, prática guiada, um desafio independente e uma situação nova para aplicar o que aprendeu. A ordem é sugerida: um diagnóstico no começo pode indicar por onde entrar. Abra um mundo para ver a missão." data-en="Each world has an introduction, guided practice, an independent challenge and a new situation to apply what you learned. The order is a suggestion: a diagnostic at the start can point you to where to begin. Open a world to see its mission.">Cada mundo tem introdução, prática guiada, um desafio independente e uma situação nova para aplicar o que aprendeu. A ordem é sugerida: um diagnóstico no começo pode indicar por onde entrar. Abra um mundo para ver a missão.</p>
+      <div class="filtros" role="group" aria-label="Filtrar por ato" data-aria-pt="Filtrar por ato" data-aria-en="Filter by act"><button type="button" data-filtro="todos" aria-pressed="true"><span data-pt="Todos" data-en="All">Todos</span></button><button type="button" data-filtro="1" aria-pressed="false"><span data-pt="Ato 1 · Descobrir" data-en="Act 1 · Discover">Ato 1 · Descobrir</span></button><button type="button" data-filtro="2" aria-pressed="false"><span data-pt="Ato 2 · Fundamentar" data-en="Act 2 · Lay foundations">Ato 2 · Fundamentar</span></button><button type="button" data-filtro="3" aria-pressed="false"><span data-pt="Ato 3 · Investigar" data-en="Act 3 · Investigate">Ato 3 · Investigar</span></button><button type="button" data-filtro="4" aria-pressed="false"><span data-pt="Ato 4 · Entregar" data-en="Act 4 · Deliver">Ato 4 · Entregar</span></button></div>
+      <ol class="mundos" id="lista-mundos">
+        <li class="mundo" data-ato="1" style="--i:0">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">01</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x='6' y='9' width='36' height='30' rx='3'/><path d='M6 18h36M6 27h36M18 9v30M30 9v30'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 1: " data-en="World 1: ">Mundo 1: </span></span><h3 class="m-nome" lang="en">Tensors</h3><span class="m-comp" data-pt="Tensores, formas e operações" data-en="Tensors, shapes and operations">Tensores, formas e operações</span></span>
+              <span class="m-ato" data-pt="Ato 1" data-en="Act 1">Ato 1</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Consertar as formas que não encaixam entre dois módulos." data-en="Fix the shapes that don&#x27;t fit between two modules.">Consertar as formas que não encaixam entre dois módulos.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Manipular tensores e prever a forma do resultado antes de rodar." data-en="Manipulate tensors and predict the result&#x27;s shape before running.">Manipular tensores e prever a forma do resultado antes de rodar.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="1" style="--i:1">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">02</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M24 8c-4-4-12-2-12 4-6 1-8 8-4 12-3 4 0 10 5 10 1 5 8 7 11 2 3 5 10 3 11-2 5 0 8-6 5-10 4-4 2-11-4-12 0-6-8-8-12-4z'/><path d='M24 8v30'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 2: " data-en="World 2: ">Mundo 2: </span></span><h3 class="m-nome" lang="en">Neuron</h3><span class="m-comp" data-pt="Perceptron e ativações" data-en="Perceptron and activations">Perceptron e ativações</span></span>
+              <span class="m-ato" data-pt="Ato 1" data-en="Act 1">Ato 1</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Acender o primeiro neurônio e escolher a ativação certa." data-en="Light up the first neuron and choose the right activation.">Acender o primeiro neurônio e escolher a ativação certa.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Explicar um neurônio artificial e o papel de cada função de ativação." data-en="Explain an artificial neuron and the role of each activation function.">Explicar um neurônio artificial e o papel de cada função de ativação.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="1" style="--i:2">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">03</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M8 17h28M30 11l6 6-6 6'/><path d='M40 31H12M18 25l-6 6 6 6'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 3: " data-en="World 3: ">Mundo 3: </span></span><h3 class="m-nome" lang="en">Forward</h3><span class="m-comp" data-pt="Propagação e funções de perda" data-en="Forward pass and loss functions">Propagação e funções de perda</span></span>
+              <span class="m-ato" data-pt="Ato 1" data-en="Act 1">Ato 1</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Seguir um sinal da entrada até a perda." data-en="Follow a signal from input to loss.">Seguir um sinal da entrada até a perda.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Calcular a passada para a frente e escolher a perda pelo tipo de problema." data-en="Compute the forward pass and choose the loss by problem type.">Calcular a passada para a frente e escolher a perda pelo tipo de problema.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="1" style="--i:3">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">04</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M6 36 17 26l8 6 17-18'/><path d='M34 14h8v8'/><path d='M6 42h36' stroke-dasharray='3 4'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 4: " data-en="World 4: ">Mundo 4: </span></span><h3 class="m-nome" lang="en">Gradient</h3><span class="m-comp" data-pt="Derivadas e gradientes" data-en="Derivatives and gradients">Derivadas e gradientes</span></span>
+              <span class="m-ato" data-pt="Ato 1" data-en="Act 1">Ato 1</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Descobrir para que lado cada peso precisa andar." data-en="Find out which way each weight needs to move.">Descobrir para que lado cada peso precisa andar.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Ler um gradiente como direção de melhora e calcular um à mão." data-en="Read a gradient as the direction of improvement and compute one by hand.">Ler um gradiente como direção de melhora e calcular um à mão.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="2" style="--i:4">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">05</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M6 40h36'/><rect x='8' y='14' width='6' height='26'/><rect x='17' y='14' width='6' height='9'/><rect x='26' y='23' width='6' height='7'/><rect x='35' y='30' width='6' height='10'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 5: " data-en="World 5: ">Mundo 5: </span></span><h3 class="m-nome" lang="en">Backprop</h3><span class="m-comp" data-pt="Regra da cadeia e backpropagation" data-en="Chain rule and backpropagation">Regra da cadeia e backpropagation</span></span>
+              <span class="m-ato" data-pt="Ato 2" data-en="Act 2">Ato 2</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Levar o erro de volta pela rede, camada por camada." data-en="Carry the error back through the network, layer by layer.">Levar o erro de volta pela rede, camada por camada.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Aplicar a regra da cadeia e entender o que o backprop calcula." data-en="Apply the chain rule and understand what backprop computes.">Aplicar a regra da cadeia e entender o que o backprop calcula.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="2" style="--i:5">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">06</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx='24' cy='24' r='7'/><path d='M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4.2 4.2M33.3 33.3l4.2 4.2M10.5 37.5l4.2-4.2M33.3 14.7l4.2-4.2'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 6: " data-en="World 6: ">Mundo 6: </span></span><h3 class="m-nome" lang="en">Optimize</h3><span class="m-comp" data-pt="SGD, Adam e learning rate" data-en="SGD, Adam and learning rate">SGD, Adam e learning rate</span></span>
+              <span class="m-ato" data-pt="Ato 2" data-en="Act 2">Ato 2</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Fazer a perda descer sem explodir nem travar." data-en="Get the loss down without exploding or stalling.">Fazer a perda descer sem explodir nem travar.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Comparar otimizadores e ajustar a taxa de aprendizado olhando a curva." data-en="Compare optimisers and tune the learning rate by watching the curve.">Comparar otimizadores e ajustar a taxa de aprendizado olhando a curva.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="2" style="--i:6">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">07</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='m24 6 18 9-18 9-18-9z'/><path d='m6 24 18 9 18-9M6 33l18 9 18-9'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 7: " data-en="World 7: ">Mundo 7: </span></span><h3 class="m-nome" lang="en">Dense</h3><span class="m-comp" data-pt="MLPs e aproximação" data-en="MLPs and approximation">MLPs e aproximação</span></span>
+              <span class="m-ato" data-pt="Ato 2" data-en="Act 2">Ato 2</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Separar duas espirais com uma rede de camadas densas." data-en="Separate two spirals with a network of dense layers.">Separar duas espirais com uma rede de camadas densas.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Montar MLPs e saber o que mais camadas e neurônios mudam." data-en="Build MLPs and know what more layers and neurons change.">Montar MLPs e saber o que mais camadas e neurônios mudam.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="2" style="--i:7">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">08</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M24 6 39 12v10c0 10-7 17-15 20C16 39 9 32 9 22V12z'/><path d='m17 23 5 5 9-10'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 8: " data-en="World 8: ">Mundo 8: </span></span><h3 class="m-nome" lang="en">Generalize</h3><span class="m-comp" data-pt="Regularização, dropout e early stopping" data-en="Regularisation, dropout and early stopping">Regularização, dropout e early stopping</span></span>
+              <span class="m-ato" data-pt="Ato 2" data-en="Act 2">Ato 2</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Impedir que a rede decore o aquário de treino." data-en="Stop the network memorising the training tank.">Impedir que a rede decore o aquário de treino.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Diagnosticar overfitting nas curvas e combatê-lo com regularização." data-en="Diagnose overfitting from the curves and fight it with regularisation.">Diagnosticar overfitting nas curvas e combatê-lo com regularização.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="3" style="--i:8">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">09</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx='24' cy='24' r='17'/><circle cx='24' cy='24' r='10'/><circle cx='24' cy='24' r='3'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 9: " data-en="World 9: ">Mundo 9: </span></span><h3 class="m-nome" lang="en">Convolution</h3><span class="m-comp" data-pt="CNN e filtros" data-en="CNNs and filters">CNN e filtros</span></span>
+              <span class="m-ato" data-pt="Ato 3" data-en="Act 3">Ato 3</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Ver o que cada filtro destaca numa imagem." data-en="See what each filter highlights in an image.">Ver o que cada filtro destaca numa imagem.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Explicar convoluções e montar uma CNN pequena." data-en="Explain convolutions and build a small CNN.">Explicar convoluções e montar uma CNN pequena.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="3" style="--i:9">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">10</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z'/><circle cx='24' cy='24' r='6'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 10: " data-en="World 10: ">Mundo 10: </span></span><h3 class="m-nome" lang="en">Vision</h3><span class="m-comp" data-pt="Classificação de imagens e transferência" data-en="Image classification and transfer learning">Classificação de imagens e transferência</span></span>
+              <span class="m-ato" data-pt="Ato 3" data-en="Act 3">Ato 3</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Reaproveitar uma rede pronta para reconhecer espécies do laboratório." data-en="Reuse a pretrained network to recognise the lab&#x27;s species.">Reaproveitar uma rede pronta para reconhecer espécies do laboratório.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Classificar imagens e usar transferência de aprendizado com cuidado." data-en="Classify images and use transfer learning carefully.">Classificar imagens e usar transferência de aprendizado com cuidado.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="3" style="--i:10">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">11</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x='6' y='16' width='8' height='16' rx='2'/><rect x='18' y='16' width='8' height='16' rx='2'/><rect x='30' y='16' width='8' height='16' rx='2'/><path d='M42 24h-1M2 24h1'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 11: " data-en="World 11: ">Mundo 11: </span></span><h3 class="m-nome" lang="en">Sequence</h3><span class="m-comp" data-pt="RNN, LSTM e sequências" data-en="RNNs, LSTMs and sequences">RNN, LSTM e sequências</span></span>
+              <span class="m-ato" data-pt="Ato 3" data-en="Act 3">Ato 3</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Prever o próximo sinal de uma sequência que lembra o passado." data-en="Predict the next signal in a sequence that remembers the past.">Prever o próximo sinal de uma sequência que lembra o passado.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Processar sequências com RNN e LSTM e saber onde elas esquecem." data-en="Process sequences with RNNs and LSTMs and know where they forget.">Processar sequências com RNN e LSTM e saber onde elas esquecem.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="3" style="--i:11">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">12</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M6 42h36M6 42V6'/><circle cx='14' cy='32' r='2.5'/><circle cx='20' cy='26' r='2.5'/><circle cx='27' cy='22' r='2.5'/><circle cx='33' cy='14' r='2.5'/><path d='M10 36l28-26' stroke-dasharray='3 3'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 12: " data-en="World 12: ">Mundo 12: </span></span><h3 class="m-nome" lang="en">Embeddings</h3><span class="m-comp" data-pt="Representações vetoriais" data-en="Vector representations">Representações vetoriais</span></span>
+              <span class="m-ato" data-pt="Ato 3" data-en="Act 3">Ato 3</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Mapear palavras do laboratório num espaço onde parecidas ficam perto." data-en="Map lab words into a space where similar ones sit close.">Mapear palavras do laboratório num espaço onde parecidas ficam perto.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Criar e interpretar embeddings e medir semelhança entre vetores." data-en="Create and interpret embeddings and measure similarity between vectors.">Criar e interpretar embeddings e medir semelhança entre vetores.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="3" style="--i:12">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">13</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx='21' cy='21' r='12'/><path d='M30 30l11 11'/><path d='M15 21a6 6 0 0 1 6-6'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 13: " data-en="World 13: ">Mundo 13: </span></span><h3 class="m-nome" lang="en">Attention</h3><span class="m-comp" data-pt="Atenção e máscaras" data-en="Attention and masks">Atenção e máscaras</span></span>
+              <span class="m-ato" data-pt="Ato 3" data-en="Act 3">Ato 3</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Mostrar em quais partes da frase a rede está prestando atenção." data-en="Show which parts of the sentence the network is paying attention to.">Mostrar em quais partes da frase a rede está prestando atenção.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Calcular atenção e usar máscaras para não espiar o futuro." data-en="Compute attention and use masks so the model can&#x27;t peek at the future.">Calcular atenção e usar máscaras para não espiar o futuro.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="4" style="--i:13">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">14</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M27 4 10 27h12l-3 17 19-25H26z'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 14: " data-en="World 14: ">Mundo 14: </span></span><h3 class="m-nome" lang="en">Transformers</h3><span class="m-comp" data-pt="Arquitetura e tokenização" data-en="Architecture and tokenisation">Arquitetura e tokenização</span></span>
+              <span class="m-ato" data-pt="Ato 4" data-en="Act 4">Ato 4</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Montar um transformer pequeno, peça por peça." data-en="Assemble a small transformer, piece by piece.">Montar um transformer pequeno, peça por peça.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Explicar as partes de um transformer e como o texto vira tokens." data-en="Explain the parts of a transformer and how text becomes tokens.">Explicar as partes de um transformer e como o texto vira tokens.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="4" style="--i:14">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">15</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M30 6l12 12-16 16-12-12z'/><path d='M14 22c-6 2-8 8-8 18 10 0 16-2 18-8'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 15: " data-en="World 15: ">Mundo 15: </span></span><h3 class="m-nome" lang="en">Generative</h3><span class="m-comp" data-pt="Autoencoders e noções de difusão" data-en="Autoencoders and diffusion basics">Autoencoders e noções de difusão</span></span>
+              <span class="m-ato" data-pt="Ato 4" data-en="Act 4">Ato 4</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Comprimir e reconstruir imagens e gerar variações." data-en="Compress and rebuild images and generate variations.">Comprimir e reconstruir imagens e gerar variações.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Explicar autoencoders e a ideia por trás dos modelos de difusão." data-en="Explain autoencoders and the idea behind diffusion models.">Explicar autoencoders e a ideia por trás dos modelos de difusão.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="4" style="--i:15">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">16</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='M24 6v34M12 40h24M8 14h32'/><path d='M8 14l-5 12h10zM40 14l-5 12h10z'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 16: " data-en="World 16: ">Mundo 16: </span></span><h3 class="m-nome" lang="en">Evaluate</h3><span class="m-comp" data-pt="Avaliação, vieses e ablação" data-en="Evaluation, bias and ablation">Avaliação, vieses e ablação</span></span>
+              <span class="m-ato" data-pt="Ato 4" data-en="Act 4">Ato 4</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Remover partes da rede e ver o que realmente importava." data-en="Remove parts of the network and see what really mattered.">Remover partes da rede e ver o que realmente importava.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Avaliar modelos com ablação e procurar vieses nos resultados." data-en="Evaluate models with ablation and look for bias in the results.">Avaliar modelos com ablação e procurar vieses nos resultados.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="4" style="--i:16">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">17</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x='14' y='14' width='20' height='20' rx='2'/><path d='M19 8v6M24 8v6M29 8v6M19 34v6M24 34v6M29 34v6M8 19h6M8 24h6M8 29h6M34 19h6M34 24h6M34 29h6'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 17: " data-en="World 17: ">Mundo 17: </span></span><h3 class="m-nome" lang="en">Efficient</h3><span class="m-comp" data-pt="Quantização, inferência e orçamento computacional" data-en="Quantisation, inference and compute budget">Quantização, inferência e orçamento computacional</span></span>
+              <span class="m-ato" data-pt="Ato 4" data-en="Act 4">Ato 4</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Fazer a rede caber num aparelho modesto sem perder o essencial." data-en="Make the network fit a modest device without losing what matters.">Fazer a rede caber num aparelho modesto sem perder o essencial.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Reduzir custo de inferência com quantização e decidir com orçamento." data-en="Cut inference cost with quantisation and decide within a budget.">Reduzir custo de inferência com quantização e decidir com orçamento.</span></p>
+            </div>
+          </details>
+        </li>
+        <li class="mundo" data-ato="4" style="--i:17">
+          <details>
+            <summary>
+              <span class="m-num" aria-hidden="true">18</span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d='m24 5 17 9v20l-17 9-17-9V14z'/><path d='m7 14 17 9 17-9M24 23v20'/></svg>
+              <span class="m-txt"><span class="sr"><span data-pt="Mundo 18: " data-en="World 18: ">Mundo 18: </span></span><h3 class="m-nome" lang="en">Project</h3><span class="m-comp" data-pt="Projeto final documentado" data-en="Documented final project">Projeto final documentado</span></span>
+              <span class="m-ato" data-pt="Ato 4" data-en="Act 4">Ato 4</span>
+              <span class="m-abrir" aria-hidden="true"></span>
+            </summary>
+            <div class="m-corpo">
+              <p><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Entregar a comparação final do laboratório Synapse." data-en="Deliver the Synapse lab&#x27;s final comparison.">Entregar a comparação final do laboratório Synapse.</span></p>
+              <p><b><span data-pt="Você sai sabendo" data-en="You leave able to">Você sai sabendo</span></b><span data-pt="Comparar arquiteturas e documentar baseline, curvas, custo e limites." data-en="Compare architectures and document baseline, curves, cost and limits.">Comparar arquiteturas e documentar baseline, curvas, custo e limites.</span></p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="missao" class="bloco">
+    <div class="wrap">
+      <h2><small><span data-pt="Ciclo de jogo" data-en="Game loop">Ciclo de jogo</span></small><span data-pt="Como funciona uma missão" data-en="How a mission works">Como funciona uma missão</span></h2>
+      <ol class="ciclo" style="--passos:5"><li class="revela"><span class="c-n">01</span><b data-pt="Observar" data-en="Observe">Observar</b><span data-pt="Ler o caso e achar o problema." data-en="Read the case and spot the problem.">Ler o caso e achar o problema.</span></li><li class="revela"><span class="c-n">02</span><b data-pt="Prever" data-en="Predict">Prever</b><span data-pt="Dizer o que deve acontecer." data-en="Say what should happen.">Dizer o que deve acontecer.</span></li><li class="revela"><span class="c-n">03</span><b data-pt="Experimentar" data-en="Experiment">Experimentar</b><span data-pt="Treinar a rede no aquário." data-en="Train the network in the tank.">Treinar a rede no aquário.</span></li><li class="revela"><span class="c-n">04</span><b data-pt="Interpretar" data-en="Interpret">Interpretar</b><span data-pt="Explicar o resultado e o limite." data-en="Explain the result and the limit.">Explicar o resultado e o limite.</span></li><li class="revela"><span class="c-n">05</span><b data-pt="Transferir" data-en="Transfer">Transferir</b><span data-pt="Resolver um caso novo com menos ajuda." data-en="Solve a new case with less help.">Resolver um caso novo com menos ajuda.</span></li></ol>
+
+      <div class="demo revela">
+        <div class="demo-cab"><span class="demo-tag"><span data-pt="Missão de exemplo" data-en="Sample mission">Missão de exemplo</span></span><h3 data-pt="A rede que decorou o aquário" data-en="The network that memorised the tank">A rede que decorou o aquário</h3></div>
+        <div class="demo-grade">
+          <div class="demo-passo"><h4 data-pt="A situação" data-en="The situation">A situação</h4><p data-pt="Uma rede pequena separa dois tipos de sinal num plano. No treino ela acerta quase tudo; com dados novos, erra muito mais." data-en="A small network separates two kinds of signal on a plane. In training it gets almost everything right; on new data, it gets much more wrong.">Uma rede pequena separa dois tipos de sinal num plano. No treino ela acerta quase tudo; com dados novos, erra muito mais.</p></div>
+          <div class="demo-passo"><h4 data-pt="O que você faz" data-en="What you do">O que você faz</h4><p data-pt="Você varia o número de camadas e a taxa de aprendizado, observa as curvas de treino e de validação e diagnostica o problema." data-en="You vary the number of layers and the learning rate, watch the training and validation curves and diagnose the problem.">Você varia o número de camadas e a taxa de aprendizado, observa as curvas de treino e de validação e diagnostica o problema.</p></div>
+          <div class="demo-passo ok"><h4 data-pt="Como sabe que acertou" data-en="How you know you got it">Como sabe que acertou</h4><p data-pt="Você aponta o ponto em que as curvas se separam, explica o overfitting e mostra uma correção que melhora a validação, com uma limitação dela." data-en="You point to where the curves split, explain the overfitting and show a fix that improves validation, along with one of its limitations.">Você aponta o ponto em que as curvas se separam, explica o overfitting e mostra uma correção que melhora a validação, com uma limitação dela.</p></div>
+          <div class="demo-passo"><h4 data-pt="E se mudar?" data-en="What if it changes?">E se mudar?</h4><p data-pt="Agora há metade dos dados. Qual das correções ainda funciona, e por quê?" data-en="Now there&#x27;s half the data. Which of the fixes still works, and why?">Agora há metade dos dados. Qual das correções ainda funciona, e por quê?</p></div>
+        </div>
+        <svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<path d="M24 170H240M24 170V20" stroke="#f1eaff" stroke-opacity=".5" stroke-width="2"/>
+<path d="M28 40 C70 110 120 150 236 162" fill="none" stroke="#4fe0e6" stroke-width="3.5"/>
+<path class="val" d="M28 44 C70 110 100 130 130 128 C170 124 200 96 236 70" fill="none" stroke="#ff9fc0" stroke-width="3.5" stroke-dasharray="6 5"/>
+<g class="corte"><path d="M130 24V170" stroke="#c49bff" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="104" y="8" width="52" height="18" rx="4" fill="#c49bff"/><text x="130" y="21" text-anchor="middle" font-family="Fira Code, monospace" font-size="10.5" font-weight="700" fill="#150d2c">parar</text></g>
+<g font-family="Fira Code, monospace" font-size="10" font-weight="600"><text x="186" y="150" fill="#4fe0e6">treino</text><text x="196" y="62" fill="#ff9fc0">valid.</text></g>
+<g class="selo" transform="translate(222 30)"><circle r="16" fill="#4fe0e6" stroke="#150d2c" stroke-width="3"/><path d="m-7 0 5 5 9-10" fill="none" stroke="#150d2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="personagens" class="bloco">
+    <div class="wrap">
+      <h2><small><span data-pt="Personagens" data-en="Characters">Personagens</span></small><span data-pt="Quem está com você no Synapse" data-en="Who is with you at Synapse">Quem está com você no Synapse</span></h2>
+      <ul class="pers"><li class="revela" style="--c:#4fe0e6">
+          <div class="p-rosto"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#ff7fae" stroke-width="5" stroke-linecap="round" fill="none"><path d="M18 30 C8 24 6 16 8 10M16 40 C6 40 2 34 2 28M62 30 C72 24 74 16 72 10M64 40 C74 40 78 34 78 28"/></g><circle cx="8" cy="10" r="4" fill="#4fe0e6"/><circle cx="2" cy="28" r="4" fill="#c49bff"/><circle cx="72" cy="10" r="4" fill="#c49bff"/><circle cx="78" cy="28" r="4" fill="#4fe0e6"/><ellipse cx="40" cy="44" rx="27" ry="22" fill="#ffc4da" stroke="#2a1640" stroke-width="3.5"/><circle cx="29" cy="40" r="4.5" fill="#2a1640"/><circle cx="51" cy="40" r="4.5" fill="#2a1640"/><path d="M30 52 C36 58 44 58 50 52" fill="none" stroke="#2a1640" stroke-width="3" stroke-linecap="round"/></svg></div>
+          <h3>Axolotl</h3><p class="p-papel" data-pt="Guia · pesquisadora do laboratório" data-en="Guide · lab researcher">Guia · pesquisadora do laboratório</p><p data-pt="Regenera qualquer módulo quebrado, mas quer que você entenda o porquê. Suas brânquias acendem a cada gradiente que flui." data-en="Can regrow any broken module, but wants you to understand why. Her gills light up with every gradient that flows.">Regenera qualquer módulo quebrado, mas quer que você entenda o porquê. Suas brânquias acendem a cada gradiente que flui.</p>
+        </li><li class="revela" style="--c:#c49bff">
+          <div class="p-rosto"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 74c2-16 12-24 26-24s24 8 26 24z" fill="#c49bff" stroke="#150d2c" stroke-width="3"/><circle cx="40" cy="35" r="17" fill="#d8a37f" stroke="#150d2c" stroke-width="3"/><path d="M22 30c0-14 10-20 18-20s20 6 18 20c-6-8-30-8-36 0z" fill="#3a2a1a"/><path d="M24 32h32" stroke="#150d2c" stroke-width="2.5"/><rect x="26" y="31" width="11" height="9" rx="2" fill="#4fe0e6" fill-opacity=".6" stroke="#150d2c" stroke-width="2"/><rect x="43" y="31" width="11" height="9" rx="2" fill="#4fe0e6" fill-opacity=".6" stroke="#150d2c" stroke-width="2"/><path d="M35 46c3 2 7 2 10 0" fill="none" stroke="#150d2c" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+          <h3>Téo</h3><p class="p-papel" data-pt="Aprendiz · estagiário" data-en="Apprentice · intern">Aprendiz · estagiário</p><p data-pt="Sempre quer mais camadas. As redes gigantes dele, que decoram tudo, são o ponto de partida das missões." data-en="Always wants more layers. His giant networks that memorise everything are where missions start.">Sempre quer mais camadas. As redes gigantes dele, que decoram tudo, são o ponto de partida das missões.</p>
+        </li><li class="revela" style="--c:#ff9fc0">
+          <div class="p-rosto"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 74c2-16 12-24 28-24s26 8 28 24z" fill="#ff9fc0" stroke="#150d2c" stroke-width="3"/><path d="M18 44c-4-22 8-32 22-32s26 10 22 32c-2 6-6 10-8 12H26c-2-2-6-6-8-12z" fill="#1d1a2e"/><circle cx="40" cy="36" r="16" fill="#e6c09c" stroke="#150d2c" stroke-width="3"/><path d="M33 37h.1M47 37h.1" stroke="#150d2c" stroke-width="5" stroke-linecap="round"/><path d="M35 45c3 2 7 2 10 0" fill="none" stroke="#150d2c" stroke-width="2.5" stroke-linecap="round"/><circle cx="56" cy="20" r="5" fill="#4fe0e6" stroke="#150d2c" stroke-width="2"/></svg></div>
+          <h3>Profa. Hana</h3><p class="p-papel" data-pt="Mentora de campo · coordenadora do Synapse" data-en="Field mentor · Synapse coordinator">Mentora de campo · coordenadora do Synapse</p><p data-pt="Paga a conta de energia do laboratório. Questiona cada resultado: comparado com qual baseline? Quanto custou treinar?" data-en="Pays the lab&#x27;s energy bill. She questions every result: compared with which baseline? How much did training cost?">Paga a conta de energia do laboratório. Questiona cada resultado: comparado com qual baseline? Quanto custou treinar?</p>
+        </li></ul>
+    </div>
+  </section>
+
+  <section id="projeto" class="bloco">
+    <div class="wrap final">
+      <div class="revela">
+        <h2><small><span data-pt="Projeto final" data-en="Final project">Projeto final</span></small><span data-pt="Duas redes, uma comparação honesta" data-en="Two networks, one honest comparison">Duas redes, uma comparação honesta</span></h2>
+        <p data-pt="Comparar uma rede simples com outra arquitetura adequada a um conjunto de dados licenciado, documentando baseline, curvas, resultado em teste, custo e limites." data-en="Compare a simple network with another architecture suited to a licensed dataset, documenting baseline, curves, test result, cost and limits.">Comparar uma rede simples com outra arquitetura adequada a um conjunto de dados licenciado, documentando baseline, curvas, resultado em teste, custo e limites.</p>
+        <ul class="rubrica"><li class="revela" style="--peso:25"><b data-pt="Reconhecer" data-en="Recognise">Reconhecer</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">1/4</span><span class="r-ev" data-pt="Identifica o conceito certo e separa exemplos de contraexemplos." data-en="Identifies the right concept and tells examples from counterexamples.">Identifica o conceito certo e separa exemplos de contraexemplos.</span></li><li class="revela" style="--peso:50"><b data-pt="Aplicar" data-en="Apply">Aplicar</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">2/4</span><span class="r-ev" data-pt="Resolve um problema guiado e confere o resultado." data-en="Solves a guided problem and checks the result.">Resolve um problema guiado e confere o resultado.</span></li><li class="revela" style="--peso:75"><b data-pt="Transferir" data-en="Transfer">Transferir</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">3/4</span><span class="r-ev" data-pt="Resolve uma situação inédita com critérios explícitos." data-en="Solves a new situation with explicit criteria.">Resolve uma situação inédita com critérios explícitos.</span></li><li class="revela" style="--peso:100"><b data-pt="Avaliar" data-en="Evaluate">Avaliar</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">4/4</span><span class="r-ev" data-pt="Justifica escolhas, limites, evidências e alternativas." data-en="Justifies choices, limits, evidence and alternatives.">Justifica escolhas, limites, evidências e alternativas.</span></li></ul>
+        <p class="nota" data-pt="O certificado depende das competências essenciais, e XP não substitui domínio. Não equivale a uma qualificação profissional regulamentada." data-en="The certificate depends on the essential competencies, and XP never replaces mastery. It is not a regulated professional qualification.">O certificado depende das competências essenciais, e XP não substitui domínio. Não equivale a uma qualificação profissional regulamentada.</p>
+      </div>
+      <div class="revela mvp">
+        <h2><small><span data-pt="Primeira versão" data-en="First version">Primeira versão</span></small><span data-pt="Por onde o jogo começa" data-en="Where the game starts">Por onde o jogo começa</span></h2>
+        <p data-pt="O primeiro recorte traz cinco mundos e um laboratório de redes pequenas no navegador, sem precisar de GPU, com diagnóstico inicial, revisão espaçada e feedback em português e inglês." data-en="The first slice brings five worlds and a small-network lab in the browser, no GPU needed, with an initial diagnostic, spaced review and feedback in Portuguese and English.">O primeiro recorte traz cinco mundos e um laboratório de redes pequenas no navegador, sem precisar de GPU, com diagnóstico inicial, revisão espaçada e feedback em português e inglês.</p>
+        <ul class="chips"><li lang="en">Tensors</li><li lang="en">Neuron</li><li lang="en">Forward</li><li lang="en">Gradient</li><li lang="en">Dense</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="principios" class="bloco">
+    <div class="wrap">
+      <h2><small><span data-pt="Princípios" data-en="Principles">Princípios</span></small><span data-pt="Entender antes de escalar" data-en="Understand before you scale">Entender antes de escalar</span></h2>
+      <ul class="princ"><li class="revela"><b data-pt="Redes pequenas, ideias grandes" data-en="Small networks, big ideas">Redes pequenas, ideias grandes</b><span data-pt="Tudo roda no navegador sem GPU. O jogo não promete treinar modelos gigantes, e sim entender como eles aprendem." data-en="Everything runs in the browser without a GPU. The game doesn&#x27;t promise to train giant models, but to understand how they learn.">Tudo roda no navegador sem GPU. O jogo não promete treinar modelos gigantes, e sim entender como eles aprendem.</span></li><li class="revela"><b data-pt="Orçamento conta" data-en="Budget counts">Orçamento conta</b><span data-pt="Memória, tempo, energia e licenças dos dados entram na avaliação, não só a acurácia." data-en="Memory, time, energy and data licences are part of the assessment, not just accuracy.">Memória, tempo, energia e licenças dos dados entram na avaliação, não só a acurácia.</span></li><li class="revela"><b data-pt="Sem pressa artificial" data-en="No artificial rush">Sem pressa artificial</b><span data-pt="Sem cronômetro obrigatório, sem ranking, sem perder progresso por ficar dias fora." data-en="No mandatory timer, no ranking, no lost progress for being away for days.">Sem cronômetro obrigatório, sem ranking, sem perder progresso por ficar dias fora.</span></li><li class="revela"><b data-pt="Acessível" data-en="Accessible">Acessível</b><span data-pt="Teclado e foco visível, curvas e redes com alternativa em texto, movimento reduzido e feedback que não depende só de cor ou som." data-en="Keyboard and visible focus, curves and networks with a text alternative, reduced motion and feedback that never relies on colour or sound alone.">Teclado e foco visível, curvas e redes com alternativa em texto, movimento reduzido e feedback que não depende só de cor ou som.</span></li></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap rodape-in">
+    <p><a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="28" height="28"><span>Axolotl<b>.dl</b></span></a></p>
+    <p data-pt="Axolotl.dl faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho: esta ementa vem do documento de design e pode mudar." data-en="Axolotl.dl is part of Code Fauna, a free and open source collection of games to learn technology. The game is still being designed: this syllabus comes from the design document and may change.">Axolotl.dl faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho: esta ementa vem do documento de design e pode mudar.</p>
+    <p class="links"><a href="/code-fauna/"><span data-pt="Todos os jogos da Code Fauna" data-en="All Code Fauna games">Todos os jogos da Code Fauna</span></a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/axolotl-dl.md"><span data-pt="Documento de design (GDD)" data-en="Design document (GDD)">Documento de design (GDD)</span></a><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a><a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p>
+    <p class="licenca" data-pt="Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0." data-en="Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0.">Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.</p>
+  </div>
+</footer>
+<script src="js/site.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,724 @@
+{
+ "slug": "axolotl-dl",
+ "nome": "Axolotl.dl",
+ "base": "Axolotl",
+ "sufixo": ".dl",
+ "slogan": "Build networks. Understand learning.",
+ "num": 16,
+ "linha": "Core Learning Games",
+ "versao_css": 1,
+ "esquema": "dark",
+ "cores": {
+  "fundo": "#150d2c"
+ },
+ "fontes": {
+  "google": "family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=Fira+Code:wght@400;600"
+ },
+ "seo": {
+  "titulo": {
+   "pt": "Curso de deep learning grátis, do neurônio ao transformer · Axolotl.dl",
+   "en": "Free deep learning course, from neuron to transformer · Axolotl.dl"
+  },
+  "desc": {
+   "pt": "Curso grátis de deep learning e redes neurais, jogando: 18 mundos de tensores, backpropagation, otimização, CNN, RNN, embeddings, atenção, transformers e modelos generativos. Em breve, em português e inglês.",
+   "en": "Free deep learning and neural networks course, played as a game: 18 worlds of tensors, backpropagation, optimisation, CNNs, RNNs, embeddings, attention, transformers and generative models. Coming soon, in Portuguese and English."
+  },
+  "ensina": [
+   "deep learning",
+   "redes neurais",
+   "backpropagation",
+   "redes convolucionais",
+   "atenção e transformers",
+   "embeddings",
+   "regularização",
+   "modelos generativos"
+  ]
+ },
+ "hero": {
+  "kicker": {
+   "pt": "Deep learning",
+   "en": "Deep learning"
+  },
+  "lead": {
+   "pt": "No laboratório Synapse, uma rede de módulos adaptativos parou de aprender. Com o axolote Axolotl, você religa neurônio por neurônio e vê, em cada missão, como pesos, ativações e gradientes transformam sinais em representações.",
+   "en": "In the Synapse lab, a network of adaptive modules has stopped learning. With Axolotl the axolotl, you rewire it neuron by neuron and see, in every mission, how weights, activations and gradients turn signals into representations."
+  }
+ },
+ "widget": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "Aquário neural · simulado",
+   "en": "Neural tank · simulated"
+  },
+  "linhas": [
+   {
+    "t": "ép 1",
+    "rotulo": "TREINO",
+    "nivel": "info",
+    "pt": "perda 0,69 · validação 0,70",
+    "en": "loss 0.69 · validation 0.70"
+   },
+   {
+    "t": "ép 20",
+    "rotulo": "TREINO",
+    "nivel": "ok",
+    "pt": "perda 0,21 · validação 0,24",
+    "en": "loss 0.21 · validation 0.24"
+   },
+   {
+    "t": "ép 80",
+    "rotulo": "ALERTA",
+    "nivel": "alerta",
+    "pt": "treino 0,02 · validação sobe para 0,41",
+    "en": "train 0.02 · validation up to 0.41"
+   },
+   {
+    "t": "ép 80",
+    "rotulo": "DIAG.",
+    "nivel": "info",
+    "pt": "overfitting: rede grande demais",
+    "en": "overfitting: network too big"
+   },
+   {
+    "t": "v2",
+    "rotulo": "OK",
+    "nivel": "ok",
+    "pt": "dropout 0,2 + parada antecipada",
+    "en": "dropout 0.2 + early stopping"
+   },
+   {
+    "t": "v2",
+    "rotulo": "OK",
+    "nivel": "ok",
+    "pt": "validação estável em 0,19",
+    "en": "validation steady at 0.19"
+   }
+  ]
+ },
+ "sobre": {
+  "texto": {
+   "pt": "Raccoon.ml ensina o aprendizado de máquina clássico. Axolotl.dl abre a caixa das redes neurais: do neurônio sozinho até a atenção dos transformers, sempre olhando curvas, gradientes e o custo de cada escolha.",
+   "en": "Raccoon.ml teaches classic machine learning. Axolotl.dl opens the box of neural networks: from a single neuron to transformer attention, always watching curves, gradients and the cost of every choice."
+  },
+  "publico": {
+   "pt": "Quem já tem Python e fundamentos de ML, com noções de álgebra linear e derivadas. Há uma ponte didática para revisar a matemática.",
+   "en": "People with Python and ML fundamentals, plus some linear algebra and derivatives. There's a teaching bridge to review the maths."
+  },
+  "lugar": {
+   "pt": "Trilha de Dados e IA, depois do Raccoon.ml e antes do Orca.ml.",
+   "en": "Data & AI track, after Raccoon.ml and before Orca.ml."
+  }
+ },
+ "jornada": {
+  "titulo": {
+   "pt": "Quatro atos, do primeiro neurônio ao transformer",
+   "en": "Four acts, from the first neuron to the transformer"
+  },
+  "texto": {
+   "pt": "A ordem é sugerida e um diagnóstico pode indicar por onde começar. Cada ato termina com um desafio em que você explica o seu raciocínio.",
+   "en": "The order is a suggestion and a diagnostic can point you to a starting place. Each act ends with a challenge where you explain your reasoning."
+  }
+ },
+ "atos": [
+  {
+   "nome": {
+    "pt": "Descobrir",
+    "en": "Discover"
+   },
+   "desc": {
+    "pt": "Entender tensores, neurônios, a passada para a frente e o que é um gradiente.",
+    "en": "Understand tensors, neurons, the forward pass and what a gradient is."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Fundamentar",
+    "en": "Lay foundations"
+   },
+   "desc": {
+    "pt": "Fazer a rede aprender com backprop e otimizadores, e impedir que ela decore os dados.",
+    "en": "Make the network learn with backprop and optimisers, and stop it memorising the data."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Investigar",
+    "en": "Investigate"
+   },
+   "desc": {
+    "pt": "Ver com convoluções, lembrar com sequências e representar com embeddings e atenção.",
+    "en": "See with convolutions, remember with sequences and represent with embeddings and attention."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Entregar",
+    "en": "Deliver"
+   },
+   "desc": {
+    "pt": "Montar transformers e modelos generativos, avaliar com honestidade e caber no orçamento.",
+    "en": "Build transformers and generative models, evaluate honestly and fit the budget."
+   }
+  }
+ ],
+ "mundos": [
+  {
+   "n": 1,
+   "nome": "Tensors",
+   "ato": 1,
+   "icone": "tabela",
+   "comp": {
+    "pt": "Tensores, formas e operações",
+    "en": "Tensors, shapes and operations"
+   },
+   "missao": {
+    "pt": "Consertar as formas que não encaixam entre dois módulos.",
+    "en": "Fix the shapes that don't fit between two modules."
+   },
+   "sabe": {
+    "pt": "Manipular tensores e prever a forma do resultado antes de rodar.",
+    "en": "Manipulate tensors and predict the result's shape before running."
+   }
+  },
+  {
+   "n": 2,
+   "nome": "Neuron",
+   "ato": 1,
+   "icone": "cerebro",
+   "comp": {
+    "pt": "Perceptron e ativações",
+    "en": "Perceptron and activations"
+   },
+   "missao": {
+    "pt": "Acender o primeiro neurônio e escolher a ativação certa.",
+    "en": "Light up the first neuron and choose the right activation."
+   },
+   "sabe": {
+    "pt": "Explicar um neurônio artificial e o papel de cada função de ativação.",
+    "en": "Explain an artificial neuron and the role of each activation function."
+   }
+  },
+  {
+   "n": 3,
+   "nome": "Forward",
+   "ato": 1,
+   "icone": "ida-volta",
+   "comp": {
+    "pt": "Propagação e funções de perda",
+    "en": "Forward pass and loss functions"
+   },
+   "missao": {
+    "pt": "Seguir um sinal da entrada até a perda.",
+    "en": "Follow a signal from input to loss."
+   },
+   "sabe": {
+    "pt": "Calcular a passada para a frente e escolher a perda pelo tipo de problema.",
+    "en": "Compute the forward pass and choose the loss by problem type."
+   }
+  },
+  {
+   "n": 4,
+   "nome": "Gradient",
+   "ato": 1,
+   "icone": "tendencia",
+   "comp": {
+    "pt": "Derivadas e gradientes",
+    "en": "Derivatives and gradients"
+   },
+   "missao": {
+    "pt": "Descobrir para que lado cada peso precisa andar.",
+    "en": "Find out which way each weight needs to move."
+   },
+   "sabe": {
+    "pt": "Ler um gradiente como direção de melhora e calcular um à mão.",
+    "en": "Read a gradient as the direction of improvement and compute one by hand."
+   }
+  },
+  {
+   "n": 5,
+   "nome": "Backprop",
+   "ato": 2,
+   "icone": "cascata",
+   "comp": {
+    "pt": "Regra da cadeia e backpropagation",
+    "en": "Chain rule and backpropagation"
+   },
+   "missao": {
+    "pt": "Levar o erro de volta pela rede, camada por camada.",
+    "en": "Carry the error back through the network, layer by layer."
+   },
+   "sabe": {
+    "pt": "Aplicar a regra da cadeia e entender o que o backprop calcula.",
+    "en": "Apply the chain rule and understand what backprop computes."
+   }
+  },
+  {
+   "n": 6,
+   "nome": "Optimize",
+   "ato": 2,
+   "icone": "engrenagem",
+   "comp": {
+    "pt": "SGD, Adam e learning rate",
+    "en": "SGD, Adam and learning rate"
+   },
+   "missao": {
+    "pt": "Fazer a perda descer sem explodir nem travar.",
+    "en": "Get the loss down without exploding or stalling."
+   },
+   "sabe": {
+    "pt": "Comparar otimizadores e ajustar a taxa de aprendizado olhando a curva.",
+    "en": "Compare optimisers and tune the learning rate by watching the curve."
+   }
+  },
+  {
+   "n": 7,
+   "nome": "Dense",
+   "ato": 2,
+   "icone": "camadas",
+   "comp": {
+    "pt": "MLPs e aproximação",
+    "en": "MLPs and approximation"
+   },
+   "missao": {
+    "pt": "Separar duas espirais com uma rede de camadas densas.",
+    "en": "Separate two spirals with a network of dense layers."
+   },
+   "sabe": {
+    "pt": "Montar MLPs e saber o que mais camadas e neurônios mudam.",
+    "en": "Build MLPs and know what more layers and neurons change."
+   }
+  },
+  {
+   "n": 8,
+   "nome": "Generalize",
+   "ato": 2,
+   "icone": "escudo-ok",
+   "comp": {
+    "pt": "Regularização, dropout e early stopping",
+    "en": "Regularisation, dropout and early stopping"
+   },
+   "missao": {
+    "pt": "Impedir que a rede decore o aquário de treino.",
+    "en": "Stop the network memorising the training tank."
+   },
+   "sabe": {
+    "pt": "Diagnosticar overfitting nas curvas e combatê-lo com regularização.",
+    "en": "Diagnose overfitting from the curves and fight it with regularisation."
+   }
+  },
+  {
+   "n": 9,
+   "nome": "Convolution",
+   "ato": 3,
+   "icone": "alvo",
+   "comp": {
+    "pt": "CNN e filtros",
+    "en": "CNNs and filters"
+   },
+   "missao": {
+    "pt": "Ver o que cada filtro destaca numa imagem.",
+    "en": "See what each filter highlights in an image."
+   },
+   "sabe": {
+    "pt": "Explicar convoluções e montar uma CNN pequena.",
+    "en": "Explain convolutions and build a small CNN."
+   }
+  },
+  {
+   "n": 10,
+   "nome": "Vision",
+   "ato": 3,
+   "icone": "olho",
+   "comp": {
+    "pt": "Classificação de imagens e transferência",
+    "en": "Image classification and transfer learning"
+   },
+   "missao": {
+    "pt": "Reaproveitar uma rede pronta para reconhecer espécies do laboratório.",
+    "en": "Reuse a pretrained network to recognise the lab's species."
+   },
+   "sabe": {
+    "pt": "Classificar imagens e usar transferência de aprendizado com cuidado.",
+    "en": "Classify images and use transfer learning carefully."
+   }
+  },
+  {
+   "n": 11,
+   "nome": "Sequence",
+   "ato": 3,
+   "icone": "fila",
+   "comp": {
+    "pt": "RNN, LSTM e sequências",
+    "en": "RNNs, LSTMs and sequences"
+   },
+   "missao": {
+    "pt": "Prever o próximo sinal de uma sequência que lembra o passado.",
+    "en": "Predict the next signal in a sequence that remembers the past."
+   },
+   "sabe": {
+    "pt": "Processar sequências com RNN e LSTM e saber onde elas esquecem.",
+    "en": "Process sequences with RNNs and LSTMs and know where they forget."
+   }
+  },
+  {
+   "n": 12,
+   "nome": "Embeddings",
+   "ato": 3,
+   "icone": "dispersao",
+   "comp": {
+    "pt": "Representações vetoriais",
+    "en": "Vector representations"
+   },
+   "missao": {
+    "pt": "Mapear palavras do laboratório num espaço onde parecidas ficam perto.",
+    "en": "Map lab words into a space where similar ones sit close."
+   },
+   "sabe": {
+    "pt": "Criar e interpretar embeddings e medir semelhança entre vetores.",
+    "en": "Create and interpret embeddings and measure similarity between vectors."
+   }
+  },
+  {
+   "n": 13,
+   "nome": "Attention",
+   "ato": 3,
+   "icone": "lupa",
+   "comp": {
+    "pt": "Atenção e máscaras",
+    "en": "Attention and masks"
+   },
+   "missao": {
+    "pt": "Mostrar em quais partes da frase a rede está prestando atenção.",
+    "en": "Show which parts of the sentence the network is paying attention to."
+   },
+   "sabe": {
+    "pt": "Calcular atenção e usar máscaras para não espiar o futuro.",
+    "en": "Compute attention and use masks so the model can't peek at the future."
+   }
+  },
+  {
+   "n": 14,
+   "nome": "Transformers",
+   "ato": 4,
+   "icone": "raio",
+   "comp": {
+    "pt": "Arquitetura e tokenização",
+    "en": "Architecture and tokenisation"
+   },
+   "missao": {
+    "pt": "Montar um transformer pequeno, peça por peça.",
+    "en": "Assemble a small transformer, piece by piece."
+   },
+   "sabe": {
+    "pt": "Explicar as partes de um transformer e como o texto vira tokens.",
+    "en": "Explain the parts of a transformer and how text becomes tokens."
+   }
+  },
+  {
+   "n": 15,
+   "nome": "Generative",
+   "ato": 4,
+   "icone": "pincel",
+   "comp": {
+    "pt": "Autoencoders e noções de difusão",
+    "en": "Autoencoders and diffusion basics"
+   },
+   "missao": {
+    "pt": "Comprimir e reconstruir imagens e gerar variações.",
+    "en": "Compress and rebuild images and generate variations."
+   },
+   "sabe": {
+    "pt": "Explicar autoencoders e a ideia por trás dos modelos de difusão.",
+    "en": "Explain autoencoders and the idea behind diffusion models."
+   }
+  },
+  {
+   "n": 16,
+   "nome": "Evaluate",
+   "ato": 4,
+   "icone": "balanca",
+   "comp": {
+    "pt": "Avaliação, vieses e ablação",
+    "en": "Evaluation, bias and ablation"
+   },
+   "missao": {
+    "pt": "Remover partes da rede e ver o que realmente importava.",
+    "en": "Remove parts of the network and see what really mattered."
+   },
+   "sabe": {
+    "pt": "Avaliar modelos com ablação e procurar vieses nos resultados.",
+    "en": "Evaluate models with ablation and look for bias in the results."
+   }
+  },
+  {
+   "n": 17,
+   "nome": "Efficient",
+   "ato": 4,
+   "icone": "chip",
+   "comp": {
+    "pt": "Quantização, inferência e orçamento computacional",
+    "en": "Quantisation, inference and compute budget"
+   },
+   "missao": {
+    "pt": "Fazer a rede caber num aparelho modesto sem perder o essencial.",
+    "en": "Make the network fit a modest device without losing what matters."
+   },
+   "sabe": {
+    "pt": "Reduzir custo de inferência com quantização e decidir com orçamento.",
+    "en": "Cut inference cost with quantisation and decide within a budget."
+   }
+  },
+  {
+   "n": 18,
+   "nome": "Project",
+   "ato": 4,
+   "icone": "pacote",
+   "comp": {
+    "pt": "Projeto final documentado",
+    "en": "Documented final project"
+   },
+   "missao": {
+    "pt": "Entregar a comparação final do laboratório Synapse.",
+    "en": "Deliver the Synapse lab's final comparison."
+   },
+   "sabe": {
+    "pt": "Comparar arquiteturas e documentar baseline, curvas, custo e limites.",
+    "en": "Compare architectures and document baseline, curves, cost and limits."
+   }
+  }
+ ],
+ "ciclo": [
+  {
+   "nome": {
+    "pt": "Observar",
+    "en": "Observe"
+   },
+   "desc": {
+    "pt": "Ler o caso e achar o problema.",
+    "en": "Read the case and spot the problem."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Prever",
+    "en": "Predict"
+   },
+   "desc": {
+    "pt": "Dizer o que deve acontecer.",
+    "en": "Say what should happen."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Experimentar",
+    "en": "Experiment"
+   },
+   "desc": {
+    "pt": "Treinar a rede no aquário.",
+    "en": "Train the network in the tank."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Interpretar",
+    "en": "Interpret"
+   },
+   "desc": {
+    "pt": "Explicar o resultado e o limite.",
+    "en": "Explain the result and the limit."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "desc": {
+    "pt": "Resolver um caso novo com menos ajuda.",
+    "en": "Solve a new case with less help."
+   }
+  }
+ ],
+ "missao_demo": {
+  "titulo": {
+   "pt": "A rede que decorou o aquário",
+   "en": "The network that memorised the tank"
+  },
+  "cena": {
+   "pt": "Uma rede pequena separa dois tipos de sinal num plano. No treino ela acerta quase tudo; com dados novos, erra muito mais.",
+   "en": "A small network separates two kinds of signal on a plane. In training it gets almost everything right; on new data, it gets much more wrong."
+  },
+  "acao": {
+   "pt": "Você varia o número de camadas e a taxa de aprendizado, observa as curvas de treino e de validação e diagnostica o problema.",
+   "en": "You vary the number of layers and the learning rate, watch the training and validation curves and diagnose the problem."
+  },
+  "criterio": {
+   "pt": "Você aponta o ponto em que as curvas se separam, explica o overfitting e mostra uma correção que melhora a validação, com uma limitação dela.",
+   "en": "You point to where the curves split, explain the overfitting and show a fix that improves validation, along with one of its limitations."
+  },
+  "transferencia": {
+   "pt": "Agora há metade dos dados. Qual das correções ainda funciona, e por quê?",
+   "en": "Now there's half the data. Which of the fixes still works, and why?"
+  }
+ },
+ "personagens_titulo": {
+  "pt": "Quem está com você no Synapse",
+  "en": "Who is with you at Synapse"
+ },
+ "personagens": [
+  {
+   "nome": "Axolotl",
+   "arte": "p-axolotl",
+   "cor": "#4fe0e6",
+   "papel": {
+    "pt": "Guia · pesquisadora do laboratório",
+    "en": "Guide · lab researcher"
+   },
+   "desc": {
+    "pt": "Regenera qualquer módulo quebrado, mas quer que você entenda o porquê. Suas brânquias acendem a cada gradiente que flui.",
+    "en": "Can regrow any broken module, but wants you to understand why. Her gills light up with every gradient that flows."
+   }
+  },
+  {
+   "nome": "Téo",
+   "arte": "p-aprendiz",
+   "cor": "#c49bff",
+   "papel": {
+    "pt": "Aprendiz · estagiário",
+    "en": "Apprentice · intern"
+   },
+   "desc": {
+    "pt": "Sempre quer mais camadas. As redes gigantes dele, que decoram tudo, são o ponto de partida das missões.",
+    "en": "Always wants more layers. His giant networks that memorise everything are where missions start."
+   }
+  },
+  {
+   "nome": "Profa. Hana",
+   "arte": "p-mentora",
+   "cor": "#ff9fc0",
+   "papel": {
+    "pt": "Mentora de campo · coordenadora do Synapse",
+    "en": "Field mentor · Synapse coordinator"
+   },
+   "desc": {
+    "pt": "Paga a conta de energia do laboratório. Questiona cada resultado: comparado com qual baseline? Quanto custou treinar?",
+    "en": "Pays the lab's energy bill. She questions every result: compared with which baseline? How much did training cost?"
+   }
+  }
+ ],
+ "projeto": {
+  "titulo": {
+   "pt": "Duas redes, uma comparação honesta",
+   "en": "Two networks, one honest comparison"
+  },
+  "texto": {
+   "pt": "Comparar uma rede simples com outra arquitetura adequada a um conjunto de dados licenciado, documentando baseline, curvas, resultado em teste, custo e limites.",
+   "en": "Compare a simple network with another architecture suited to a licensed dataset, documenting baseline, curves, test result, cost and limits."
+  }
+ },
+ "rubrica": [
+  {
+   "nome": {
+    "pt": "Reconhecer",
+    "en": "Recognise"
+   },
+   "ev": {
+    "pt": "Identifica o conceito certo e separa exemplos de contraexemplos.",
+    "en": "Identifies the right concept and tells examples from counterexamples."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Aplicar",
+    "en": "Apply"
+   },
+   "ev": {
+    "pt": "Resolve um problema guiado e confere o resultado.",
+    "en": "Solves a guided problem and checks the result."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "ev": {
+    "pt": "Resolve uma situação inédita com critérios explícitos.",
+    "en": "Solves a new situation with explicit criteria."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Avaliar",
+    "en": "Evaluate"
+   },
+   "ev": {
+    "pt": "Justifica escolhas, limites, evidências e alternativas.",
+    "en": "Justifies choices, limits, evidence and alternatives."
+   }
+  }
+ ],
+ "rubrica_nota": {
+  "pt": "O certificado depende das competências essenciais, e XP não substitui domínio. Não equivale a uma qualificação profissional regulamentada.",
+  "en": "The certificate depends on the essential competencies, and XP never replaces mastery. It is not a regulated professional qualification."
+ },
+ "mvp": {
+  "texto": {
+   "pt": "O primeiro recorte traz cinco mundos e um laboratório de redes pequenas no navegador, sem precisar de GPU, com diagnóstico inicial, revisão espaçada e feedback em português e inglês.",
+   "en": "The first slice brings five worlds and a small-network lab in the browser, no GPU needed, with an initial diagnostic, spaced review and feedback in Portuguese and English."
+  },
+  "mundos": [
+   "Tensors",
+   "Neuron",
+   "Forward",
+   "Gradient",
+   "Dense"
+  ]
+ },
+ "principios_titulo": {
+  "pt": "Entender antes de escalar",
+  "en": "Understand before you scale"
+ },
+ "principios": [
+  {
+   "t": {
+    "pt": "Redes pequenas, ideias grandes",
+    "en": "Small networks, big ideas"
+   },
+   "d": {
+    "pt": "Tudo roda no navegador sem GPU. O jogo não promete treinar modelos gigantes, e sim entender como eles aprendem.",
+    "en": "Everything runs in the browser without a GPU. The game doesn't promise to train giant models, but to understand how they learn."
+   }
+  },
+  {
+   "t": {
+    "pt": "Orçamento conta",
+    "en": "Budget counts"
+   },
+   "d": {
+    "pt": "Memória, tempo, energia e licenças dos dados entram na avaliação, não só a acurácia.",
+    "en": "Memory, time, energy and data licences are part of the assessment, not just accuracy."
+   }
+  },
+  {
+   "t": {
+    "pt": "Sem pressa artificial",
+    "en": "No artificial rush"
+   },
+   "d": {
+    "pt": "Sem cronômetro obrigatório, sem ranking, sem perder progresso por ficar dias fora.",
+    "en": "No mandatory timer, no ranking, no lost progress for being away for days."
+   }
+  },
+  {
+   "t": {
+    "pt": "Acessível",
+    "en": "Accessible"
+   },
+   "d": {
+    "pt": "Teclado e foco visível, curvas e redes com alternativa em texto, movimento reduzido e feedback que não depende só de cor ou som.",
+    "en": "Keyboard and visible focus, curves and networks with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
+   }
+  }
+ ]
+}
