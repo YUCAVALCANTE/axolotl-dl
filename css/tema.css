@@ -22,7 +22,7 @@ h1 { font-weight: 700; letter-spacing: -.03em; }
 
 /* Axolotl flutua, pisca, balança a cauda; as brânquias ondulam e acendem como neurônios */
 .axolotl { animation: flutua 4s ease-in-out infinite; }
-@keyframes flutua { 0%, 100% { transform: translate(222px, 236px); } 50% { transform: translate(222px, 226px); } }
+@keyframes flutua { 0%, 100% { transform: translate(1060px, 390px) scale(1.55); } 50% { transform: translate(1040px, 372px) scale(1.55) rotate(-2deg); } }
 .cauda { transform-box: view-box; transform-origin: 40px 48px; animation: cauda 2.6s ease-in-out infinite; }
 @keyframes cauda { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
 .br { transform-box: fill-box; }
@@ -51,5 +51,22 @@ h1 { font-weight: 700; letter-spacing: -.03em; }
 .demo .selo { transform-box: fill-box; transform-origin: center; animation: carimbo 5s ease-in-out infinite; }
 @keyframes carimbo { 0%, 55% { transform: translate(222px, 30px) scale(0); } 65% { transform: translate(222px, 30px) scale(1.15); } 70%, 100% { transform: translate(222px, 30px) scale(1); } }
 
-.mundo details { border-radius: 16px; }
-.atos .num { border-radius: 50%; box-shadow: 0 0 0 4px rgba(79, 224, 230, .15); }
+
+/* ---------- Cenário: o aquário neural ocupa a página inteira ---------- */
+:root { --painel: #1b1240; --painel-2: #22174f; --mapa-fundo: #170e36; --trilha-base: rgba(79, 224, 230, .22); --trilha-luz: #4fe0e6; --trilha-larg: 8;
+  --pulso: #ffc4da; --no-fundo: #241a52; --no-borda: #4fe0e6; --rodape: #0f0826; --vidro: 62%; }
+.ax-raios path { animation: ax-raio 7s ease-in-out infinite; transform-box: fill-box; transform-origin: top; }
+.ax-raios path:nth-child(2n) { animation-delay: -2.5s; } .ax-raios path:nth-child(3n) { animation-delay: -4.5s; }
+@keyframes ax-raio { 0%, 100% { opacity: .5; transform: skewX(0); } 50% { opacity: 1; transform: skewX(-4deg); } }
+.ax-nos circle { animation: acende 2.6s ease-in-out infinite; }
+.ax-nos circle:nth-child(3n) { animation-delay: -.9s; } .ax-nos circle:nth-child(3n+1) { animation-delay: -1.7s; }
+.ax-sinal { animation: cf-viaja 2.8s linear infinite; filter: drop-shadow(0 0 5px #ffc4da); }
+.ax-bolhas circle { animation: ax-sobe 8s linear infinite; }
+@keyframes ax-sobe { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-260px); opacity: 0; } }
+.ax-alga { transform-box: fill-box; transform-origin: bottom center; animation: ax-alga 4.5s ease-in-out infinite; }
+@keyframes ax-alga { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+.ax-halos circle { animation: acende 3.2s ease-in-out infinite; }
+.ax-halos circle:nth-child(2n) { animation-delay: -1.6s; }
+.no { --no: 60px; }
+.placa { background: linear-gradient(160deg, #22174f, #150d2c); }
+.c-n { box-shadow: 0 0 0 6px var(--faixa), 0 0 24px rgba(79, 224, 230, .35); }
