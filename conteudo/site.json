@@ -584,8 +584,8 @@
    "arte": "p-aprendiz",
    "cor": "#c49bff",
    "papel": {
-    "pt": "Aprendiz · estagiário",
-    "en": "Apprentice · intern"
+    "pt": "Aprendiz · peixe-zebra, estagiário",
+    "en": "Apprentice · zebrafish, intern"
    },
    "desc": {
     "pt": "Sempre quer mais camadas. As redes gigantes dele, que decoram tudo, são o ponto de partida das missões.",
@@ -597,8 +597,8 @@
    "arte": "p-mentora",
    "cor": "#ff9fc0",
    "papel": {
-    "pt": "Mentora de campo · coordenadora do Synapse",
-    "en": "Field mentor · Synapse coordinator"
+    "pt": "Mentora de campo · água-viva, coordenadora do Synapse",
+    "en": "Field mentor · jellyfish, Synapse coordinator"
    },
    "desc": {
     "pt": "Paga a conta de energia do laboratório. Questiona cada resultado: comparado com qual baseline? Quanto custou treinar?",
