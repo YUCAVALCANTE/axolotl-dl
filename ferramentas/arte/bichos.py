@@ -16,11 +16,14 @@ def _ramo(x0, y0, x1, y1, cx, cy, n, lado, comp, cor, w, seed):
             s += f'<path d="M{px:.1f},{py:.1f} Q{px+nx*c*.55:.1f},{py+ny*c*.55:.1f} {bx:.1f},{by:.1f}" stroke="{cor}" stroke-width="{w}" fill="none" stroke-linecap="round"/>'
     return s
 
-AX_SIL = ("M240,-56 C240,-96 216,-114 180,-114 C150,-114 128,-104 118,-90 C108,-86 96,-86 80,-87 "
-          "C66,-92 40,-97 0,-99 C-60,-101 -120,-107 -170,-103 C-230,-97 -276,-78 -292,-50 C-300,-32 -292,-14 -270,-6 "
-          "C-238,8 -196,26 -156,24 C-130,22 -116,14 -108,6 C-60,8 0,8 50,6 C80,5 100,2 116,-2 C140,-6 170,2 205,-4 C230,-10 240,-30 240,-56Z")
-AX_NUCLEO = ("M238,-56 C238,-94 214,-112 180,-112 C150,-112 128,-102 118,-89 C104,-82 80,-82 40,-82 C-20,-82 -80,-77 -130,-68 "
-             "C-180,-60 -226,-54 -258,-48 C-272,-45 -272,-38 -258,-35 C-226,-28 -180,-22 -130,-12 C-104,-4 -60,6 0,6 C60,6 100,2 116,-2 C140,-6 170,2 205,-4 C230,-10 238,-30 238,-56Z")
+# cabeça larga e achatada (maior que o corpo), tronco curto, cauda comprida com nadadeira que nasce no meio do dorso
+AX_SIL = ("M254,-60 C254,-112 222,-134 180,-134 C148,-134 124,-122 112,-104 C96,-95 70,-93 30,-93 "
+          "C4,-97 -40,-112 -100,-116 C-170,-120 -252,-102 -298,-58 C-308,-42 -300,-24 -278,-16 "
+          "C-242,-2 -192,20 -150,21 C-128,21 -118,13 -112,5 C-70,11 -20,12 30,10 C70,9 100,6 116,2 "
+          "C142,-2 178,8 214,0 C244,-8 254,-32 254,-60Z")
+AX_NUCLEO = ("M252,-60 C252,-110 220,-132 180,-132 C148,-132 124,-120 112,-103 C96,-93 70,-90 30,-90 "
+             "C-20,-90 -70,-86 -112,-76 C-160,-66 -220,-56 -268,-47 C-282,-44 -282,-37 -268,-34 "
+             "C-220,-26 -160,-16 -112,-4 C-70,8 -20,10 30,8 C70,7 100,4 116,0 C142,-4 178,6 212,-2 C242,-10 252,-32 252,-60Z")
 
 def _membro(p, w, cor, dedos):
     """perna macia: ombro grosso afinando até o punho; dedos separados com ponta redonda"""
@@ -31,41 +34,58 @@ def _membro(p, w, cor, dedos):
         s += f'<path d="M{cx},{cy} l{dx},{dy}" stroke="{cor}" stroke-width="5" stroke-linecap="round"/><circle cx="{cx+dx}" cy="{cy+dy}" r="3.4" fill="{cor}"/>'
     return s
 
+def _branquias(ang, murcha=False):
+    """3 ramos de cada lado, em leque, saindo de trás da mandíbula. Murcha = caídos para trás e para baixo."""
+    if murcha:
+        perto = (_ramo(128,-100, 60,-150, 110,-140, 10, 0, 9, ROSA, 3.0, 1)
+                 + _ramo(126,-90, 20,-112, 80,-112, 10, 0, 9, ROSA, 3.0, 2)
+                 + _ramo(124,-80, 10,-80, 70,-86, 9, 0, 8, ROSA, 2.8, 3))
+        longe = (_ramo(146,-114, 80,-170, 120,-160, 9, 0, 7, ROSA, 2.2, 4)
+                 + _ramo(144,-110, 40,-140, 96,-136, 9, 0, 7, ROSA, 2.2, 5))
+        return perto, longe
+    perto = (_ramo(130,-102, 118,-204+ang, 136,-160, 11, 0, 11, ROSA, 3.2, 1)
+             + _ramo(127,-92, 36,-178+ang, 92,-146, 11, 0, 11, ROSA, 3.2, 2)
+             + _ramo(124,-82, -4,-124+ang/2, 62,-108, 10, 0, 10, ROSA, 3.0, 3))
+    longe = (_ramo(150,-116, 176,-208+ang, 166,-168, 9, 0, 8, ROSA, 2.4, 4)
+             + _ramo(146,-112, 92,-204+ang, 130,-170, 9, 0, 8, ROSA, 2.4, 5)
+             + _ramo(142,-108, 52,-166+ang, 100,-142, 9, 0, 8, ROSA, 2.4, 6))
+    return perto, longe
+
 def axolote(k, pose="normal", refr="", parte=None):
-    """Axolote leucístico (Ambystoma mexicanum), de perfil para a direita: cabeça mais alta que o corpo e pescoço,
-    3 ramos de brânquias saindo de trás da mandíbula, varridos para trás; mão com 4 dedos, pé com 5;
-    nadadeira presa do meio do dorso até a cauda em remo de ponta redonda. Vidro incolor com núcleo opalino rosa."""
-    ang = {"normal": 0, "alegre": -12, "pensa": 10}[pose]
+    """Axolote leucístico (Ambystoma mexicanum), de perfil para a direita: cabeça larga e achatada, maior que o corpo;
+    3 pares de brânquias em leque dos dois lados; patas dianteiras logo atrás da cabeça, traseiras na base da cauda;
+    nadadeira dorsal que nasce no meio das costas e contorna a cauda. Vidro incolor de borda grossa, com bolhas
+    presas e núcleo opalino rosa."""
+    ang = {"normal": 0, "alegre": -12, "pensa": 10, "murcha": 0}[pose]
+    br_perto, br_longe = _branquias(ang, pose == "murcha")
     s = ""
     # lado de lá: pernas e brânquias, apagadas
-    far = (_membro(((92,-2),(80,26),(62,38)), 12, "#c98aac", ((-16,-1),(-15,8),(-9,15),(-1,17)))
-           + _membro(((-90,0),(-112,24),(-104,42)), 13, "#c98aac", ((-19,1),(-17,10),(-10,17),(-1,20),(7,18))))
+    far = (_membro(((96,-2),(84,26),(66,38)), 12, "#c98aac", ((-16,-1),(-15,8),(-9,15),(-1,17)))
+           + _membro(((-104,0),(-126,24),(-118,42)), 13, "#c98aac", ((-19,1),(-17,10),(-10,17),(-1,20),(7,18))))
     s += f'<g opacity=".5">{far}</g>'
-    s += f'<g opacity=".38">' + fluor(k, _ramo(140,-92, 140,-184+ang, 150,-150, 8, 0, 8, ROSA, 2.4, 21)) + '</g>'
-    # vidro incolor por fora (a nadadeira é só vidro), refrata o que está atrás
-    s += vidro(k, AX_SIL, "#ffe1f0", "", refr, (0, -50), esp=4, fundo_op=.05, borda_op=.5)
+    longe_s = f'<g opacity=".42">' + fluor(k, br_longe) + '</g>'
+    if parte == "longe":
+        return longe_s
+    # vidro incolor por fora (a nadadeira é só vidro), refrata o que está atrás; borda grossa e clara
+    s += vidro(k, AX_SIL, "#ffe8f4", bolhas([(-160,-100,2.2),(-240,-70,1.6),(-60,-104,1.4),(-210,4,1.8)]), refr, (0, -50), esp=6, fundo_op=.06, borda_op=.72)
     # núcleo opalino rosa preso dentro do vidro, com a cana torcida (rosa e branca) pelo meio
     cana = ""
     for i, (c, o) in enumerate(((ROSA, .75), ("#fff", .5))):
-        pts = " ".join(f"{x},{-44 + 5*__import__('math').sin(x*.06 + i*3.14) + (x<-120)*(x+120)*.0:.1f}" for x in range(150, -250, -6))
+        pts = " ".join(f"{x},{-44 + 5*math.sin(x*.06 + i*3.14):.1f}" for x in range(100, -250, -6))
         cana += f'<polyline points="{pts}" stroke="{c}" stroke-opacity="{o}" stroke-width="{3.2 if i == 0 else 2}" fill="none" stroke-linecap="round"/>'
-    sulcos = "".join(f'<path d="M{x},{-76+abs(x)*.02:.0f} C{x-6},-52 {x-6},-26 {x},-2" stroke="#fff" stroke-opacity=".4" stroke-width="1.8" fill="none"/>' for x in range(96, -110, -17))
+    sulcos = "".join(f'<path d="M{x},{-78+abs(x)*.02:.0f} C{x-6},-52 {x-6},-26 {x},-2" stroke="#fff" stroke-opacity=".4" stroke-width="1.8" fill="none"/>' for x in range(96, -110, -17))
     nucleo = f'<path d="{AX_NUCLEO}" fill="url(#{k}-opal)" fill-opacity=".5"/>' + sulcos + fluor(k, cana)
-    s += vidro(k, AX_NUCLEO, "#ffd2e8", nucleo + bolhas([(30,-30,3),(-60,-22,2),(150,-50,1.6),(-30,-60,1.4),(186,-40,2.4),(-200,-40,1.8),(-150,-58,1.3)]),
-               refr, (0, -50), esp=10, fundo_op=0, borda_op=.75)
-    s += brilho("M222,-100 C206,-110 186,-112 164,-108") + brilho("M70,-84 C20,-84 -40,-80 -100,-72", 2.4, .5) + brilho("M-190,-98 C-230,-92 -262,-78 -282,-58", 2, .45)
-    # pernas do lado de cá: mão com 4 dedos, pé com 5
-    perto = (_membro(((108,-4),(102,26),(124,42)), 13, "#f6b9d6", ((19,-3),(20,6),(15,14),(6,18)))
-             + _membro(((-78,-2),(-98,26),(-82,44)), 14, "#f6b9d6", ((21,-5),(22,4),(18,13),(10,19),(0,21))))
+    s += vidro(k, AX_NUCLEO, "#ffd2e8", nucleo + bolhas([(30,-30,3.4),(-60,-22,2.4),(150,-50,1.8),(-30,-62,1.6),(186,-110,2.6),(-200,-40,2),(-150,-58,1.5),(70,-70,2.2),(120,-20,1.4),(-100,-40,2.8),(0,-12,1.6)]),
+               refr, (0, -50), esp=10, fundo_op=0, borda_op=.78)
+    s += (brilho("M232,-112 C214,-126 192,-130 166,-126") + brilho("M70,-86 C20,-86 -40,-82 -100,-74", 2.4, .5)
+          + brilho("M-190,-110 C-232,-104 -266,-86 -286,-62", 2.2, .5) + brilho("M246,-48 C248,-62 246,-78 240,-90", 2, .45))
+    # pernas do lado de cá: mão com 4 dedos logo atrás da cabeça, pé com 5 na base da cauda
+    perto = (_membro(((106,-4),(100,26),(122,42)), 13, "#f6b9d6", ((19,-3),(20,6),(15,14),(6,18)))
+             + _membro(((-96,-2),(-116,26),(-100,44)), 14, "#f6b9d6", ((21,-5),(22,4),(18,13),(10,19),(0,21))))
     s += perto + f'<g filter="url(#{k}-sp)" opacity=".8">{perto}</g>'
     if parte == "corpo":
         return s
-    br_s = ""
-    # brânquias do lado de cá: saem de trás da mandíbula, 3 ramos varridos para trás
-    br = (_ramo(128,-86, 100,-182+ang, 128,-150, 11, 0, 11, ROSA, 3.2, 1)
-          + _ramo(125,-80, 42,-158+ang, 92,-130, 11, 0, 11, ROSA, 3.2, 2)
-          + _ramo(122,-74, 8,-112+ang/2, 64,-100, 10, 0, 10, ROSA, 3.0, 3))
-    br_s = fluor(k, br)
+    br_s = (f'<g opacity=".55">' + br_perto + '</g>' if pose == "murcha" else fluor(k, br_perto))
     if parte == "branquias":
         return br_s
     rosto = rosto_axolote(pose)
@@ -73,10 +93,10 @@ def axolote(k, pose="normal", refr="", parte=None):
         return rosto
     if parte == "piscar":
         return piscar_axolote()
-    return s + br_s + rosto
+    return longe_s + s + br_s + rosto
 
 # rosto: olho grande e boca bem marcada (o crítico pediu um rosto que reage)
-OLHO = (204, -80)
+OLHO = (206, -86)
 def _olho_aberto(dx=0, dy=0):
     x, y = OLHO
     return (f'<circle cx="{x}" cy="{y}" r="12.5" fill="#140a1c"/>'
@@ -101,6 +121,10 @@ def rosto_axolote(pose="normal"):
                 '<path d="M236,-37 C233,-35 231,-34 230,-33" stroke="#a8406f" stroke-width="2.4" fill="none" stroke-linecap="round"/>')
         bol = bolhas([(246, -52, 3.2), (256, -70, 4.4), (262, -94, 5.6)])
         return bochecha(.18) + olho + narina + boca + bol
+    if pose == "murcha":
+        olho = _olho_aberto(dy=2) + f'<path d="M{x-14},{y-12} Q{x-2},{y-18} {x+12},{y-16}" stroke="#977591" stroke-width="5" fill="none" stroke-linecap="round"/>'
+        boca = '<path d="M236,-34 C222,-38 200,-38 176,-32" stroke="#a8406f" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+        return bochecha(.12) + olho + narina + boca
     boca = ('<path d="M237,-38 C224,-28 198,-26 170,-33" stroke="#a8406f" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
             '<path d="M170,-33 q-6,-1 -9,-7" stroke="#a8406f" stroke-width="3.2" fill="none" stroke-linecap="round"/>')
     return bochecha(.28) + _olho_aberto() + narina + boca

@@ -42,10 +42,10 @@ def svg(vb, w, h, corpo):
 foto("cena-fundo", cena("cv", com_axolote=False), 1440, 860, 1, False, 80)
 
 # ---------- Axolotl em camadas: mesmo quadro, então elas se encaixam ----------
-VB_A, W_A, H_A = "-305 -205 585 275", 585, 275
-for nome, parte, pose in (("corpo", "corpo", "normal"), ("branquias", "branquias", "normal"), ("rosto", "rosto", "normal"),
-                          ("rosto-alegre", "rosto", "alegre"), ("rosto-pensa", "rosto", "pensa"), ("piscar", "piscar", "normal")):
-    k = "a" + nome.replace("-", "")[:6]
+VB_A, W_A, H_A = "-312 -218 585 287", 585, 287
+for nome, parte, pose in (("longe", "longe", "normal"), ("longe-murcha", "longe", "murcha"), ("corpo", "corpo", "normal"), ("branquias", "branquias", "normal"), ("rosto", "rosto", "normal"),
+                          ("rosto-alegre", "rosto", "alegre"), ("rosto-pensa", "rosto", "pensa"), ("branquias-murcha", "branquias", "murcha"), ("rosto-murcha", "rosto", "murcha"), ("piscar", "piscar", "normal")):
+    k = "a" + nome.replace("-", "")[:9]
     foto(f"ax-{nome}", svg(VB_A, W_A, H_A, defs(k) + axolote(k, pose=pose, parte=parte)), W_A, H_A, 1.6)
 
 # ---------- retratos das falas: medalhão de vidro escuro com o bicho sob a luz negra ----------
@@ -68,7 +68,7 @@ for nome, cor, morto in (("ciano", CIANO, False), ("uv", "#a58bff", False), ("ro
 # esfera apagada (mundo travado): vidro limpo, sem miolo aceso
 k = "eap"
 d = "M-40,0 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0Z"
-apagada = vidro(k, d, "#e3ebff", '<circle cx="0" cy="0" r="16" fill="#3a3346" fill-opacity=".55"/>' + bolhas([(12, 18, 2), (-20, 8, 1.3)]), esp=5, fundo_op=.05, borda_op=.4) + brilho("M-25,-15 A29,29 0 0 1 -2,-29", 3, .7)
+apagada = vidro(k, d, "#e3ebff", '<circle cx="0" cy="0" r="16" fill="#e3ebff" fill-opacity=".07"/><circle cx="0" cy="0" r="16" fill="none" stroke="#e3ebff" stroke-opacity=".25"/>' + bolhas([(12, 18, 2), (-20, 8, 1.3)]), esp=5, fundo_op=.05, borda_op=.4) + brilho("M-25,-15 A29,29 0 0 1 -2,-29", 3, .7)
 foto("esfera-apagada", svg("-48 -48 96 96", 96, 96, defs(k) + apagada), 96, 96, 2.5)
 
 # ---------- imagem de compartilhamento e ícones ----------
@@ -85,3 +85,48 @@ foto("apple-touch-icon", icone, 180, 180, 1, False, formato="png") if False else
 foto("axolotl", svg(VB_A, W_A, H_A, defs("af") + axolote("af", pose="alegre")), W_A, H_A, 1)
 # plâncton do fundo da página (azulejo transparente que se repete; só pontos em correntes)
 foto("plancton", svg("0 0 720 720", 720, 720, particulas(720, 720, 21, 520)), 720, 720, 1)
+
+# ---------- peças para as telas de dentro ----------
+import random as _r
+# cascalho de contas de vidro (faixa que se repete na base de todas as telas)
+def cascalho(w=1440, h=96, seed=4):
+    rnd = _r.Random(seed); s = ""
+    for i in range(int(w / 4.2)):
+        x = rnd.uniform(0, w); y = rnd.uniform(h * .35, h + 4) ** 1 ; r = rnd.uniform(5, 12) * (0.55 + .45 * y / h)
+        c = rnd.choice((UV, CIANO, ROSA, "#4a3f7a", "#2c2550", "#2c2550", "#3a3166"))
+        escuro = c.startswith("#2") or c.startswith("#3") or c.startswith("#4")
+        for dx in ((0, -w, w) if x < 14 or x > w - 14 else (0,)):
+            X = x + dx
+            s += (f'<circle cx="{X:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="{c}" fill-opacity="{.75 if escuro else .45}"/>'
+                  f'<circle cx="{X:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1"/>'
+                  f'<circle cx="{X-r*.35:.0f}" cy="{y-r*.4:.0f}" r="{r*.22:.1f}" fill="#fff" fill-opacity=".8"/>')
+    return s
+foto("cascalho", svg("0 0 1440 96", 1440, 96, cascalho()), 1440, 96, 1, True, 80)
+# Profa. Hana e Téo de corpo inteiro, para flutuar ao lado das missões
+foto("hana-corpo", svg("-82 -92 164 240", 164, 240, defs("hc") + agua_viva("hc")), 164, 240, 2)
+foto("teo-corpo", svg("-146 -40 250 80", 250, 80, defs("tc") + peixe_zebra("tc")), 250, 80, 2)
+# contas de vidro (as conquistas), enfiadas num fio: furo no meio por onde passa o fio
+def conta(k, cor, acesa):
+    d = "M-34,0 C-34,-24 -18,-30 0,-30 C18,-30 34,-24 34,0 C34,24 18,30 0,30 C-18,30 -34,24 -34,0Z"
+    miolo = (fluor(k, f'<ellipse cx="0" cy="0" rx="22" ry="19" fill="{cor}" fill-opacity=".85"/>'
+                      f'<path d="M-20,6 C-10,-14 10,-14 20,4" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" fill="none"/>') if acesa
+             else '<ellipse cx="0" cy="0" rx="20" ry="17" fill="#e3ebff" fill-opacity=".05"/>')
+    furo = '<rect x="-36" y="-4" width="72" height="8" fill="#0b0716" fill-opacity=".55"/><path d="M-36,-4 H36 M-36,4 H36" stroke="#fff" stroke-opacity=".25" stroke-width="1"/>'
+    s = vidro(k, d, "#e3ebff", miolo + furo + bolhas([(14, 16, 2.2), (-18, -14, 1.4)]), esp=4, fundo_op=.05, borda_op=.6 if acesa else .45)
+    s += brilho("M-24,-14 C-18,-24 -6,-27 6,-27", 2.6, .9)
+    return s
+for nome, cor, acesa in (("rosa", ROSA, True), ("ciano", CIANO, True), ("uv", "#a58bff", True), ("apagada", CLARO, False)):
+    k = "ct" + nome[:3]
+    foto(f"conta-{nome}", svg("-40 -36 80 72", 80, 72, defs(k) + conta(k, cor, acesa)), 80, 72, 2)
+# frascos de laboratório (os atalhos do início): vidro grosso com líquido reagente aceso
+def frasco(k, cor):
+    d = "M-10,-58 H10 V-30 C10,-22 40,10 44,34 C46,46 38,52 26,52 H-26 C-38,52 -46,46 -44,34 C-40,10 -10,-22 -10,-30Z"
+    liquido = f"M-38,18 C-20,12 20,24 38,16 C42,26 44,32 44,36 C45,46 38,52 26,52 H-26 C-38,52 -45,46 -44,36 C-44,30 -42,24 -38,18Z"
+    dentro = fluor(k, f'<path d="{liquido}" fill="{cor}" fill-opacity=".8"/>') + bolhas([(-14, 34, 2.4), (8, 28, 1.6), (20, 40, 2), (-4, 6, 1.4), (2, -20, 1.2)])
+    s = vidro(k, d, "#e3ebff", dentro, esp=4, fundo_op=.06, borda_op=.6)
+    s += f'<ellipse cx="0" cy="-58" rx="13" ry="4" fill="none" stroke="#e3ebff" stroke-opacity=".8" stroke-width="3"/>'
+    s += brilho("M-6,-50 V-30 C-6,-24 -26,0 -34,22", 2.6, .85)
+    return s
+for nome, cor in (("ciano", CIANO), ("uv", "#a58bff"), ("rosa", ROSA), ("ambar", AMBAR)):
+    k = "fr" + nome[:3]
+    foto(f"frasco-{nome}", svg("-52 -66 104 124", 104, 124, defs(k) + frasco(k, cor)), 104, 124, 2)

@@ -36,7 +36,7 @@ export const idsGanhas = (C, st) => new Set(calcularConquistas(C, st).filter(c =
 export const novasDesde = (C, st, antes) => calcularConquistas(C, st).filter(c => c.ganha && !antes.has(c.id));
 
 export function selo(c, ganha = true) {
-  return h('span', { class: `selo${ganha ? ' ganho' : ''}`, 'aria-hidden': 'true' }, icone(c.icone));
+  return h('span', { class: `selo${ganha ? ' ganho' : ''}`, 'aria-hidden': 'true' }, h('img', { src: `img/conta-${ganha ? 'rosa' : 'apagada'}.webp`, alt: '', width: 80, height: 72 }), icone(c.icone));
 }
 export function avisoNovas(novas) {
   if (!novas.length) return null;

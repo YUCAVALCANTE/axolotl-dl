@@ -10,6 +10,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   const corpo = h('div', { class: 'foco-corpo' });
   const lado = h('aside', { class: 'foco-lado', 'aria-label': L('Axolotl e as palavras do caso', 'Axolotl and the words of the case') });
   const botoes = h('div', { class: 'piso-botoes' });
+  const piso = h('div', { class: 'piso-dentro' }, botoes);
   limpar(raiz).append(h('div', { class: 'foco' },
     h('header', { class: 'foco-topo' },
       h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': L('Voltar para a Code Fauna', 'Back to Code Fauna') }, h('span', { 'aria-hidden': 'true' }, '‹'), h('span', { class: 'vt', 'aria-hidden': 'true' }, ' Code Fauna')),
@@ -17,9 +18,9 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
       caixa,
       h('a', { class: 'foco-fechar', href: fechar, 'aria-label': rotuloFechar || L('Fechar e voltar à rede', 'Close and go back to the network') }, h('span', { 'aria-hidden': 'true' }, '✕'))),
     h('div', { class: 'palco' }, corpo, lado),
-    h('div', { class: 'piso' }, h('div', { class: 'piso-dentro' }, botoes))));
+    h('div', { class: 'piso' }, piso)));
   return {
-    corpo, lado, botoes,
+    corpo, lado, botoes, piso,
     progresso(frac) {
       const p = Math.max(0.03, Math.min(1, frac)); // um fio de luz já no começo: a barra nunca parece um campo vazio
       barra.style.width = `${(p * 100).toFixed(1)}%`;

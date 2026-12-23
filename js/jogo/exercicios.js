@@ -233,7 +233,7 @@ function laboratorio(ex) {
   const metaLinha = s('line', { class: 'curva-meta', x1: 0, x2: 300, y1: -10, y2: -10 });
   const grafico = s('svg', { class: 'lab-curvas', viewBox: '0 0 300 150', 'aria-hidden': 'true', preserveAspectRatio: 'none' },
     s('rect', { class: 'curva-fundo', x: 0, y: 0, width: 300, height: 150 }), s('path', { class: 'curva-eixo', d: 'M1,0 V149 H300' }), metaLinha, linhaT, linhaV);
-  const topoY = h('span', { class: 'eixo-y' }, L('perda', 'loss')), eixoX = h('span', { class: 'eixo-x' }, L('épocas →', 'epochs →'));
+  const topoY = h('span', { class: 'eixo-y' }, L('eixo da perda', 'loss axis')), eixoX = h('span', { class: 'eixo-x' }, L('épocas →', 'epochs →'));
   const status = h('p', { class: 'lab-status', 'aria-live': 'polite' }, L('Ajuste a rede e aperte Treinar.', 'Adjust the network and press Train.'));
   const botao = h('button', { type: 'button', class: 'btn couro lab-treinar', onclick: rodar }, L('Treinar a rede', 'Train the network'));
   const legenda = h('p', { class: 'lab-legenda' }, h('span', { class: 'lg lg-t' }, L('perda de treino', 'training loss')), h('span', { class: 'lg lg-v' }, L('perda de validação', 'validation loss')),
@@ -263,6 +263,7 @@ function laboratorio(ex) {
             `· ${L('perda de treino', 'training loss')} ${n2(f.treino)} · ${L('validação', 'validation')} ${n2(f.val)} · ${L('acerto na validação', 'validation accuracy')} ${pct(f.acerto)}.`,
             cumpre(ex.meta, r) ? L('Meta cumprida: aperte Verificar.', 'Goal met: press Check.') : L('Meta ainda não cumprida.', 'Goal not met yet.')].filter(Boolean).join(' ');
           status.textContent = fala;
+          area.dispatchEvent(new CustomEvent('lab-treinou', { bubbles: true, detail: { ok: cumpre(ex.meta, r) } }));
           tela.setAttribute('aria-label', L(`Fronteira de decisão depois do treino: ${pct(f.acerto)} dos pontos de validação do lado certo.`, `Decision boundary after training: ${pct(f.acerto)} of validation points on the right side.`));
           ocupado = false; botao.disabled = travado;
         }
@@ -276,7 +277,7 @@ function laboratorio(ex) {
     const topo = Math.max(0.8, Math.min(6, Math.max(...todos, ex.meta.valor || 0) * 1.1));
     const total = resultado ? cfg.epocas : hist.length;
     const pts = key => hist.map((x, i) => `${(i / Math.max(1, total - 1) * 300).toFixed(1)},${(150 - Math.min(topo, isFinite(x[key]) ? x[key] : topo) / topo * 146).toFixed(1)}`).join(' ');
-    topoY.textContent = `${L('perda', 'loss')} ${n2(topo)}`;
+    topoY.textContent = L(`eixo da perda: 0 a ${n2(topo)}`, `loss axis: 0 to ${n2(topo)}`);
     linhaT.setAttribute('points', pts('treino')); linhaV.setAttribute('points', pts('val'));
     if (ex.meta.tipo === 'val_max') { const y = (150 - ex.meta.valor / topo * 146).toFixed(1); metaLinha.setAttribute('y1', y); metaLinha.setAttribute('y2', y); }
   }
@@ -308,20 +309,30 @@ function desenharMapa(tela, rede, pontos) {
   const c = tela.getContext && tela.getContext('2d');
   if (!c) return;
   const W = tela.width, N = 48, lado = W / N, ext = 1.7;
-  c.fillStyle = '#0d0a1c'; c.fillRect(0, 0, W, W);
+  c.fillStyle = '#100c22'; c.fillRect(0, 0, W, W);
   const paraTela = v => (v + ext) / (2 * ext) * W;
   if (rede) {
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       const x = -ext + (i + 0.5) / N * 2 * ext, y = ext - (j + 0.5) / N * 2 * ext;
       const p = prever(rede, [x, y]);
       const forca = Math.abs(p - 0.5) * 2;
-      c.fillStyle = p > 0.5 ? `rgba(255,95,176,${0.12 + 0.38 * forca})` : `rgba(56,240,220,${0.1 + 0.32 * forca})`;
+      c.fillStyle = p > 0.5 ? `rgba(255,95,176,${0.08 + 0.26 * forca})` : `rgba(56,240,220,${0.07 + 0.22 * forca})`;
       c.fillRect(i * lado, j * lado, lado + 0.5, lado + 0.5);
     }
+    // a fronteira: um filete de vidro claro onde a rede fica em dúvida
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = -ext + (i + 0.5) / N * 2 * ext, y = ext - (j + 0.5) / N * 2 * ext;
+      if (Math.abs(prever(rede, [x, y]) - 0.5) < 0.07) { c.fillStyle = 'rgba(234,242,255,.5)'; c.fillRect(i * lado + lado * .25, j * lado + lado * .25, lado * .5, lado * .5); }
+    }
   }
+  // reflexo duro do vidro, em diagonal
+  const g = c.createLinearGradient(0, 0, W, W);
+  g.addColorStop(0.18, 'rgba(255,255,255,0)'); g.addColorStop(0.2, 'rgba(255,255,255,.08)'); g.addColorStop(0.27, 'rgba(255,255,255,.08)'); g.addColorStop(0.29, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, W);
   for (const q of pontos) {
     c.beginPath(); c.arc(paraTela(q.x[0]), W - paraTela(q.x[1]), 3.4, 0, 2 * Math.PI);
     c.fillStyle = q.y ? '#ff5fb0' : '#38f0dc'; c.fill();
     c.lineWidth = 1.2; c.strokeStyle = '#07060b'; c.stroke();
+    c.beginPath(); c.arc(paraTela(q.x[0]) - 1.1, W - paraTela(q.x[1]) - 1.2, 1, 0, 2 * Math.PI); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill();
   }
 }

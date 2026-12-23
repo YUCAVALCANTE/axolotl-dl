@@ -1,8 +1,0 @@
-<svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<path d="M24 170H240M24 170V20" stroke="#f1eaff" stroke-opacity=".5" stroke-width="2"/>
-<path d="M28 40 C70 110 120 150 236 162" fill="none" stroke="#4fe0e6" stroke-width="3.5"/>
-<path class="val" d="M28 44 C70 110 100 130 130 128 C170 124 200 96 236 70" fill="none" stroke="#ff9fc0" stroke-width="3.5" stroke-dasharray="6 5"/>
-<g class="corte"><path d="M130 24V170" stroke="#c49bff" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="104" y="8" width="52" height="18" rx="4" fill="#c49bff"/><text x="130" y="21" text-anchor="middle" font-family="Fira Code, monospace" font-size="10.5" font-weight="700" fill="#150d2c">parar</text></g>
-<g font-family="Fira Code, monospace" font-size="10" font-weight="600"><text x="186" y="150" fill="#4fe0e6">treino</text><text x="196" y="62" fill="#ff9fc0">valid.</text></g>
-<g class="selo" transform="translate(222 30)"><circle r="16" fill="#4fe0e6" stroke="#150d2c" stroke-width="3"/><path d="m-7 0 5 5 9-10" fill="none" stroke="#150d2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
-</svg>

@@ -25,7 +25,7 @@ html.texto-maior { font-size: 112.5%; }
 body { position: relative; margin: 0; min-height: 100dvh; font: 400 1.0625rem/1.62 var(--sans); color: var(--texto); overflow-x: hidden;
   background: radial-gradient(120% 60% at 50% -8%, rgba(123, 92, 255, .34), transparent 62%), linear-gradient(180deg, #0c0918, var(--preto) 70%); background-attachment: fixed; }
 /* plâncton em correntes, aceso pela luz negra */
-body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .7; background: url(../img/plancton.webp) 0 0 / 720px 720px repeat; }
+body::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .7; background: url(../img/plancton.webp) 0 0 / 720px 720px repeat; }
 img { max-width: 100%; height: auto; }
 a { color: #9fe9ff; text-underline-offset: 3px; }
 a:hover { color: #d9f8ff; }
@@ -220,11 +220,12 @@ main:focus { outline: none; }
 .rodape .links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- o Axolotl vivo, em camadas ---------- */
-.axolotl-vivo { position: relative; aspect-ratio: 585 / 275; pointer-events: none; }
+.axolotl-vivo { position: relative; aspect-ratio: 585 / 287; pointer-events: none; }
 .ax-flutua { position: absolute; inset: 0; animation: flutua 6s ease-in-out infinite; }
 .axolotl-vivo img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ax-branquias { transform-origin: 73.5% 45.5%; animation: branquias 3.2s ease-in-out infinite; }
-.ax-rosto-alegre, .ax-rosto-pensa { opacity: 0; }
+.ax-branquias, .ax-branquias-murcha, .ax-longe, .ax-longe-murcha { transform-origin: 75.2% 42.9%; }
+.ax-branquias { animation: branquias 3.2s ease-in-out infinite; }
+.ax-rosto-alegre, .ax-rosto-pensa, .ax-rosto-murcha, .ax-branquias-murcha, .ax-longe-murcha { opacity: 0; }
 .ax-piscar { opacity: 0; animation: piscar 5.4s steps(1) infinite; }
 .axolotl-vivo.feliz .ax-rosto, .axolotl-vivo.pensa .ax-rosto { opacity: 0; }
 .axolotl-vivo.feliz .ax-rosto-alegre { opacity: 1; }
@@ -239,7 +240,7 @@ main:focus { outline: none; }
 @keyframes piscar { 0%, 93% { opacity: 0; } 94%, 97% { opacity: 1; } 98% { opacity: 0; } }
 @keyframes pulo { 0% { transform: translateY(0); } 40% { transform: translateY(-6%) rotate(-2deg); } 100% { transform: translateY(0); } }
 @keyframes inclina { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-3deg) translateY(-1%); } }
-.axolotl-vivo.na-cena { position: absolute; left: 4.21%; top: 54.49%; width: 43.875%; }
+.axolotl-vivo.na-cena { position: absolute; left: 3.683%; top: 52.856%; width: 43.875%; }
 .sem-movimento *, .sem-movimento *::before, .sem-movimento *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 
 /* ---------- tela focada (missão, revisão, teste, projeto) ---------- */
@@ -469,14 +470,9 @@ dialog hr { border: 0; height: 12px; }
 
 /* ---------- telas menores ---------- */
 @media (max-width: 1040px) {
-  .camadas { grid-template-columns: 1fr 1fr; gap: 26px 26px; }
-  .rede-fios { display: none; }
-  .neuronios { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 18px 10px; }
-  .neuronio { width: calc(50% - 10px); }
   .bancada ul { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; }
 }
 @media (max-width: 900px) {
-  .casa-faixa { grid-template-columns: 1fr; margin: -40px 12px 0; }
   .palco { grid-template-columns: minmax(0, 1fr) 280px; padding: 20px 24px 150px; }
 }
 @media (max-width: 760px) {
@@ -485,28 +481,13 @@ dialog hr { border: 0; height: 12px; }
   .casa { padding: 16px 16px 0; }
   .cena-in { border-radius: 20px; aspect-ratio: 4 / 3; }
   .cena-fundo { object-position: 16% 100%; }
-  .axolotl-vivo.na-cena { left: 2%; top: 46%; width: 74%; }
-  .casa-faixa { margin: -26px 0 0; }
   .entrada { padding: 24px 20px 20px; }
-  .camadas { grid-template-columns: 1fr; }
-  .rede-palco { padding: 20px 12px 22px; border-radius: 24px; }
-  .neuronio { width: calc(50% - 6px); }
-  .nr-esfera { width: 74px; height: 74px; }
   .volume, .pagina-cert { padding: 16px 18px 0; }
-  .mundo-cab { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .mundo-esfera { width: 100px; height: 100px; }
-  .cap { flex-wrap: wrap; padding: 14px 16px; }
-  .cap .btn { width: 100%; }
   .foco-topo { padding: 10px 14px 14px; gap: 8px; }
   .foco-topo .marca { display: none; }
   .palco { grid-template-columns: 1fr; padding: 14px 14px 150px; }
   .foco-corpo { padding: 24px 18px 22px; }
   .foco-lado { min-height: 0; }
-  .caso-preso { display: none; }
-  .lado-base { flex-direction: row; align-items: flex-end; gap: 6px; }
-  .balao { flex: 1; margin-bottom: 30px; }
-  .balao::after { right: -9px; bottom: 26px; transform: rotate(-45deg) skew(-8deg, -8deg); }
-  .axolotl-vivo.no-palco { width: 190px; margin-left: 0; flex: none; order: -1; transform: scaleX(1); }
   .piso-dentro { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); min-height: 76px; }
   .piso-botoes { gap: 10px; }
   .piso-botoes .btn { flex: 1; padding: 0 12px; }
@@ -519,10 +500,6 @@ dialog hr { border: 0; height: 12px; }
 @media (max-width: 440px) {
   .bancada ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .placar dd { font-size: 1.35rem; }
-  .neuronio { width: 100%; }
-  .neuronio a, .neuronio-in { flex-direction: row; text-align: left; gap: 14px; }
-  .nr-tema { max-width: none; }
-  .lado-base .axolotl-vivo.no-palco { width: 140px; }
   .ficha { border-radius: 22px; }
   .num-campo { width: 100%; }
   .num-caixa { width: 100%; }
@@ -543,10 +520,198 @@ dialog hr { border: 0; height: 12px; }
 .nr-tx { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .neuronio.travado .nr-esfera img { opacity: .8; }
 .neuronio:not(.travado):not(.completo) .nr-esfera img { filter: saturate(.75) brightness(.9); }
-@media (max-width: 440px) { .nr-tx { align-items: flex-start; } }
 .lab-graf { align-self: start; }
 .graf-caixa { position: relative; padding: 20px 0 18px 0; }
 .eixo-y, .eixo-x { position: absolute; font: 400 .74rem var(--mono); color: var(--texto-s); }
 .eixo-y { left: 4px; top: 0; }
 .eixo-x { right: 4px; bottom: 0; }
 .curva-eixo { fill: none; stroke: rgba(234, 242, 255, .35); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+
+/* =====================================================================================================
+   Rodada 2 do crítico: todas as telas dentro do aquário.
+   O tanque inteiro (paredes de vidro grosso nas bordas, luz negra no alto, cascalho de contas na base);
+   as lâminas são vidro maciço (borda espessa, reflexo duro em diagonal, refração leve do plâncton atrás);
+   o que é pendurado tem fio de nylon até a barra de vidro do alto.
+   ===================================================================================================== */
+body::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(90deg, rgba(234, 242, 255, .09), rgba(234, 242, 255, .02) 10px, transparent 14px, transparent calc(100% - 14px), rgba(234, 242, 255, .02) calc(100% - 10px), rgba(234, 242, 255, .09));
+  box-shadow: inset 2px 0 0 rgba(234, 242, 255, .28), inset -2px 0 0 rgba(234, 242, 255, .28); }
+/* feixes de luz negra que descem da lâmpada */
+html { background: var(--preto); }
+body { background: radial-gradient(120% 900px at 50% -120px, rgba(123, 92, 255, .34), transparent 62%) no-repeat, linear-gradient(100deg, transparent 18%, rgba(123, 92, 255, .05) 22%, transparent 30%, transparent 58%, rgba(123, 92, 255, .045) 63%, transparent 70%), var(--preto); }
+html.contraste body { background: #000; }
+
+/* lâmina de vidro maciço */
+.lamina, .foco-corpo, .pagina, .cartao, .placa {
+  border: 3px solid rgba(234, 242, 255, .2); border-top-color: rgba(234, 242, 255, .46); border-left-color: rgba(234, 242, 255, .36);
+  border-radius: 22px;
+  background:
+    linear-gradient(118deg, transparent 0 14%, rgba(255, 255, 255, .075) 14% 19%, transparent 19% 21.5%, rgba(255, 255, 255, .045) 21.5% 22.6%, transparent 22.6%),
+    linear-gradient(170deg, rgba(234, 242, 255, .1), rgba(234, 242, 255, .03) 42%, rgba(123, 92, 255, .08));
+  background-color: rgba(13, 10, 28, .72);
+  -webkit-backdrop-filter: blur(1.6px) saturate(1.5) brightness(1.12); backdrop-filter: blur(1.6px) saturate(1.5) brightness(1.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 2px 0 rgba(255, 255, 255, .35), inset 0 -14px 28px rgba(123, 92, 255, .12), 0 0 0 1px rgba(0, 0, 0, .55), 0 24px 48px rgba(0, 0, 0, .5), 0 0 30px rgba(123, 92, 255, .12);
+}
+.lamina::before, .foco-corpo::before, .pagina::before, .cartao::before { content: none; }
+.foco-corpo { background-color: rgba(13, 10, 28, .8); }
+.kicker { text-wrap: balance; }
+
+/* cascalho de contas de vidro: chão do tanque no rodapé e embaixo dos botões das missões */
+.rodape { position: relative; border-top: 0; padding-bottom: 110px; }
+.rodape::after { content: ""; position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); bottom: 0; height: 96px; pointer-events: none; background: url(../img/cascalho.webp) 0 100% / 1440px 96px repeat-x; opacity: .9; }
+.piso::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 44px; pointer-events: none; background: linear-gradient(transparent, rgba(7, 6, 11, .9)); }
+.piso-dentro { background: url(../img/cascalho.webp) 0 100% / 1080px 72px repeat-x, linear-gradient(180deg, #120d22, #0a0814); }
+.piso-dentro::after { content: none; }
+
+/* ---------- início ---------- */
+.casa-faixa { margin: 22px 0 0; }
+.slogan { font-family: var(--mono); }
+.placar { display: flex; gap: 18px; align-items: flex-start; }
+.placar > dl, .placar > .meta { flex: 1; }
+.placar { flex-wrap: wrap; }
+.placar > dl { min-width: 0; }
+.placar > .meta { flex-basis: 100%; }
+.termometro { position: relative; width: 26px; height: 92px; flex: none; margin-top: 2px; }
+.termo-tubo { position: absolute; left: 7px; top: 0; width: 12px; height: 74px; border-radius: 8px 8px 0 0; border: 2px solid rgba(234, 242, 255, .55); border-bottom: 0; background: rgba(234, 242, 255, .05); overflow: hidden; }
+.termo-tubo i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, var(--rosa), #ff9ccd); box-shadow: 0 0 10px var(--rosa); }
+.termo-bulbo { position: absolute; left: 1px; bottom: 0; width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(234, 242, 255, .6); background: radial-gradient(circle at 35% 30%, #fff 0 2px, transparent 3px), var(--rosa); box-shadow: 0 0 14px var(--rosa); }
+.bancada ul { align-items: end; }
+.frasco-vidro { width: 78px; height: 93px; border: 0; border-radius: 0; background: none; box-shadow: none; position: relative; display: block; }
+.frasco-vidro img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frasco-vidro .ico { position: absolute; left: 50%; top: 68%; width: 22px; height: 22px; transform: translate(-50%, -50%); color: #12081f; filter: none; }
+.frasco:hover .frasco-vidro { transform: translateY(3px) rotate(-4deg); }
+.bancada li::before { height: 26px; }
+
+/* ---------- a rede: sem moldura; esferas penduradas na barra de vidro ---------- */
+.rede-palco { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.rede-trilho { position: relative; padding: 34px 6px 10px; }
+.rede-barra { position: absolute; left: 0; right: 0; top: 0; height: 12px; border-radius: 8px; background: linear-gradient(180deg, rgba(234, 242, 255, .4), rgba(234, 242, 255, .08)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .8), 0 6px 16px rgba(0, 0, 0, .5), 0 0 24px rgba(123, 92, 255, .25); }
+.nylon { stroke: rgba(207, 214, 255, .22); stroke-width: 1; fill: none; }
+.neuronio.travado { opacity: .85; }
+.neuronio.travado .nr-nome, .neuronio.travado .nr-tema { color: #9d97c4; }
+.neuronio.travado .nr-esfera img { opacity: 1; }
+
+/* ---------- mundo aberto: a esfera grande pendurada e as missões como contas ---------- */
+.tanque { position: relative; }
+.mundo-aberto { position: relative; }
+.mundo-cab { flex-direction: column; text-align: center; gap: 6px; margin: 0 0 8px; }
+.mundo-cab .lead { margin-inline: auto; }
+.mundo-esfera { width: 168px; height: 168px; margin-top: 36px; }
+.mundo-esfera::before { content: ""; position: absolute; left: 50%; bottom: 96%; height: 140px; border-left: 1.5px solid rgba(207, 214, 255, .3); }
+.mundo-esfera .ico { width: 40px; height: 40px; }
+.mundo-aberto .mundo-esfera img { filter: drop-shadow(0 0 26px rgba(123, 92, 255, .5)); }
+.mundo-tit h1 small { font-size: 1.05rem; }
+.mundo-missoes { position: relative; margin: 10px auto 0; }
+.sumario { display: flex; justify-content: center; flex-wrap: wrap; gap: 26px 56px; padding-top: 0; }
+.cap { position: relative; flex-direction: column; text-align: center; gap: 8px; width: 250px; padding: 54px 0 0; border: 0; background: none; box-shadow: none; }
+.cap::before { content: ""; position: absolute; left: 50%; top: 0; height: 58px; border-left: 1.5px solid rgba(207, 214, 255, .3); }
+.cap-conta { position: relative; width: 92px; height: 83px; flex: none; }
+.cap-conta img { width: 100%; height: 100%; }
+.cap-conta b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 1.1rem var(--titulo); color: #12081f; }
+.cap.travada .cap-conta b, .cap.nova .cap-conta b, .cap.emAndamento .cap-conta b { color: var(--claro); }
+.cap-tit { font-family: var(--titulo); font-weight: 500; font-size: 1rem; }
+.cap.concluida { border: 0; }
+.cap .tag { display: block; width: max-content; margin: 6px auto 0; }
+.mundo-chao { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: end; gap: 10px 26px; margin-top: 34px; }
+.mundo-sabe { margin: 0; padding: 22px 26px 18px; }
+.axolotl-vivo.no-mundo { width: 100%; }
+
+/* ---------- placas de vidro penduradas (diário, "ao fim deste mundo") ---------- */
+.placa { position: relative; margin-top: 34px; }
+.placa::before, .placa::after { content: ""; position: absolute; bottom: 100%; height: 34px; border-left: 1.5px solid rgba(207, 214, 255, .3); }
+.placa::before { left: 18%; } .placa::after { right: 18%; }
+.placa h2 { text-shadow: 0 1px 0 rgba(255, 255, 255, .25), 0 -1px 0 rgba(0, 0, 0, .6); }
+.diario .sub { margin-bottom: 6px; }
+.placas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; align-items: start; }
+.placas .placa { padding: 18px 22px 10px 22px; }
+.placa-esfera { position: absolute; right: 14px; top: -22px; width: 56px; height: 56px; }
+.placa-esfera img { width: 100%; height: 100%; }
+.placa h2 { font-size: 1.02rem; color: #fff; padding-right: 50px; }
+.placa h2 small { display: block; font: 600 .86rem var(--sans); color: var(--texto-s); margin-top: 2px; }
+.placa-n { font-family: var(--mono); color: var(--ciano); }
+.cor-uv .placa-n { color: var(--uv-c); } .cor-rosa .placa-n { color: var(--rosa); } .cor-ambar .placa-n { color: var(--ambar); }
+.placa ul { list-style: none; padding: 0; margin: 0; }
+.placa li { padding: 10px 0; border-top: 1px dashed rgba(234, 242, 255, .22); }
+
+/* ---------- contas de vidro enfiadas num fio ---------- */
+.selos { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 30px 0; }
+.selos li { position: relative; padding: 0 8px; opacity: 1; }
+.selos li::before { content: ""; position: absolute; left: 0; right: 0; top: 40px; border-top: 1.5px solid rgba(207, 214, 255, .3); z-index: -1; }
+.selo { width: 92px; height: 83px; border: 0; border-radius: 0; background: none; box-shadow: none; position: relative; }
+.selo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.selo .ico { position: relative; width: 26px; height: 26px; color: rgba(234, 242, 255, .55); }
+.selo.ganho { background: none; border: 0; box-shadow: none; color: #2b0619; }
+.selo.ganho .ico { color: #2b0619; }
+.selos li:not(.ganho) .selo-nome { color: #c9c4ea; }
+.selo-prog { color: var(--texto-s); }
+.selos li.ganho .selo-prog { color: var(--rosa); }
+.novas .selo { width: 46px; height: 42px; }
+.novas .selo .ico { width: 16px; height: 16px; }
+
+/* ---------- missão: quem apresenta o caso flutua ao lado; palavras em etiquetas; o Axolotl no cascalho ---------- */
+.palco { padding-bottom: 170px; }
+.foco-lado { min-height: 0; }
+.figura { align-self: center; margin-top: 4px; animation: deriva 7s ease-in-out infinite; }
+.figura-hana img { width: 150px; }
+.figura-teo img { width: 210px; }
+@keyframes deriva { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-8px, -10px); } }
+.etiquetas:empty { display: none; }
+.etiquetas .nota-tit { margin: 0 0 4px; }
+.nota-termos { display: flex; flex-direction: column; gap: 22px; }
+.etiqueta, .termo { position: relative; padding: 12px 16px 12px; border: 2px solid rgba(234, 242, 255, .3); border-top-color: rgba(234, 242, 255, .5); border-radius: 12px 12px 16px 16px;
+  background: linear-gradient(118deg, transparent 0 16%, rgba(255, 255, 255, .06) 16% 22%, transparent 22%), rgba(123, 92, 255, .08); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3), 0 8px 16px rgba(0, 0, 0, .35); }
+.etiqueta::before, .termo::before { content: ""; position: absolute; left: 50%; top: 5px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #0b0716; box-shadow: 0 0 0 1.5px rgba(234, 242, 255, .5); }
+.etiqueta::after, .termo::after { content: ""; position: absolute; left: 50%; bottom: calc(100% - 8px); height: 22px; border-left: 1.5px solid rgba(207, 214, 255, .35); }
+.etiqueta dt, .termo dt { margin-top: 4px; }
+.termos dl, dl.termos { gap: 22px; margin-top: 18px; }
+.termo { border-left-width: 2px; }
+.lado-base { position: sticky; bottom: 96px; margin-top: auto; padding-top: 12px; }
+.axolotl-vivo.no-palco { width: 108%; margin-left: -8%; }
+.balao::after { right: 16%; }
+.axolotl-vivo.no-piso { display: none; }
+/* reações do Axolotl */
+.axolotl-vivo.murcha .ax-branquias, .axolotl-vivo.murcha .ax-longe, .axolotl-vivo.murcha .ax-rosto, .axolotl-vivo.murcha .ax-piscar { opacity: 0; animation: none; }
+.axolotl-vivo.murcha .ax-branquias-murcha, .axolotl-vivo.murcha .ax-longe-murcha, .axolotl-vivo.murcha .ax-rosto-murcha { opacity: 1; }
+.axolotl-vivo.murcha .ax-corpo { filter: saturate(.7) brightness(.85); transition: filter .6s; }
+.axolotl-vivo.murcha .ax-flutua { animation: afunda 1.2s ease-out forwards; }
+@keyframes afunda { to { transform: translateY(2.5%); } }
+.axolotl-vivo.feliz .ax-branquias, .axolotl-vivo.feliz .ax-longe { filter: brightness(1.35) drop-shadow(0 0 8px rgba(255, 95, 176, .9)); }
+.axolotl-vivo.feliz .ax-corpo { animation: pulsa-uv 1.1s ease-in-out 3; }
+@keyframes pulsa-uv { 50% { filter: brightness(1.25) drop-shadow(0 0 10px rgba(255, 95, 176, .55)); } }
+.axolotl-vivo.feliz .ax-longe { animation: branquias-feliz .5s ease-in-out 3, branquias 3.2s ease-in-out 1.5s infinite; }
+.ax-longe { animation: branquias 3.2s ease-in-out -.8s infinite; }
+
+@media (max-width: 1040px) {
+  .rede-palco { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: rgba(165, 139, 255, .6) transparent; }
+  .rede-trilho { min-width: 860px; }
+  .rede-palco:focus-visible { outline-offset: 6px; }
+  .mundo-chao { grid-template-columns: 1fr; }
+  .axolotl-vivo.no-mundo { width: min(360px, 90%); justify-self: end; }
+}
+@media (max-width: 760px) {
+  .casa-faixa { grid-template-columns: 1fr; margin: 16px 0 0; }
+  .cena-in { aspect-ratio: 4 / 5; }
+  .cena-fundo { object-position: 87% 100%; }
+  .axolotl-vivo.na-cena { left: -38%; top: 63%; width: 96%; }
+  .placas { grid-template-columns: 1fr; }
+  .selos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sumario { gap: 18px 20px; }
+  .cap { width: min(100%, 300px); }
+  .mundo-esfera { width: 130px; height: 130px; }
+  .figura { display: none; }
+  .lado-base { position: static; }
+  .lado-base .axolotl-vivo.no-palco { display: none; }
+  .balao { margin: 4px 0 0; }
+  .balao::after { left: 34px; right: auto; }
+  .axolotl-vivo.no-piso { display: block; position: absolute; left: -104px; bottom: 8px; width: 236px; pointer-events: none; }
+  .piso-dentro { padding-left: 138px; overflow: visible; }
+  .piso-botoes .btn { padding: 0 10px; font-size: .95rem; }
+}
+@media (max-width: 400px) {
+  .axolotl-vivo.no-piso { left: -86px; width: 186px; }
+  .piso-dentro { padding-left: 104px; padding-right: 10px; }
+  .piso-botoes { gap: 8px; }
+  .piso-botoes .btn { min-height: 48px; font-size: .9rem; padding: 0 8px; }
+  .bancada ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tab-papel th, .tab-papel td { white-space: nowrap; }

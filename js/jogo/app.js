@@ -92,14 +92,18 @@ function telaInicio() {
   const entrada = h('section', { class: 'entrada lamina', 'aria-labelledby': 'titulo' },
     h('p', { class: 'kicker' }, L('Deep learning, do neurônio ao transformer', 'Deep learning, from neuron to transformer')),
     h('h1', { id: 'titulo', tabindex: '-1' }, 'Axolotl', h('span', {}, '.dl')),
-    h('p', { class: 'slogan', lang: 'en' }, 'Different worlds. Different languages. One journey.'),
+    h('p', { class: 'slogan' }, L('Monte redes. Entenda o aprendizado.', 'Build networks. Understand learning.')),
     h('p', { class: 'lead' }, t('lead')),
     proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuarMissao', { m: tx(proxDef.titulo) }))
       : C.projeto && !st.missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro grande', href: '#/projeto' }, t('projeto'))
         : h('a', { class: 'btn ouro grande', href: '#/certificado' }, t('certificado')),
     novo ? h('p', { class: 'small' }, t('primeiraVez'), ' ', h('a', { href: '#/diagnostico' }, t('jaSei'))) : null);
   const meta = st.meta?.porSemana || 0;
+  const nivelFrac = nv.prox ? Math.max(0.06, Math.min(1, ((st.xp || 0) - nv.atual) / (nv.prox - nv.atual))) : 1;
+  const nivelTubo = h('i');
+  nivelTubo.style.height = `${(nivelFrac * 100).toFixed(0)}%`; // pelo CSSOM: a CSP não deixa atributo style
   const placar = h('section', { class: 'placar lamina', 'aria-label': L('Seu placar', 'Your score') },
+    h('div', { class: 'termometro', 'aria-hidden': 'true' }, h('span', { class: 'termo-tubo' }, nivelTubo), h('span', { class: 'termo-bulbo' })),
     h('dl', {},
       h('div', {}, h('dt', {}, t('xp')), h('dd', {}, String(st.xp || 0))),
       h('div', {}, h('dt', {}, t('nivel')), h('dd', {}, `${nv.n}`, h('small', {}, t(`nivelNome${nv.n}`)))),
@@ -110,13 +114,14 @@ function telaInicio() {
   const dev = itensDevidos(C).length;
   const conq = calcularConquistas(C, st);
   // bancada: frascos de vidro pendurados na barra, cada um um atalho
-  const frasco = (href, ic, rot, sub) => h('li', {}, h('a', { class: 'frasco', href }, h('span', { class: 'frasco-vidro', 'aria-hidden': 'true' }, icone(ic)), h('span', { class: 'frasco-tx' }, h('b', {}, rot), h('small', {}, sub))));
+  const frasco = (href, cor, ic, rot, sub) => h('li', {}, h('a', { class: `frasco cor-${cor}`, href }, h('span', { class: 'frasco-vidro', 'aria-hidden': 'true' }, h('img', { src: `img/frasco-${cor}.webp`, alt: '', width: 104, height: 124, loading: 'lazy' }), icone(ic)), h('span', { class: 'frasco-tx' }, h('b', {}, rot), h('small', {}, sub))));
+  // a prateleira de vidro dentro do tanque, com os frascos do laboratório
   const bancada = h('nav', { class: 'bancada', 'aria-label': t('gavetas') }, h('ul', {},
-    frasco('#/revisao', 'relogio', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
-    frasco('#/diario', 'pena', t('diario'), t('diarioTx', { n: totalFeitas(C) })),
-    frasco('#/conquistas', 'bolha', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
-    frasco('#/diagnostico', 'alvo', t('jaSei'), t('jaSeiTx')),
-    frasco('#/certificado', 'frasco', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
+    frasco('#/revisao', 'ciano', 'relogio', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
+    frasco('#/diario', 'ambar', 'pena', t('diario'), t('diarioTx', { n: totalFeitas(C) })),
+    frasco('#/conquistas', 'rosa', 'bolha', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
+    frasco('#/diagnostico', 'uv', 'alvo', t('jaSei'), t('jaSeiTx')),
+    frasco('#/certificado', 'ciano', 'frasco', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
   limpar(raiz).append(h('div', { class: 'casa' }, cena, h('div', { class: 'casa-faixa' }, entrada, placar), bancada, mapaRede(), rodape()));
   requestAnimationFrame(ligarFios);
 }
@@ -128,14 +133,15 @@ function mapaRede() {
   const tudo = totalFeitas(C) >= C.ordem.length;
   return h('section', { class: 'rede', 'aria-labelledby': 'rede-t' },
     h('h2', { id: 'rede-t' }, t('estante')), h('p', { class: 'sub' }, t('estanteTx')),
-    h('div', { class: 'rede-palco' },
+    h('div', { class: 'rede-palco', role: 'region', tabindex: '0', 'aria-label': L('A rede de mundos (no celular, role para o lado)', 'The network of worlds (on a phone, scroll sideways)') }, h('div', { class: 'rede-trilho' },
+      h('span', { class: 'rede-barra', 'aria-hidden': 'true' }),
       s('svg', { class: 'rede-fios', 'aria-hidden': 'true' }),
       h('div', { class: 'camadas' }, C.atos.map((a, ai) => h('section', { class: `camada ato-${ai + 1}`, 'aria-labelledby': `ato-${ai + 1}` },
         h('h3', { id: `ato-${ai + 1}`, class: 'placa-ato' }, h('span', {}, t('ato', { n: ai + 1 })), ' ', tx(a.nome)),
         h('ul', { class: 'neuronios' }, C.mundos.filter(m => m.ato === ai + 1).map(m => neuronio(m, COR_ATO[ai])),
           ai === C.atos.length - 1 && C.projeto ? h('li', { class: `neuronio saida${tudo ? '' : ' travado'}${projetoFeito ? ' completo' : ''}` },
             tudo ? h('a', { href: '#/projeto' }, conteudoNeuronio(18, 'Project', tx(C.projeto.titulo), projetoFeito ? 'ambar' : tudo ? 'ambar' : 'apagada', null, L('Projeto final', 'Final project')))
-              : h('span', { class: 'neuronio-in', 'aria-disabled': 'true' }, conteudoNeuronio(18, 'Project', tx(C.projeto.titulo), 'apagada', null, L('Abre quando todas as missões estiverem concluídas', 'Opens when every mission is complete')))) : null))))));
+              : h('span', { class: 'neuronio-in', 'aria-disabled': 'true' }, conteudoNeuronio(18, 'Project', tx(C.projeto.titulo), 'apagada', null, L('Abre quando todas as missões estiverem concluídas', 'Opens when every mission is complete')))) : null)))))));
 }
 
 function conteudoNeuronio(num, nome, tema, esfera, faixas, oculto) {
@@ -158,13 +164,19 @@ function neuronio(m, cor) {
 
 // fios de vidro entre as camadas (só no computador): cada neurônio liga em todos os da camada seguinte; acende quando os dois estão concluídos
 function ligarFios() {
-  const svg = raiz.querySelector('.rede-fios'), palco = raiz.querySelector('.rede-palco');
+  const svg = raiz.querySelector('.rede-fios'), palco = raiz.querySelector('.rede-trilho');
   if (!svg || !palco) return;
   const desenhar = () => {
     const base = palco.getBoundingClientRect();
     svg.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
     svg.replaceChildren();
     if (getComputedStyle(svg).display === 'none') return;
+    // o fio de nylon de cada esfera sobe até a barra de vidro do alto
+    for (const e of palco.querySelectorAll('.nr-esfera')) {
+      const r = e.getBoundingClientRect();
+      const x = r.left - base.left + r.width / 2;
+      svg.append(s('path', { d: `M${x},8 V${r.top - base.top + 4}`, class: 'nylon' }));
+    }
     const cams = [...palco.querySelectorAll('.camada')].map(c => [...c.querySelectorAll('.nr-esfera')].map(e => {
       const r = e.getBoundingClientRect(), li = e.closest('.neuronio');
       return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2, r: r.width / 2, aceso: li.classList.contains('completo') };
@@ -180,64 +192,74 @@ function ligarFios() {
   raiz.querySelectorAll('.nr-esfera img').forEach(img => { if (!img.complete) img.addEventListener('load', desenhar, { once: true }); });
 }
 
-// ---------- um mundo: o neurônio aberto, com as missões ----------
+// ---------- um mundo: a esfera aberta, pendurada no alto, com as missões penduradas nela como contas ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
   if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
   const ato = C.atos[m.ato - 1];
   const cor = COR_ATO[m.ato - 1];
-  limpar(raiz).append(h('div', { class: 'volume' },
+  const vivo = axolotlVivo({ classe: 'no-mundo' });
+  const tudo = m.missoes.every(id => situacao(C, id) === 'concluida');
+  if (tudo) setTimeout(() => vivo.reagir('feliz'), 700);
+  limpar(raiz).append(h('div', { class: 'volume tanque' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('div', { class: `mundo-aberto cor-${cor}` },
       h('section', { class: 'mundo-cab' },
         h('span', { class: 'mundo-esfera', 'aria-hidden': 'true' }, h('img', { src: `img/esfera-${cor}.webp`, alt: '', width: 96, height: 96 }), icone(m.icone)),
-        h('div', {},
+        h('div', { class: 'mundo-tit' },
           h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(ato.nome)} · ${t('mundo', { n: m.numero })}`),
           h('h1', { tabindex: '-1' }, h('span', { lang: 'en' }, m.nome), h('small', {}, tx(m.tema))),
           rico(m.missao, 'p', { class: 'lead' }))),
-      h('section', { class: 'mundo-sabe lamina' }, h('h2', {}, t('vaiSaber')), rico(m.sabe)),
       h('section', { class: 'mundo-missoes', 'aria-labelledby': 'sum-t' },
-        h('h2', { id: 'sum-t' }, t('sumario')),
+        h('h2', { id: 'sum-t', class: 'visualmente-oculto' }, t('sumario')),
         h('ol', { class: 'sumario' }, m.missoes.map((id, i) => {
           const mi = C.missoes[id], sit = situacao(C, id);
           const d = dominio(C, id);
-          return h('li', { class: `cap lamina ${sit}` },
-            retrato(mi.quem || 'axolotl', 'mini'),
+          const conta = sit === 'concluida' ? ({ ciano: 'ciano', uv: 'uv', rosa: 'rosa', ambar: 'rosa' })[cor] : 'apagada';
+          return h('li', { class: `cap ${sit}` },
+            h('span', { class: 'cap-conta', 'aria-hidden': 'true' }, h('img', { src: `img/conta-${conta}.webp`, alt: '', width: 80, height: 72 }), h('b', {}, String(i + 1))),
             h('div', { class: 'cap-tx' },
-              h('p', { class: 'cap-tit' }, h('span', { class: 'cap-n' }, `${i + 1}. `), tx(mi.titulo), mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
+              h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
               h('p', { class: 'cap-sit' }, t(sit === 'travada' ? 'nova' : sit), d ? ` · ${t(`nivel${d}`)}` : '')),
             sit === 'travada' ? h('span', { class: 'cap-trava' }, L('Depois da anterior', 'After the previous one'))
               : h('a', { class: `btn ${sit === 'concluida' ? 'couro' : 'ouro'} mini`, href: `#/missao/${id}`, 'aria-label': `${t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')}: ${tx(mi.titulo)}` },
                 t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')));
-        })))),
+        }))),
+      h('div', { class: 'mundo-chao' },
+        h('section', { class: 'mundo-sabe placa' }, h('h2', {}, t('vaiSaber')), rico(m.sabe)),
+        vivo.el)),
     rodape()));
   raiz.querySelector('h1').focus();
 }
 
-// ---------- diário: as regras das missões concluídas, gravadas em lâminas de vidro ----------
+// ---------- diário: as regras das missões concluídas, gravadas em placas de vidro penduradas ----------
 function telaDiario() {
   const feitas = C.ordem.filter(id => E.estado().missoes[id]?.concluida);
-  limpar(raiz).append(h('div', { class: 'volume' },
+  limpar(raiz).append(h('div', { class: 'volume tanque' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'diario' }, h('h1', { tabindex: '-1' }, t('diario')),
-      feitas.length ? C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: 'lamina' },
-        h('h2', {}, `${String(m.numero).padStart(2, '0')} · `, h('span', { lang: 'en' }, m.nome), ` · ${tx(m.tema)}`),
-        h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'))))))
-        : h('div', { class: 'vazio lamina' }, h('img', { src: 'img/retrato-axolotl.webp', alt: '', width: 72, height: 72 }),
+      h('p', { class: 'sub' }, L('Cada missão concluída grava a sua regra numa placa de vidro, pendurada na esfera do mundo.', 'Each mission you complete engraves its rule on a glass plate, hanging from the world\'s sphere.')),
+      feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: `placa cor-${COR_ATO[m.ato - 1]}` },
+        h('span', { class: 'placa-esfera', 'aria-hidden': 'true' }, h('img', { src: `img/esfera-${COR_ATO[m.ato - 1]}.webp`, alt: '', width: 96, height: 96, loading: 'lazy' })),
+        h('h2', {}, h('span', { class: 'placa-n' }, String(m.numero).padStart(2, '0')), ' ', h('span', { lang: 'en' }, m.nome), h('small', {}, tx(m.tema))),
+        h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span')))))))
+        : h('div', { class: 'vazio placa' }, h('img', { src: 'img/retrato-axolotl.webp', alt: '', width: 72, height: 72 }),
           h('p', {}, L('O diário ainda está vazio. Cada missão concluída deixa aqui a sua regra.', 'The journal is still empty. Each mission you complete leaves its rule here.')))),
     rodape()));
   raiz.querySelector('h1').focus();
 }
 
+// ---------- conquistas: contas de vidro enfiadas num fio; acendem quando você ganha ----------
 function telaConquistas() {
   const lista = calcularConquistas(C, E.estado());
-  limpar(raiz).append(h('div', { class: 'volume' },
+  const n = lista.filter(c => c.ganha).length;
+  limpar(raiz).append(h('div', { class: 'volume tanque' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'selos-pag' }, h('h1', { tabindex: '-1' }, t('conquistas')),
-      h('p', { class: 'sub' }, L('Contas de vidro por coisas que o jogo consegue ver você fazer. Não liberam nada: só celebram, e acendem no fio.', 'Glass beads for things the game can see you do. They unlock nothing: they just celebrate, and light up on the thread.')),
+      h('p', { class: 'sub' }, L(`Contas de vidro por coisas que o jogo consegue ver você fazer. Não liberam nada: só acendem no fio. ${n} de ${lista.length} acesas.`, `Glass beads for things the game can see you do. They unlock nothing: they just light up on the thread. ${n} of ${lista.length} lit.`)),
       h('ul', { class: 'selos' }, lista.map(c => h('li', { class: c.ganha ? 'ganho' : '' }, selo(c, c.ganha),
         h('p', { class: 'selo-nome' }, L(c.nome.pt, c.nome.en)), h('p', { class: 'small' }, L(c.desc.pt, c.desc.en)),
-        h('p', { class: 'selo-prog' }, c.ganha ? L('Ganha', 'Earned') : `${c.a}/${c.b}`))))),
+        h('p', { class: 'selo-prog' }, c.ganha ? L('Acesa', 'Lit') : `${c.a}/${c.b}`))))),
     rodape()));
   raiz.querySelector('h1').focus();
 }
