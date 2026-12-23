@@ -188,7 +188,7 @@ main, .topo, .rodape { position: relative; z-index: 1; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; }
 .licenca { font-size: .85rem; }
 
-.com-revela .revela { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--d, 0ms), transform .6s var(--d, 0ms); }
+.com-revela .revela { opacity: .9; transform: translateY(10px); transition: opacity .6s var(--d, 0ms), transform .6s var(--d, 0ms); }
 .com-revela .revela.visivel { opacity: 1; transform: none; }
 html[data-movimento="parado"] *, html[data-movimento="parado"] *::before { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
@@ -209,9 +209,9 @@ html[data-movimento="parado"] *, html[data-movimento="parado"] *::before { anima
 @media (max-width: 560px) {
   .wrap, .topo-in { padding-left: 18px; padding-right: 18px; }
   .voltar-tx { display: none; }
-  .aquario { aspect-ratio: 4 / 5; border-radius: 22px; }
-  .aq-fundo { object-position: 87% 100%; }
-  .aq-ax { left: -38%; top: 63%; width: 96%; }
+  .aquario { aspect-ratio: 1 / 1; border-radius: 22px; }
+  .aq-fundo { object-position: 50% 50%; }
+  .aq-ax { left: 3%; top: 66.5%; width: 52%; }
   .entrada { padding: 24px 20px; }
   .demo { padding: 22px 18px; }
   .placa { padding: 22px 18px; }
@@ -295,7 +295,12 @@ html[data-movimento="parado"] *, html[data-movimento="parado"] *::before { anima
   .placa-ato { position: static; transform: none; grid-column: 1 / -1; margin-top: 22px; padding-bottom: 26px;
     background: linear-gradient(180deg, rgba(234, 242, 255, .42), rgba(234, 242, 255, .08)) bottom / 100% 10px no-repeat; }
   .placa-ato.pa-1 { margin-top: 0; }
-  .no-li { position: relative; transform: none; justify-self: center; padding-top: 16px; }
-  .no-li::before { content: ""; position: absolute; left: 50%; top: -30px; height: 46px; border-left: 1px solid rgba(207, 214, 255, .28); }
+  .rede-palco { row-gap: 0; }
+  .no-li { position: relative; transform: none; justify-self: center; padding-top: 16px; z-index: 1; }
+  .no-li::before { content: none; position: absolute; left: 50%; top: -22px; height: 38px; border-left: 1px solid rgba(207, 214, 255, .3); }
+  .fios-cel { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .fios-cel path { fill: none; stroke-width: 1.6; opacity: .55; }
   .no-nome { white-space: normal; text-align: center; }
 }
+
+.cena-quadro { display: contents; }

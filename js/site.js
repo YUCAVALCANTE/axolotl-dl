@@ -104,6 +104,39 @@
     alvos.forEach(function (el, i) { el.style.setProperty('--d', (i % 4) * 90 + 'ms'); io.observe(el); });
   }
 
+
+  /* ---------- Rede no celular: corrente de fios em S entre esferas seguidas e, entre atos, pela borda de fora ---------- */
+  function fiosCelular() {
+    var palco = document.querySelector('.rede-palco');
+    if (!palco) return;
+    var velho = palco.querySelector('.fios-cel');
+    if (velho) velho.remove();
+    if (!window.matchMedia('(max-width: 560px)').matches) return;
+    var base = palco.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'fios-cel'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    var cores = { ciano: '#38f0dc', uv: '#a58bff', rosa: '#ff5fb0', ambar: '#ffc861' };
+    var esf = Array.prototype.map.call(palco.querySelectorAll('.no-li'), function (li) {
+      var r = li.querySelector('.no-esfera').getBoundingClientRect(), m = /cor-(\w+)/.exec(li.className);
+      return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2, r: r.width / 2, ato: li.className, cor: cores[m ? m[1] : 'uv'] };
+    });
+    function fio(d, cor) { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('stroke', cor); svg.appendChild(p); }
+    for (var i = 0; i + 1 < esf.length; i++) {
+      var a = esf[i], b = esf[i + 1];
+      if (a.cor === b.cor) {
+        var sg = b.x > a.x ? 1 : -1, dx = (b.x - a.x) / 2;
+        fio('M' + (a.x + sg * a.r) + ',' + a.y + ' C' + (a.x + dx) + ',' + a.y + ' ' + (b.x - dx) + ',' + b.y + ' ' + (b.x - sg * b.r) + ',' + b.y, a.cor);
+      } else {
+        var f = a.x < base.width / 2 ? -1 : 1, dy = (b.y - a.y) / 2;
+        fio('M' + (a.x + f * a.r) + ',' + a.y + ' C' + (a.x + f * (a.r + 30)) + ',' + (a.y + dy) + ' ' + (b.x + f * (b.r + 30)) + ',' + (b.y - dy) + ' ' + (b.x + f * b.r) + ',' + b.y, b.cor);
+      }
+    }
+    palco.insertBefore(svg, palco.firstChild);
+  }
+  fiosCelular();
+  window.addEventListener('resize', function () { requestAnimationFrame(fiosCelular); });
+  window.addEventListener('load', fiosCelular);
+
   /* ---------- Início ---------- */
   var pedido = new URLSearchParams(location.search).get('lang');
   definirIdioma(pedido || ler(CHAVE_IDIOMA, null) || ((navigator.language || 'pt').toLowerCase().indexOf('pt') === 0 ? 'pt' : 'en'));

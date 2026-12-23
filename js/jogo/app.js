@@ -136,12 +136,19 @@ function mapaRede() {
     h('div', { class: 'rede-palco', role: 'region', tabindex: '0', 'aria-label': L('A rede de mundos (no celular, role para o lado)', 'The network of worlds (on a phone, scroll sideways)') }, h('div', { class: 'rede-trilho' },
       h('span', { class: 'rede-barra', 'aria-hidden': 'true' }),
       s('svg', { class: 'rede-fios', 'aria-hidden': 'true' }),
-      h('div', { class: 'camadas' }, C.atos.map((a, ai) => h('section', { class: `camada ato-${ai + 1}`, 'aria-labelledby': `ato-${ai + 1}` },
+      h('div', { class: 'camadas' }, C.atos.map((a, ai) => h('section', { class: `camada ato-${ai + 1}${ladoInicial(ai) ? ' comeca-dir' : ''}`, 'aria-labelledby': `ato-${ai + 1}` },
         h('h3', { id: `ato-${ai + 1}`, class: 'placa-ato' }, h('span', {}, t('ato', { n: ai + 1 })), ' ', tx(a.nome)),
         h('ul', { class: 'neuronios' }, C.mundos.filter(m => m.ato === ai + 1).map(m => neuronio(m, COR_ATO[ai])),
           ai === C.atos.length - 1 && C.projeto ? h('li', { class: `neuronio saida${tudo ? '' : ' travado'}${projetoFeito ? ' completo' : ''}` },
             tudo ? h('a', { href: '#/projeto' }, conteudoNeuronio(18, 'Project', tx(C.projeto.titulo), projetoFeito ? 'ambar' : tudo ? 'ambar' : 'apagada', null, L('Projeto final', 'Final project')))
               : h('span', { class: 'neuronio-in', 'aria-disabled': 'true' }, conteudoNeuronio(18, 'Project', tx(C.projeto.titulo), 'apagada', null, L('Abre quando todas as missões estiverem concluídas', 'Opens when every mission is complete')))) : null)))))));
+}
+
+// no celular cada ato desce em zigue-zague; o ato seguinte começa do lado em que o anterior terminou
+function ladoInicial(ai) {
+  let antes = 0;
+  for (let k = 0; k < ai; k++) antes += C.mundos.filter(m => m.ato === k + 1).length + (k === C.atos.length - 1 && C.projeto ? 1 : 0);
+  return (antes - ai) % 2;
 }
 
 function conteudoNeuronio(num, nome, tema, esfera, faixas, oculto) {
@@ -200,23 +207,15 @@ function fiosCelular(svg, palco, base) {
     return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2, r: r.width / 2, aceso: li.classList.contains('completo') }; };
   const andares = [...palco.querySelectorAll('.camada')].map(c => [...c.querySelectorAll('.nr-esfera')].map(pos));
   const fio = (d, a, b) => svg.append(s('path', { d, class: a.aceso && b.aceso ? 'fio aceso' : 'fio' }));
-  const lado = (a, b) => { const dx = (b.x - a.x) / 2; fio(`M${a.x + a.r},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x - b.r},${b.y}`, a, b); };
+  const lado = (a, b) => { const sg = b.x > a.x ? 1 : -1, dx = (b.x - a.x) / 2;
+    fio(`M${a.x + sg * a.r},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x - sg * b.r},${b.y}`, a, b); };
   const desce = (a, b, fora) => { const dy = (b.y - a.y) / 2;
     fio(`M${a.x + fora * a.r},${a.y} C${a.x + fora * (a.r + 34)},${a.y + dy} ${b.x + fora * (b.r + 34)},${b.y - dy} ${b.x + fora * b.r},${b.y}`, a, b); };
   andares.forEach((esf, k) => {
-    for (let i = 0; i + 1 < esf.length; i += 2) lado(esf[i], esf[i + 1]);
-    // número ímpar: a última esfera fica no meio, presa às duas da fileira de cima
-    const n = esf.length, so = esf[n - 1];
-    if (n % 2 && n > 2) for (const a of [esf[n - 3], esf[n - 2]]) {
-      // sai pelo lado da esfera que dá para o meio e desce até o alto da esfera do meio, sem passar pelos nomes
-      const ld = a.x < so.x ? 1 : -1;
-      fio(`M${a.x + ld * a.r},${a.y} C${so.x},${a.y} ${so.x},${a.y} ${so.x},${so.y - so.r}`, a, so);
-    }
-    const prox = andares[k + 1];
-    if (!prox) return;
-    const fimE = esf.filter((_, i) => i % 2 === 0).pop(), fimD = esf.filter((_, i) => i % 2 === 1).pop();
-    if (fimE && prox[0]) desce(fimE, prox[0], -1);
-    if (fimD && prox[1]) desce(fimD, prox[1], 1);
+    for (let i = 0; i + 1 < esf.length; i++) lado(esf[i], esf[i + 1]);
+    const prox = andares[k + 1], fim = esf[esf.length - 1];
+    if (!prox || !fim || !prox[0]) return;
+    desce(fim, prox[0], fim.x < base.width / 2 ? -1 : 1);
   });
 }
 

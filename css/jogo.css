@@ -730,8 +730,8 @@ html.contraste body { background: #000; }
 .figura { flex: none; }
 .figura-hana img { width: 78px; }
 .foco-lado .figura { margin: 0; }
-.foco-lado .lado-base .axolotl-vivo.no-palco { max-width: 300px; align-self: center; }
-.etiquetas { flex: 0 1 auto; min-height: 0; overflow: auto; padding: 18px 4px 22px; mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent); scrollbar-width: thin; }
+.foco-lado .lado-base .axolotl-vivo.no-palco { max-width: 300px; align-self: center; margin-bottom: 10px; }
+.etiquetas { flex: 0 1 auto; min-height: 0; overflow: auto; padding: 18px 4px 22px; scrollbar-width: thin; scrollbar-color: rgba(207, 214, 255, .35) transparent; }
 .lado-base { position: relative; bottom: auto; margin-top: auto; flex: none; }
 .axolotl-vivo.no-palco { width: 104%; margin-left: -4%; }
 .fala { align-items: center; }
@@ -752,20 +752,24 @@ html.contraste body { background: #000; }
   /* o nome do ato fica ACIMA da barra de vidro: nenhum fio passa por ele */
   .placa-ato { position: relative; z-index: 1; margin: 0 auto 8px; min-height: 0; text-align: center; }
   /* cada ato: barra de vidro e duas colunas de esferas penduradas em zigue-zague */
-  .neuronios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; padding-top: 24px;
+  .neuronios { display: flex; flex-direction: column; padding-top: 24px;
     background: linear-gradient(180deg, rgba(234, 242, 255, .42), rgba(234, 242, 255, .08)) top / 100% 10px no-repeat; border-radius: 6px; }
-  .neuronio { position: relative; width: auto; padding-top: 18px; }
-  .neuronios > li:nth-child(even) { margin-top: 44px; }
-  .neuronios > li:last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; justify-self: center; width: 50%; }
-  .neuronio::before { content: ""; position: absolute; left: 50%; top: -14px; height: 32px; border-left: 1px solid rgba(207, 214, 255, .28); }
-  .neuronios > li:nth-child(1)::before { top: -24px; height: 42px; }
-  .neuronios > li:nth-child(2)::before { top: -68px; height: 86px; }
+  /* uma esfera por degrau, alternando os lados; só a primeira pende da barra, as outras seguem a corrente de fios */
+  .neuronio { position: relative; width: 50%; padding-top: 18px; z-index: 1; }
+  .neuronios > li + li { margin-top: -46px; }
+  .neuronios > li:nth-child(odd) { align-self: flex-start; }
+  .neuronios > li:nth-child(even) { align-self: flex-end; }
+  .camada.comeca-dir .neuronios > li:nth-child(odd) { align-self: flex-end; }
+  .camada.comeca-dir .neuronios > li:nth-child(even) { align-self: flex-start; }
+  .neuronio::before { content: none; }
+  .neuronios > li:first-child::before { content: ""; position: absolute; left: 50%; top: -24px; height: 42px; border-left: 1px solid rgba(207, 214, 255, .3); }
   .neuronio a, .neuronio-in { flex-direction: column; text-align: center; gap: 2px; padding: 2px; }
   .nr-esfera { width: 66px; height: 66px; }
   .nr-tx { align-items: center; }
   .nr-nome { font-size: .84rem; }
   .nr-tema { font-size: .76rem; max-width: 14ch; }
   .neuronio.saida .nr-esfera { width: 76px; height: 76px; }
+  .rede-fios { z-index: 0; }
 
   /* cena do topo: quadro quadrado que mostra a rede inteira, a água-viva e o peixe; o Axolotl menor, no cascalho */
   .cena-in { aspect-ratio: 1 / 1; }
@@ -774,11 +778,11 @@ html.contraste body { background: #000; }
 
   /* missão: tanque sem margem; o Axolotl inteiro com o balão preso a ele, logo acima dos botões */
   .palco { width: 100%; margin: 0 0 0; border-radius: 0; border-left: 0; border-right: 0; padding: 14px 12px 230px; }
-  .foco-lado { position: static; height: auto; max-height: none; }
+  .foco-lado { position: static; height: auto; min-height: 0; max-height: none; }
   .etiquetas { overflow: visible; mask-image: none; }
   .lado-base { position: fixed; left: 0; right: 0; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 19; display: flex; flex-direction: row; align-items: flex-end; gap: 4px; padding: 10px 10px 4px;
     background: linear-gradient(180deg, rgba(7, 6, 11, 0), #07060b 34%); margin: 0; }
-  .lado-base .axolotl-vivo.no-palco { display: block; flex: none; width: 128px; margin: 0; order: -1; }
+  .lado-base .axolotl-vivo.no-palco { display: block; flex: none; width: 104px; margin: 0; order: -1; }
   .lado-base .balao { flex: 1; min-width: 0; margin: 0 0 22px; padding: 10px 14px; font-size: .92rem; line-height: 1.45; max-height: 8.6em; overflow: auto; }
   .lado-base .balao::after { left: -8px; right: auto; bottom: 14px; width: 16px; height: 16px; transform: rotate(45deg); border: 1.5px solid rgba(234, 242, 255, .45); border-top: 0; border-right: 0; }
   .piso::before { display: none; }
@@ -790,7 +794,7 @@ html.contraste body { background: #000; }
   .tab-papel th:first-child { white-space: normal; min-width: 4.5em; }
 }
 @media (max-width: 400px) {
-  .lado-base .axolotl-vivo.no-palco { width: 104px; }
+  .lado-base .axolotl-vivo.no-palco { width: 88px; }
   .piso-dentro { padding-left: 12px; }
 }
 
@@ -815,16 +819,19 @@ html.contraste body { background: #000; }
 .placas .placa:nth-child(even) .placa-esfera { right: auto; left: -74px; }
 .placas .placa h2 { padding-right: 0; }
 @media (max-width: 760px) {
-  .placas::before { left: 0; width: 72px; }
-  .placas::after { left: 18px; }
-  .placas .placa + .placa { margin-top: 26px; }
-  .placas .placa:nth-child(odd) { margin-left: 34px; width: calc(100% - 100px); }
-  .placas .placa:nth-child(even) { margin-left: 72px; width: calc(100% - 72px); }
-  .placas .placa-esfera { width: 40px; height: 40px; top: 24px; }
-  .placas .placa:nth-child(odd) .placa-esfera { right: auto; left: -36px; }
-  .placas .placa:nth-child(even) .placa-esfera { left: -74px; }
-  .placas .placa:nth-child(odd)::before { right: auto; left: -16px; width: 16px; top: 44px; }
-  .placas .placa:nth-child(even)::before { left: -34px; width: 34px; top: 44px; }
+  /* celular: o fio desce no meio, atrás das placas; cada placa (85% da largura) encosta num lado e pende da esfera no fio */
+  .placas::before { left: calc(50% - 50px); width: 100px; }
+  .placas::after { left: 50%; z-index: 0; }
+  .placas .placa { width: 85%; z-index: 1; }
+  .placas .placa + .placa { margin-top: 42px; }
+  .placas .placa:nth-child(odd) { margin-left: 0; }
+  .placas .placa:nth-child(even) { margin-left: 15%; }
+  .placas .placa::before { display: none; }
+  .placas .placa-esfera { width: 40px; height: 40px; top: -22px; }
+  .placas .placa:nth-child(odd) .placa-esfera { right: auto; left: calc(58.82% - 20px); }
+  .placas .placa:nth-child(even) .placa-esfera { left: calc(41.18% - 20px); }
+  .placas .placa h2 { padding-top: 10px; }
+}
 }
 @media (prefers-reduced-motion: reduce) { .placas .placa { transform: none !important; } }
 

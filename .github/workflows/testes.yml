@@ -26,7 +26,7 @@ jobs:
           python3 ferramentas/gerar_aulas.py --conferir
           python3 scripts/gerar.py --conferir
       - name: Sintaxe do JavaScript
-        run: for f in js/jogo/*.js testes/*.mjs; do node --check "$f"; done
+        run: for f in js/jogo/*.js testes/*.mjs; do node --experimental-default-type=module --check "$f"; done; node --check js/site.js
       - name: Manifest, ruleset e conteúdo são JSON válido
         run: |
           python3 -m json.tool manifest.webmanifest > /dev/null

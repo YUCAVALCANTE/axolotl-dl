@@ -138,16 +138,16 @@ css_rede += "".join(f".placa-ato.pa-{k + 1} {{ left: {(125 + k * 250) / VW * 100
 css_rede += "".join(f".no-li.no-{n} {{ left: {x / VW * 100:.2f}%; top: {y / VH * 100:.2f}%; }}\n" for n, (x, y) in pos.items())
 # celular: a mesma rede em andares do jogo. Cada ato é um andar (nome, barra de vidro, duas colunas de esferas em
 # zigue-zague; um número ímpar deixa a última no meio). As posições viram linhas e colunas de grade.
-_cel, _lin = [], 1
+_cel, _lin, _antes = [], 1, 0
 for k in range(n_atos):
     _cel.append(f"  .placa-ato.pa-{k + 1} {{ grid-row: {_lin}; left: auto; }}")
     _lin += 1
     nums = [m["n"] for m in colunas[k]]
+    lado0 = (_antes - k) % 2   # o ato seguinte começa do lado em que o anterior terminou
     for i, n in enumerate(nums):
-        so = len(nums) % 2 and i == len(nums) - 1 and i > 0
-        col = "1 / -1" if so else str(i % 2 + 1)
-        _cel.append(f"  .no-li.no-{n} {{ left: auto; top: auto; grid-row: {_lin + i // 2}; grid-column: {col};{' margin-top: 44px;' if i % 2 else ''} }}")
-    _lin += (len(nums) + 1) // 2
+        _cel.append(f"  .no-li.no-{n} {{ left: auto; top: auto; grid-row: {_lin + i}; grid-column: {(lado0 + i) % 2 + 1};{' margin-top: -46px;' if i else ' margin-top: 8px;'} }}")
+    _cel.append(f"  .no-li.no-{nums[0]}::before {{ content: \"\"; }}")
+    _lin += len(nums); _antes += len(nums)
 css_rede += "@media (max-width: 560px) {\n" + "\n".join(_cel) + "\n}\n"
 css_rede += "".join(f".rubrica .rb-{k} .r-barra i {{ width: {k * 100 // len(S['rubrica'])}%; }}\n" for k in range(1, len(S["rubrica"]) + 1))
 
@@ -219,7 +219,7 @@ pagina = f'''<!doctype html>
   <section class="abertura" id="inicio" aria-labelledby="titulo">
     <div class="wrap">
       <figure class="aquario">
-        <img class="aq-fundo" src="../img/cena-fundo.webp" width="1440" height="860" alt="{a(alt_aquario["pt"])}" data-aria-pt="{a(alt_aquario["pt"])}" data-aria-en="{a(alt_aquario["en"])}" fetchpriority="high">
+        <picture class="cena-quadro"><source media="(max-width: 560px)" srcset="../img/cena-fundo-cel.webp" width="860" height="860"><img class="aq-fundo" src="../img/cena-fundo.webp" width="1440" height="860" alt="{a(alt_aquario["pt"])}" data-aria-pt="{a(alt_aquario["pt"])}" data-aria-en="{a(alt_aquario["en"])}" fetchpriority="high"></picture>
         <img class="aq-ax" src="../img/axolotl.webp" width="585" height="297" alt="">
       </figure>
       <div class="entrada vidro">

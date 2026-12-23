@@ -33,7 +33,7 @@ export function telaMissao(C, raiz, id) {
   const quem = mi.quem === 'hana' ? 'hana' : 'teo';
   const figura = h('div', { class: `figura figura-${quem}`, 'aria-hidden': 'true' },
     h('img', quem === 'hana' ? { src: 'img/hana-corpo.webp', alt: '', width: 164, height: 240 } : { src: 'img/teo-corpo.webp', alt: '', width: 250, height: 80 }));
-  const etiquetas = h('div', { class: 'etiquetas' });
+  const etiquetas = h('div', { class: 'etiquetas', role: 'region', tabindex: '0', 'aria-label': L('Palavras do caso', 'Words in this case') });
   const notaTermos = mostrar => {
     limpar(etiquetas);
     if (!mostrar || !(mi.termos || []).length) return;
