@@ -180,8 +180,8 @@ O = oficina("cnn", 9, "lente", L("A convolução por dentro", "Inside the convol
      model = CNN()
      train(model, Xtr, ytr)
      print("«parâmetros|parameters»:", count(model), "  «densa|dense»:", count(dense))
-     print(f"«validação|validation»:            CNN {accuracy(model, Xva, yva):.1%}   «densa|dense» {accuracy(dense, Xva, yva):.1%}")
-     print(f"«deslocada 1 pixel|shifted by 1 pixel»:    CNN {accuracy(model, shift(Xva), yva):.1%}   «densa|dense» {accuracy(dense, shift(Xva), yva):.1%}")
+     print(f"«validação|validation»:     CNN {accuracy(model, Xva, yva):.1%}  «densa|dense» {accuracy(dense, Xva, yva):.1%}")
+     print(f"«deslocada|shifted»:     CNN {accuracy(model, shift(Xva), yva):.1%}  «densa|dense» {accuracy(dense, shift(Xva), yva):.1%}")
      imagem(list(model.params[0].data[:6, 0]), [f"«filtro|filter» {i}" for i in range(6)])
      ''',
      [("CNN()(Xtr[:5]).data.shape == (5, 10)", L("Para 5 imagens (5, 1, 8, 8), a rede precisa devolver 10 logits por imagem: (5, 10). Imprima o shape depois de cada camada.", "For 5 images (5, 1, 8, 8), the network must return 10 logits per image: (5, 10). Print the shape after each layer.")),
