@@ -2,7 +2,7 @@
 // preparar() adianta o download; rodar(pedido) devolve { ok, saida, erro, camadas, verifica, falha } ou { semPython } se ele não abriu.
 let W = null, n = 0;
 const espera = new Map();
-export const TEMPO = 15000; // conta só depois de começar a rodar; o download não entra
+export const TEMPO = 40000; // conta só depois de começar a rodar; o download não entra. Folga de propósito: um celular simples é umas 4 vezes mais lento
 
 function desligar() { W?.terminate(); W = null; espera.forEach(p => clearTimeout(p.t)); espera.clear(); }
 function trabalhador() {
@@ -27,5 +27,7 @@ function pedir(tipo, pedido, aoRodar) {
     try { trabalhador().postMessage({ id, tipo, pedido }); } catch (e) { espera.delete(id); ok({ semPython: String(e) }); }
   });
 }
+// a pessoa mandou parar: encerra o worker e responde a quem esperava
+export function parar() { const ps = [...espera.values()]; desligar(); ps.forEach(p => p.ok({ ok: false, erro: { tipo: 'Parado' }, saida: '', camadas: [] })); }
 export const preparar = () => pedir('preparar');
 export const rodar = (pedido, aoRodar) => pedir('rodar', pedido, aoRodar);

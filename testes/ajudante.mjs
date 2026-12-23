@@ -4,11 +4,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const C = JSON.parse(fs.readFileSync(path.join(RAIZ, 'conteudo/jogo.json'), 'utf8'));
+// as oficinas de código (nível avançado), na ordem da bancada
+export const OFICINAS = JSON.parse(fs.readFileSync(path.join(RAIZ, 'conteudo/oficinas/indice.json'), 'utf8')).map(o => JSON.parse(fs.readFileSync(path.join(RAIZ, `conteudo/oficinas/${o.id}.json`), 'utf8')));
 const tx = (o, l = 'pt') => typeof o === 'string' ? o : o[l];
 import { OPCOES } from '../js/jogo/rede.js';
-const limpa = s => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+const limpa = s => s.replace(/\*\*|`/g, '').replace(/\s+/g, ' ').trim();
 
-export async function responder(p, ex, certo = true) {
+export async function responder(p, ex, certo = true, lingua = 'pt') {
   const corpo = p.locator('.foco-corpo');
   if (ex.tipo === 'escolha') {
     const i = ex.opcoes.findIndex(o => o.certa === certo);
@@ -21,7 +23,7 @@ export async function responder(p, ex, certo = true) {
       await corpo.locator('fieldset.item-cl').nth(i).locator('.gaveta-op').nth(k).click();
     }
   } else if (ex.tipo === 'ordenar') {
-    const certos = ex.itens.map(o => limpa(tx(o)));
+    const certos = ex.itens.map(o => limpa(tx(o, lingua)));
     for (let pos = 0; pos < certos.length; pos++) {
       for (let g = 0; g < 20; g++) {
         const atuais = (await corpo.locator('.ord-item .ft').allTextContents()).map(limpa);
@@ -43,6 +45,18 @@ export async function responder(p, ex, certo = true) {
   } else if (ex.tipo === 'numero') {
     await corpo.locator('input.num-campo').fill(String(ex.resposta).replace('.', ','));
   } else throw new Error('tipo ' + ex.tipo);
+}
+
+// PYODIDE=/pasta usa uma cópia local do Pyodide 0.27.2 no lugar da CDN; { cair: true } simula a CDN fora do ar.
+export async function cdn(ctx, { cair = false } = {}) {
+  const pasta = process.env.PYODIDE;
+  if (!cair && !pasta) return;
+  await ctx.route('https://cdn.jsdelivr.net/**', r => {
+    const f = !cair && path.join(pasta, r.request().url().split('/').pop());
+    if (!f || !fs.existsSync(f)) return r.abort();
+    const tipo = { js: 'text/javascript', wasm: 'application/wasm', json: 'application/json' }[f.split('.').pop()] || 'application/octet-stream';
+    return r.fulfill({ path: f, contentType: tipo, headers: { 'access-control-allow-origin': '*' } });
+  });
 }
 
 export const botao = (p, nome) => p.locator('.piso-botoes .btn', { hasText: nome });

@@ -24,7 +24,7 @@ class CNN:
 def predict(model, X):
     with no_grad(): return model(X).data.argmax(axis=1)
 def size(model): return int(sum(w.data.size for w in model.params))
-def fit(model, Xtr, ytr, Xva, yva, seed=0, epochs=15, lr=.006, patience=3):
+def fit(model, Xtr, ytr, Xva, yva, seed=0, epochs=10, lr=.006, patience=3):
     r, opt, best, wait = np.random.default_rng(seed), AdamW(model.params, lr=lr, weight_decay=.01), np.inf, 0; keep = [w.data.copy() for w in model.params]
     for _ in range(epochs):
         o = r.permutation(len(Xtr))

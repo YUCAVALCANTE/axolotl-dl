@@ -13,7 +13,7 @@ beta = np.linspace(1e-3, 0.2, STEPS)
 alpha = 1 - beta
 alpha_bar = np.cumprod(alpha)
 class Net:
-    def __init__(self, width=96, seed=0):
+    def __init__(self, width=64, seed=0):
         r = np.random.default_rng(seed); W = width
         self.params = [param((10, W), rng=r), Tensor(np.zeros(W), True), param((W, W), rng=r), Tensor(np.zeros(W), True), param((W, 2), .05, r), Tensor(np.zeros(2), True)]
     def __call__(self, x, t):
@@ -84,12 +84,12 @@ O = oficina("difusao", 15, "nevoa", L("Do ruído à forma", "From noise to shape
          return ((predicted - Tensor(«=noise=»)) ** 2).mean()
 
      net, rng = Net(), np.random.default_rng(0)
-     opt, history = AdamW(net.params, lr=0.005), []
+     opt, history = AdamW(net.params, lr=0.01), []
      for k in range(600):
-         loss = training_step(net, moons(256, rng), rng)
+         loss = training_step(net, moons(192, rng), rng)
          opt.zero_grad()
          loss.backward()
-         opt.lr = 0.005 * (1 - 0.9 * k / 600)
+         opt.lr = 0.01 * (1 - 0.9 * k / 600)
          opt.step()
          history.append(loss.item())
      print("«perda: começo|loss: start»", round(np.mean(history[:5]), 3), " «fim|end»", round(np.mean(history[-100:]), 3))
@@ -167,10 +167,10 @@ O = oficina("difusao", 15, "nevoa", L("Do ruído à forma", "From noise to shape
             p("**DDIM.** Com o mesmo ε, calcula-se quanto valeria x₀ e suja-se **esse x₀** de novo, até um t menor, usando o mesmo ε. Sem sorteio, dá para pular tempos.", "**DDIM.** With the same ε, compute what x₀ would be and make **that x₀** noisy again, up to a smaller t, using the same ε. With no randomness, times can be skipped.")],
      pronto=L("`predict(x, t)`: a rede da etapa anterior já treinada, com x (n, 2) e t (n,), devolvendo arrays do NumPy; `STEPS`, `beta`, `alpha`, `alpha_bar`; `far(x)`: a fração de amostras longe das luas.", "`predict(x, t)`: the network from the previous stage, already trained, with x (n, 2) and t (n,), returning NumPy arrays; `STEPS`, `beta`, `alpha`, `alpha_bar`; `far(x)`: the fraction of samples far from the moons."),
      sozinho=True, antes=BASE + '''
-_net, _r = Net(), np.random.default_rng(0); _opt = AdamW(_net.params, lr=.005)
-for _k in range(900):
-    _x = moons(256, _r); _t = _r.integers(0, STEPS, 256); _e = _r.normal(size=_x.shape); _a = alpha_bar[_t][:, None]
-    _l = ((_net(np.sqrt(_a) * _x + np.sqrt(1 - _a) * _e, _t) - Tensor(_e)) ** 2).mean(); _opt.zero_grad(); _l.backward(); _opt.lr = .005 * (1 - .9 * _k / 900); _opt.step()
+_net, _r = Net(), np.random.default_rng(0); _opt = AdamW(_net.params, lr=.01)
+for _k in range(600):
+    _x = moons(192, _r); _t = _r.integers(0, STEPS, 192); _e = _r.normal(size=_x.shape); _a = alpha_bar[_t][:, None]
+    _l = ((_net(np.sqrt(_a) * _x + np.sqrt(1 - _a) * _e, _t) - Tensor(_e)) ** 2).mean(); _opt.zero_grad(); _l.backward(); _opt.lr = .01 * (1 - .9 * _k / 600); _opt.step()
 def predict(x, t):
     with no_grad(): return _net(x, t).data
 _ref = moons(1500, np.random.default_rng(3))

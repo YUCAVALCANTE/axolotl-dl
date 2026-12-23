@@ -5,7 +5,7 @@ import { h, limpar, rico } from './ui.js';
 import * as E from './estado.js';
 import { criarEditor, trecho } from './editor.js';
 import { criarVisor } from './visor.js';
-import { rodar, TEMPO } from './python.js';
+import { rodar, parar, TEMPO } from './python.js';
 
 // Os erros do Python em linguagem de gente. O texto original continua embaixo, porque também é para aprender a ler.
 export function traduzErro(e) {
@@ -32,6 +32,7 @@ export function traduzErro(e) {
     RecursionError: () => L('Uma função chama a si mesma sem parar. Falta o caso em que ela devolve um valor direto.', 'A function calls itself without stopping. The case where it returns a value directly is missing.'),
     MemoryError: () => L('Faltou memória. Algum array ficou grande demais: confira os shapes.', 'Out of memory. Some array got too big: check the shapes.'),
     AssertionError: () => L('Uma conferência (`assert`) não passou.', 'A check (`assert`) did not pass.'),
+    Parado: () => L('Você parou o código. Diminua os passos ou procure um laço que não termina, e rode de novo.', 'You stopped the code. Use fewer steps or look for a loop that never ends, and run it again.'),
     Tempo: () => L(`O código passou de ${TEMPO / 1000} segundos e foi interrompido. Há um laço que não termina, ou um laço de Python onde caberia uma conta de matriz?`, `The code ran for over ${TEMPO / 1000} seconds and was stopped. Is there a loop that never ends, or a Python loop where a matrix operation would fit?`),
   };
   return (T[e.tipo] || (() => L('O Python parou com um erro.', 'Python stopped with an error.')))();
@@ -47,12 +48,20 @@ export function etapaCodigo(ex, chave) {
   const refazer = h('button', { class: 'simb', type: 'button', onclick: () => { ed.valor = base; E.guardarRascunho(chave, null); ed.area.focus(); } }, L('recomeçar', 'reset'));
   const ed = criarEditor({ codigo: E.rascunho(chave) ?? base, extra: refazer, aoMudar: v => { clearTimeout(guardar); guardar = setTimeout(() => E.guardarRascunho(chave, v === base ? null : v), 400); } });
   const estado = h('p', { class: 'py-estado', role: 'status' });
+  // o relógio e o botão de parar só aparecem quando a conta demora; o relógio fica fora do aviso falado
+  const relogio = h('span', { class: 'py-relogio', 'aria-hidden': 'true' });
+  const bParar = h('button', { class: 'simb', type: 'button', onclick: () => parar() }, L('parar', 'stop'));
+  const espera = h('div', { class: 'py-espera' }, estado, relogio, bParar);
+  relogio.hidden = bParar.hidden = true;
+  let tique = null;
+  const cronometrar = () => { const ini = Date.now(); clearInterval(tique); tique = setInterval(() => { const s = Math.round((Date.now() - ini) / 1000); relogio.textContent = `${s} s`; relogio.hidden = s < 1; bParar.hidden = s < 2; }, 500); };
+  const pararRelogio = () => { clearInterval(tique); relogio.hidden = bParar.hidden = true; };
   const saida = h('div', { class: 'saida', role: 'region', 'aria-label': L('Saída do código', 'Code output'), tabindex: '0' }, h('p', { class: 'saida-vazia' }, L('Rode o código e a saída aparece aqui.', 'Run the code and its output appears here.')));
   const visor = criarVisor({ ...ex.visor });
   const lado = h('div', { class: 'forno' }, h('p', { class: 'forno-rot' }, L('Saída', 'Output')), saida, visor.el);
   const el = h('div', { class: 'cod' },
     ex.pronto ? h('div', { class: 'ja-pronto' }, h('p', { class: 'nota-tit' }, L('Já está na bancada', 'Already on the bench')), rico(ex.pronto)) : null,
-    ed.el, estado);
+    ed.el, espera);
 
   // devolve { ok } | { ok: false, titulo, fb, detalhe, extra } | { semPython: true }
   async function conferir() {
@@ -61,12 +70,12 @@ export function etapaCodigo(ex, chave) {
     try {
       const arquivos = {};
       for (const d of ex.dados || []) arquivos[`${d}.txt`] = await arquivo(d);
-      r = await rodar({ codigo: ed.valor, antes: tx(ex.antes) || '', prova: tx(ex.prova) || '', verifica: ex.verifica.map(v => v.teste), arquivos }, () => { estado.textContent = L('Rodando…', 'Running…'); });
+      r = await rodar({ codigo: ed.valor, antes: tx(ex.antes) || '', prova: tx(ex.prova) || '', verifica: ex.verifica.map(v => v.teste), arquivos }, () => { estado.textContent = L('Rodando…', 'Running…'); cronometrar(); });
     } catch { r = { semPython: 'rede' }; }
-    estado.textContent = '';
+    pararRelogio(); estado.textContent = '';
     if (r.semPython) return { semPython: true };
     limpar(saida).append(r.saida ? h('pre', {}, r.saida.replace(/\n$/, '')) : r.erro ? null : h('p', { class: 'saida-vazia' }, L('O código rodou e não escreveu nada.', 'The code ran and printed nothing.')),
-      r.erro ? h('div', { class: 'saida-erro' }, cru(r.erro) || h('p', {}, L(`Interrompido aos ${TEMPO / 1000} s.`, `Stopped at ${TEMPO / 1000} s.`))) : null);
+      r.erro ? h('div', { class: 'saida-erro' }, cru(r.erro) || h('p', {}, r.erro.tipo === 'Parado' ? L('Interrompido por você.', 'Stopped by you.') : L(`Interrompido aos ${TEMPO / 1000} s.`, `Stopped at ${TEMPO / 1000} s.`))) : null);
     visor.desenhar(r.camadas || []);
     if (!r.ok) return { ok: false, detalhe: r.erro.tipo, titulo: r.erro.linha ? L(`Parou na linha ${r.erro.linha}`, `Stopped at line ${r.erro.linha}`) : L('O código parou', 'The code stopped'), fb: traduzErro(r.erro) };
     if (r.verifica === -1) { pronto = true; return { ok: true }; }

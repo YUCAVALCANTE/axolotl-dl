@@ -2,7 +2,7 @@
 """Confere as oficinas de código sem navegador, em português e em inglês, com as mesmas verificações do jogo:
 1) a solução oficial passa em todas as provas; 2) o código inicial não passa, nem com as
 lacunas trocadas por None; a última etapa é uma função em branco; 3) cada engano comum (erradas) é reprovado;
-4) nenhuma solução passa do tempo combinado em NumPy de uma thread (o Pyodide é mais lento e o jogo corta em 15 s).
+4) nenhuma solução passa do tempo combinado em NumPy de uma thread (o Pyodide é mais lento e o jogo corta em 40 s).
 
   OPENBLAS_NUM_THREADS=1 python3 testes/oficinas.py [ids...] [-v]     (precisa de numpy 2.0.2, a versão do Pyodide 0.27.2)
 """

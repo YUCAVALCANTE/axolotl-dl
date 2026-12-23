@@ -4,7 +4,7 @@
 // Uso: node testes/acessibilidade.mjs http://localhost:8765/
 import fs from 'fs';
 import { createRequire } from 'module';
-import { C, responder, botao } from './ajudante.mjs';
+import { C, OFICINAS, responder, botao, cdn } from './ajudante.mjs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -43,6 +43,63 @@ async function auditar(p, nome) {
   for (const v of r.violations) { problemas++; console.log(`✗ ${nome}: ${v.id} (${v.impact}) → ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`); }
   for (const x of extra) { problemas++; console.log(`✗ ${nome}: ${x}`); }
   if (!r.violations.length && !extra.length) console.log(`✓ ${nome}`);
+}
+
+// ---------- a bancada do maçarico (nível avançado) ----------
+// sem = o Python fora do ar; as outras telas de código usam o Python de verdade, só em português
+async function bancada(b, disp, lang, n) {
+  const T = (pt, en) => (lang === 'en' ? en : pt), tx = o => (typeof o === 'string' ? o : o[lang]);
+  const abrir = async (missoes, avancado, { cair = false } = {}) => {
+    const ctx = await b.newContext({ ...disp, bypassCSP: true, locale: lang === 'pt' ? 'pt-BR' : 'en-GB', reducedMotion: lang === 'pt' ? 'reduce' : 'no-preference' });
+    await cdn(ctx, { cair });
+    await ctx.addInitScript(([s, l]) => { localStorage.setItem('axolotl-dl:v1', s); localStorage.setItem('code-fauna-idioma', l); }, [JSON.stringify({ ...SEMENTE, missoes: Object.fromEntries(Object.entries(SEMENTE.missoes).slice(0, missoes)), avancado }), lang]);
+    const p = await ctx.newPage(); let vez = 0;
+    return { ctx, p, ir: async h => { await p.goto(`${BASE}?b=${++vez}${h}`); await p.locator('main h1, .foco-corpo h1').first().waitFor(); } };
+  };
+  const pronta = { etapas: { 0: { pista: 0, demo: false } }, passo: 0, concluida: true, concluidaEm: 1 };
+  const parada = passo => ({ etapas: {}, passo, concluida: false });
+  const shape = OFICINAS.find(o => o.id === 'shape'), cod = shape.etapas.findIndex(e => e.tipo === 'codigo'), ex = shape.etapas[cod];
+  // as etapas sem código que as oficinas usam, uma de cada tipo
+  const tipos = [...new Set(OFICINAS.flatMap(o => o.etapas.map(e => e.tipo)))].filter(t => t !== 'codigo').map(t => { const o = OFICINAS.find(x => x.etapas.some(e => e.tipo === t)); return [t, o, o.etapas.findIndex(e => e.tipo === t)]; });
+  const visor = OFICINAS.find(o => o.id === 'mlp'), vk = visor.etapas.length - 1;
+
+  let t = await abrir(0, {});
+  await t.ir('#/'); await auditar(t.p, n('início sem progresso, com a entrada da bancada'));
+  await t.ctx.close();
+  t = await abrir(9, { shape: pronta });
+  await t.ir('#/oficina'); await auditar(t.p, n('bancada com peças guardadas'));
+  await t.ctx.close();
+  t = await abrir(34, { shape: pronta, autograd: pronta, gpt: parada(3) });
+  await t.ir('#/oficina'); await auditar(t.p, n('bancada'));
+  await t.ir('#/mundo/14'); await auditar(t.p, n('mundo com peça da bancada'));
+  await t.ir('#/conquistas'); await auditar(t.p, n('contas do maçarico'));
+  for (const id of ['shape', 'gpt', 'projeto']) { await t.ir(`#/oficina/${id}`); await auditar(t.p, n(`peça na mão (${id})`)); }
+  await t.ctx.close();
+  for (const [tipo, o, k] of tipos) {
+    t = await abrir(34, { [o.id]: parada(k + 1) });
+    await t.ir(`#/oficina/${o.id}`); await auditar(t.p, n(`oficina, pergunta (${tipo})`));
+    await responder(t.p, o.etapas[k], true, lang); await botao(t.p, T('Verificar', 'Check')).click(); await t.p.locator('.retorno.ok').waitFor(); await auditar(t.p, n(`oficina, acerto (${tipo})`));
+    await t.ctx.close();
+  }
+  t = await abrir(34, { shape: parada(cod + 1) }, { cair: true });
+  await t.ir('#/oficina/shape'); await t.p.locator('.ed-area').waitFor(); await auditar(t.p, n('oficina, código'));
+  await botao(t.p, T('Rodar o código', 'Run the code')).click();
+  const ver = t.p.getByRole('button', { name: T('Ver a solução e seguir', 'See the solution and go on') });
+  await ver.waitFor({ timeout: 30000 }); await auditar(t.p, n('oficina, sem o Python'));
+  await ver.click(); await t.p.locator('.solucao').waitFor(); await auditar(t.p, n('oficina, solução comentada'));
+  await t.ctx.close();
+  if (lang !== 'pt') return;
+  const rodar = async codigo => { if (codigo != null) await t.p.locator('.ed-area').fill(codigo); await botao(t.p, 'Rodar o código').click(); await t.p.locator('.retorno:not([hidden])').waitFor({ timeout: 90000 }); };
+  t = await abrir(34, { shape: parada(cod + 1) });
+  await t.ir('#/oficina/shape'); await t.p.locator('.ed-area').waitFor();
+  await rodar('print("a" * 400)\n1 / 0\n'); await auditar(t.p, n('oficina, erro do Python'));
+  await rodar(tx(ex.solucao)); await auditar(t.p, n('oficina, código certo'));
+  await t.ctx.close();
+  t = await abrir(34, { mlp: parada(vk + 1) });
+  await t.ir('#/oficina/mlp'); await t.p.locator('.ed-area').waitFor();
+  await rodar(tx(visor.etapas[vk].solucao)); await t.p.locator('.visor-numeros summary').first().click(); await auditar(t.p, n('oficina, gráfico e números'));
+  await botao(t.p, 'Seguir').click(); await t.p.locator('.lamina-regra').waitFor(); await auditar(t.p, n('oficina, peça pronta'));
+  await t.ctx.close();
 }
 
 const b = await chromium.launch();
@@ -88,6 +145,7 @@ for (const [rot, disp] of telas) {
       await responder(p, C.missoes.m01a.etapas[0], false); await botao(p, 'Verificar').click(); await auditar(p, n('erro'));
     }
     await ctx.close();
+    await bancada(b, disp, lang, n);
   }
 }
 await b.close();

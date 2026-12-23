@@ -170,7 +170,7 @@ O = oficina("mlp", 7, "camadas", L("A MLP do zero", "The MLP from scratch"),
      [L("Monte por partes: sorteio dos pesos; laço de épocas e minilotes; ida; volta; passo. Rode a cada parte.", "Build it in parts: weight draw; loop over epochs and minibatches; forward; backward; step. Run after each part."), L("Reaproveite o backward da etapa 2; a segunda camada escondida repete o mesmo padrão.", "Reuse the backward pass from stage 2; the second hidden layer repeats the same pattern."), L("Ficou perto de 60%? SGD simples é lento na espiral: use o Adam da oficina de otimizadores.", "Stuck near 60%? Plain SGD is slow on the spiral: use the Adam from the optimisers workshop.")],
      licao=[p("Você decide a arquitetura e o otimizador. O contrato é só este: `train` recebe os dados e devolve uma função `predict`. A conferência usa também um conjunto que não aparece na tela.",
               "You decide the architecture and the optimiser. The only contract is this: `train` receives the data and returns a `predict` function. The check also uses a dataset that is not shown."),
-            p("O treino tem de caber em 15 segundos no navegador. Se passar, diminua épocas ou neurônios.", "Training must fit within 15 seconds in the browser. If it goes over, reduce epochs or neurons.")],
+            p("O treino tem de caber em 40 segundos no navegador. Se passar, diminua épocas ou neurônios.", "Training must fit within 40 seconds in the browser. If it goes over, reduce epochs or neurons.")],
      pronto=L("`softmax` e `spirals(n, seed)`, que devolve X e y.", "`softmax` and `spirals(n, seed)`, which returns X and y."), sozinho=True,
      visor={"eixos": {"x": "x₁", "y": "x₂"}},
      antes='''

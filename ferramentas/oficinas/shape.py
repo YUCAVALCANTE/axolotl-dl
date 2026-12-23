@@ -152,9 +152,15 @@ O = oficina("shape", 1, "prisma", L("O erro de shape", "The shape error"),
          r = np.random.default_rng(n * 7 + m); A, B = r.normal(size=(n, d)), r.normal(size=(m, d)); D = pairwise_sq(A, B); return D.shape == (n, m) and np.allclose(D, _laco(A, B))
      def _perto():
          r = np.random.default_rng(5); A, B = r.normal(size=(20, 3)), r.normal(size=(9, 3)); q = np.asarray(nearest(A, B)); return q.shape == (20,) and (q == _laco(A, B).argmin(1)).all()
-     def _rapido():
-         import time; r = np.random.default_rng(6); A, B = r.normal(size=(1200, 4)), r.normal(size=(1200, 4)); t = time.perf_counter(); pairwise_sq(A, B); return time.perf_counter() - t < .3
-     ''', erradas=[("sum(axis=-1)", "sum(axis=0)"), ("argmin(axis=1)", "argmin(axis=0)"), ("diff = A[:, None, :] - B[None, :, :]   # (N, M, D)", "diff = np.array([[a - b for b in B] for a in A])")])],
+     def _passos(n):
+         import sys; r = np.random.default_rng(6); A, B = r.normal(size=(n, 4)), r.normal(size=(n, 4)); c = [0]
+         def olho(*_): c[0] += 1; return olho
+         antes = sys.gettrace(); sys.settrace(olho)
+         try: pairwise_sq(A, B); nearest(A, B)
+         finally: sys.settrace(antes)
+         return c[0]
+     def _rapido(): return _passos(90) - _passos(30) < 30
+     ''', erradas=[("sum(axis=-1)", "sum(axis=0)"), ("argmin(axis=1)", "argmin(axis=0)"), ("diff = A[:, None, :] - B[None, :, :]   # (N, M, D)", "diff = np.array([[a - b for b in B] for a in A])"), ("diff = A[:, None, :] - B[None, :, :]   # (N, M, D)", "diff = np.array([a - B for a in A])")])],
   L("Escreva o shape ao lado de cada linha. O pior erro de shape é o que **roda**: confira se o lote muda a resposta de um exemplo.", "Write the shape next to every line. The worst shape error is the one that **runs**: check whether the batch changes one example's answer."),
   [L("No trabalho, isso aparece como `assert x.shape == (B, D)`, anotações de tipo como `jaxtyping` e testes que comparam lote de 1 com lote de 32.", "At work this shows up as `assert x.shape == (B, D)`, type annotations such as `jaxtyping` and tests comparing a batch of 1 with a batch of 32."),
    L("O limite: a grade (N, M, D) ocupa memória. Para milhões de pontos, usa-se a identidade |a−b|² = |a|² + |b|² − 2a·b, que troca um pouco de precisão por muito menos memória.", "The limit: the (N, M, D) grid takes memory. For millions of points, people use the identity |a−b|² = |a|² + |b|² − 2a·b, trading a little precision for far less memory.")],
