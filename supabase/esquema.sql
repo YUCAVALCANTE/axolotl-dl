@@ -50,9 +50,6 @@ grant execute on function public.apagar_minha_conta() to authenticated;
 ------------------------------------------------------------------------------------------
 -- 3. Certificado com código (base comum do hub, docs/certificados.md). As tabelas e funções já existem
 --    (code-fauna-tudo.sql). O Axolotl.dl guarda as missões como objeto { id: { concluida: true, ... } }
-------------------------------------------------------------------------------------------
--- 3. Certificado com código (base comum do hub, docs/certificados.md). As tabelas e funções já existem
---    (code-fauna-tudo.sql). O Axolotl.dl guarda as missões como objeto { id: { concluida: true, ... } }
 --    em dados.missoes; o curso fecha com as 34 missões e o projeto final aprovado (nota mínima 70), que entra em
 --    dados.missoes como "projeto-final": { concluida: true, nota }. Mínimo = 34 + 1 = 35.
 --    Missão pulada no "Já sei um pouco" não conta: precisa ser jogada (concluida = true).
@@ -71,7 +68,9 @@ end $$;
 insert into public.certificado_cursos (jogo, sigla, curso_pt, curso_en, tabela, chave, campo_ok, minimo)
 values ('dl', 'AXL', 'Axolotl.dl · Deep learning', 'Axolotl.dl · Deep learning', 'progresso_dl', 'missoes', 'concluida', 35)
 on conflict (jogo) do update set sigla = excluded.sigla, curso_pt = excluded.curso_pt, curso_en = excluded.curso_en,
-  tabela = excluded.tabela, chave = excluded.chave, campo_ok = excluded.campo_ok, minimo = excluded.minimo;
+  tabela = excluded.tabela, chave = excluded.chave, campo_ok = excluded.campo_ok,
+  -- rodar de novo nunca rebaixa um mínimo que já tenha subido
+  minimo = greatest(public.certificado_cursos.minimo, excluded.minimo);
 
 ------------------------------------------------------------------------------------------
 -- 4. Métricas anônimas: a tabela eventos (code-fauna-tudo.sql) passa a aceitar jogo = 'dl', sem perder os
@@ -82,7 +81,10 @@ declare lista text;
 begin
   select string_agg(quote_literal(j), ', ' order by j) into lista from (
     select 'dl' as j
-    union select unnest(array['py', 'web', 'lab', 'rs', 'sql', 'flow', 'sec', 'net', 'sh', 'math', 'ux', 'stat', 'alg', 'sys', 'money', 'fin', 'sheet', 'bi'])
+    union select unnest(array['py', 'web', 'lab', 'rs', 'sql', 'flow', 'sec', 'net', 'sh', 'math', 'ux', 'stat', 'alg', 'sys', 'money', 'fin', 'sheet', 'bi',
+                              'cicd', 'cloud', 'ino', 'chain', 'gov', 'geo', 'ml'])
+    -- e todos os jogos que a trava atual já aceita, mesmo sem eventos gravados
+    union select (regexp_matches(coalesce((select pg_get_constraintdef(oid) from pg_constraint where conname = 'eventos_jogo' and conrelid = 'public.eventos'::regclass), ''), '''(\w+)''', 'g'))[1]
     union select distinct jogo from public.eventos) x;
   alter table public.eventos drop constraint if exists eventos_jogo;
   alter table public.eventos drop constraint if exists eventos_jogo_check;
