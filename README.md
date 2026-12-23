@@ -54,4 +54,4 @@ O CI (`.github/workflows/testes.yml`, check `conteudo`) roda tudo isso e confere
 
 Código sob AGPL-3.0 (`LICENSE`); conteúdo educacional e arte sob CC BY-NC-SA 4.0 (`LICENSE-CONTEUDO`). Fontes sob SIL OFL 1.1 (`fontes/OFL.txt`); supabase-js sob MIT (`js/vendor/LICENSE-supabase-js.txt`). Nome e logo seguem a política de marca da Code Fauna.
 
-As oficinas usam o [Pyodide](https://pyodide.org) 0.27.2 (MPL 2.0) e o NumPy (BSD), baixados do jsDelivr só quando a pessoa abre uma etapa de código. As imagens de dígitos (`conteudo/oficinas/digitos.txt`) vêm do conjunto [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80), de E. Alpaydin e C. Kaynak (UCI Machine Learning Repository), sob CC BY 4.0.
+As oficinas usam o [Pyodide](https://pyodide.org) 0.27.2 (MPL 2.0) e o NumPy (BSD), baixados do jsDelivr só quando a pessoa abre uma oficina de código. As imagens de dígitos (`conteudo/oficinas/digitos.txt`) vêm do conjunto [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80), de E. Alpaydin e C. Kaynak (UCI Machine Learning Repository), sob CC BY 4.0.
