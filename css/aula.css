@@ -1,0 +1,31 @@
+/* Páginas estáticas das aulas: o mesmo couro do jogo, com as missões em folhas de papel. */
+.aula-in { max-width: 860px; margin: 0 auto; padding: 8px 32px 0; }
+.trilha { font-size: .92rem; color: #e6d8b4; margin: 10px 0 18px; }
+.trilha a { display: inline-flex; align-items: center; min-height: 44px; }
+.aula-topo { margin-bottom: 28px; }
+.aula-topo h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.kicker-claro { font: 700 .8rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ouro-t); margin: 0 0 8px; }
+.aula-topo .btn { margin: 6px 8px 0 0; }
+.capitulo { margin: 0 0 26px; box-shadow: 2px 4px 8px rgba(0, 0, 0, .45); }
+.capitulo .kicker { font: 700 .8rem var(--mono); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 6px; }
+.capitulo h2 { font-size: 1.5rem; margin-top: 0; }
+.capitulo h3 { font: 700 1rem var(--sans); color: var(--tinta); margin: 18px 0 6px; }
+.capitulo a { color: #5a3a0c; }
+.caso { font: italic 400 1.05rem/1.6 var(--serifa); border-left: 3px solid var(--ocre); padding-left: 14px; }
+.termos { margin: 0; }
+.termos div { margin: 0 0 8px; }
+.termos dt { font-weight: 700; }
+.termos dd { margin: 0; }
+.regra-aula { background: var(--papel-e); padding: 10px 14px; margin-top: 18px; }
+.regra-aula span, .em-ingles span { font-weight: 700; }
+.em-ingles { font-size: .95rem; color: var(--tinta-s); }
+.indice { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.indice a { display: flex; gap: 14px; align-items: flex-start; padding: 10px 6px; text-decoration: none; color: var(--tinta); border-bottom: 1px solid #cdb98c; }
+.indice a:hover strong { text-decoration: underline; }
+.indice .num { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--verde); color: var(--ouro-t); font: 700 1rem var(--serifa); }
+.vizinhos { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 0; }
+.vizinhos a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+@media (max-width: 760px) { .aula-in { padding: 4px 22px 0; } }
+@media (max-width: 380px) { .aula-in { padding: 4px 14px 0; } .capitulo { padding: 22px 16px; } }
+.nao-achou { min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: 6px; }
+.nao-achou img { height: auto; filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, .5)); }

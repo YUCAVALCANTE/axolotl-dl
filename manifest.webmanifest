@@ -1,16 +1,24 @@
 {
-  "name": "Axolotl.dl · Code Fauna",
-  "short_name": "Axolotl.dl",
-  "start_url": "/axolotl-dl/",
-  "scope": "/axolotl-dl/",
+  "name": "Elephant.gov · Code Fauna",
+  "short_name": "Elephant.gov",
+  "start_url": "/elephant-gov/",
+  "scope": "/elephant-gov/",
   "display": "standalone",
-  "background_color": "#150d2c",
-  "theme_color": "#150d2c",
+  "background_color": "#0f241c",
+  "theme_color": "#0f241c",
   "icons": [
     {
       "src": "img/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
+    },
+    {
+      "src": "img/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
-  ]
+  ],
+  "description": "Governança de dados e IA do zero, jogando, no Arquivo Atlas.",
+  "lang": "pt-BR"
 }
