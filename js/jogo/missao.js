@@ -40,7 +40,8 @@ export function telaMissao(C, raiz, id) {
     etiquetas.append(h('p', { class: 'nota-tit' }, L('Palavras do caso', 'Words in this case')),
       h('dl', { class: 'nota-termos' }, mi.termos.map(tm => h('div', { class: 'etiqueta' }, h('dt', {}, tx(tm.t)), h('dd', {}, rico(tm.d, 'span'))))));
   };
-  F.lado.append(figura, etiquetas, h('div', { class: 'lado-base' }, balao, vivo.el));
+  const base = h('div', { class: 'lado-base' }, balao, vivo.el);
+  F.lado.append(figura, etiquetas, base);
   // o laboratório avisa quando a rede termina de treinar: o Axolotl comemora ou pensa junto
   F.corpo.addEventListener('lab-treinou', e => {
     if (e.detail.ok) { dizer(L('A rede separou! Meta cumprida: aperte Verificar.', 'The network got it! Goal met: press Check.')); reagir('feliz'); }
@@ -49,7 +50,28 @@ export function telaMissao(C, raiz, id) {
   ev('licao_inicio', { licao: id });
 
   const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: mundo.numero })} · `, h('span', { lang: 'en' }, mundo.nome), ` · ${posNoMundo}/${mundo.missoes.length}${extra ? ` · ${extra}` : ''}`);
-  const dizer = (txt) => { limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt)); };
+  const dizer = (txt) => { limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt)); mostrarBalao(); };
+  // no celular o Axolotl fica preso embaixo; ao rolar a página o balão recolhe para não cobrir o texto,
+  // e volta quando ele tem algo novo a dizer (ou quando você toca nele)
+  let rolagem = scrollY, rolandoSozinho = 0;
+  // no celular o balão fica por cima da página: fala o tempo de ler e recolhe sozinho (tocar no Axolotl mostra de novo)
+  const celular = matchMedia('(max-width: 760px)');
+  let recolher = null;
+  function mostrarBalao() {
+    base.classList.remove('recolhido'); rolagem = scrollY;
+    clearTimeout(recolher);
+    if (!celular.matches) return;
+    const letras = balao.textContent.length;
+    recolher = setTimeout(() => base.classList.add('recolhido'), Math.min(14000, Math.max(4500, 1500 + letras * 55)));
+  }
+  balao.addEventListener('pointerdown', () => clearTimeout(recolher));
+  const aoRolar = () => {
+    if (!base.isConnected) { removeEventListener('scroll', aoRolar); return; }
+    if (Date.now() < rolandoSozinho) { rolagem = scrollY; return; }   // a rolagem foi do próprio jogo, não sua
+    if (Math.abs(scrollY - rolagem) > 60) base.classList.add('recolhido');
+  };
+  addEventListener('scroll', aoRolar, { passive: true });
+  vivo.el.addEventListener('click', mostrarBalao);
   const botao = (rot, cls, fn, attrs = {}) => h('button', { type: 'button', class: `btn ${cls || ''}`, onclick: fn, ...attrs }, rot);
 
   function ir(n) {
@@ -105,7 +127,7 @@ export function telaMissao(C, raiz, id) {
         reagir('pensa');
       } else {
         demo = true;
-        limpar(balao).append(h('p', { class: 'balao-tit' }, t('exemplo')), rico(ex.explica));
+        limpar(balao).append(h('p', { class: 'balao-tit' }, t('exemplo')), rico(ex.explica)); mostrarBalao();
         bDica.disabled = true;
       }
       anunciar(balao.textContent);
@@ -157,8 +179,8 @@ export function telaMissao(C, raiz, id) {
 
   // no celular, o retorno e o Axolotl ficam abaixo da pergunta: rola até eles, acima do piso de botões
   function mostrarRetorno(el) {
-    if (!matchMedia('(max-width: 760px)').matches) return;
-    el.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    rolandoSozinho = Date.now() + 900;
+    el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   function regra() {

@@ -222,6 +222,8 @@ main:focus { outline: none; }
 /* ---------- o Axolotl vivo, em camadas ---------- */
 .axolotl-vivo { position: relative; aspect-ratio: 585 / 297; pointer-events: none; }
 .ax-flutua { position: absolute; inset: 0; animation: flutua 6s ease-in-out infinite; }
+.axolotl-vivo.ax-esperando { opacity: 0; }
+.axolotl-vivo { transition: opacity .35s; }
 .axolotl-vivo img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ax-branquias, .ax-branquias-murcha, .ax-longe, .ax-longe-murcha { transform-origin: 75.2% 42.9%; }
 .ax-branquias { animation: branquias 3.2s ease-in-out infinite; }
@@ -752,7 +754,7 @@ html.contraste body { background: #000; }
   /* o nome do ato fica ACIMA da barra de vidro: nenhum fio passa por ele */
   .placa-ato { position: relative; z-index: 1; margin: 0 auto 8px; min-height: 0; text-align: center; }
   /* cada ato: barra de vidro e duas colunas de esferas penduradas em zigue-zague */
-  .neuronios { display: flex; flex-direction: column; padding-top: 24px;
+  .neuronios { position: relative; z-index: 1; display: flex; flex-direction: column; padding-top: 24px;
     background: linear-gradient(180deg, rgba(234, 242, 255, .42), rgba(234, 242, 255, .08)) top / 100% 10px no-repeat; border-radius: 6px; }
   /* uma esfera por degrau, alternando os lados; só a primeira pende da barra, as outras seguem a corrente de fios */
   .neuronio { position: relative; width: 50%; padding-top: 18px; z-index: 1; }
@@ -774,10 +776,10 @@ html.contraste body { background: #000; }
   /* cena do topo: quadro quadrado que mostra a rede inteira, a água-viva e o peixe; o Axolotl menor, no cascalho */
   .cena-in { aspect-ratio: 1 / 1; }
   .cena-fundo { object-position: 50% 50%; }
-  .axolotl-vivo.na-cena { left: 3%; top: 66.5%; width: 52%; }
+  .axolotl-vivo.na-cena { left: 7%; top: 66.5%; width: 50%; }
 
   /* missão: tanque sem margem; o Axolotl inteiro com o balão preso a ele, logo acima dos botões */
-  .palco { width: 100%; margin: 0 0 0; border-radius: 0; border-left: 0; border-right: 0; padding: 14px 12px 230px; }
+  .palco { width: 100%; margin: 0 0 0; border-radius: 0; border-left: 0; border-right: 0; padding: 14px 12px 170px; }
   .foco-lado { position: static; height: auto; min-height: 0; max-height: none; }
   .etiquetas { overflow: visible; mask-image: none; }
   .lado-base { position: fixed; left: 0; right: 0; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 19; display: flex; flex-direction: row; align-items: flex-end; gap: 4px; padding: 10px 10px 4px;
@@ -803,7 +805,7 @@ html.contraste body { background: #000; }
 .placas { position: relative; display: flex; flex-direction: column; padding: 34px 0 20px; }
 .placas::before { content: ""; position: absolute; left: calc(50% - 70px); width: 140px; top: 0; height: 10px; border-radius: 6px;
   background: linear-gradient(180deg, rgba(234, 242, 255, .42), rgba(234, 242, 255, .08)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .8), 0 6px 14px rgba(0, 0, 0, .5); }
-.placas::after { content: ""; position: absolute; left: 50%; top: 10px; bottom: 40px; border-left: 1.5px solid rgba(207, 214, 255, .32); }
+.placas::after { content: ""; position: absolute; left: 50%; top: 10px; bottom: var(--fim, 40px); border-left: 1.5px solid rgba(207, 214, 255, .32); }
 .placas .placa { width: calc(50% - 46px); margin: 0; columns: auto; transform-origin: 50% 0; }
 .placas .placa + .placa { margin-top: -84px; }
 .placas .placa:nth-child(odd) { align-self: flex-start; transform: rotate(-.6deg); }
@@ -836,3 +838,63 @@ html.contraste body { background: #000; }
 @media (prefers-reduced-motion: reduce) { .placas .placa { transform: none !important; } }
 
 .cena-quadro { display: contents; }
+
+/* rodada 7: no celular o balão recolhe quando você rola a missão; toque no Axolotl para ver de novo */
+@media (max-width: 760px) {
+  .lado-base .axolotl-vivo.no-palco { pointer-events: auto; cursor: pointer; }
+  .lado-base.recolhido { background: linear-gradient(180deg, rgba(7, 6, 11, 0), rgba(7, 6, 11, .9) 60%); padding-top: 2px; }
+  .lado-base.recolhido .balao { display: none; }
+  .lado-base.recolhido .axolotl-vivo.no-palco { width: 84px; }
+}
+
+/* o Axolotl apoiado no cascalho: no fim do diário, das conquistas e da página do mundo */
+.chao-axolote { position: relative; display: flex; justify-content: center; margin-top: 40px; padding-bottom: 34px; }
+.chao-axolote::after, .mundo-chao::after { content: ""; position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); bottom: 0; height: 96px; z-index: -1;
+  background: url(../img/cascalho.webp) 50% 100% / 1440px 96px repeat-x; -webkit-mask-image: linear-gradient(180deg, transparent, #000 32%, #000 46%, rgba(0,0,0,.55) 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 32%, #000 46%, rgba(0,0,0,.55) 70%, transparent); }
+.axolotl-vivo.no-chao { width: min(380px, 80%); }
+.mundo-chao { position: relative; padding-bottom: 34px; }
+.volume.tanque { isolation: isolate; }
+
+/* um só leito de cascalho: onde o Axolotl já descansa no cascalho, o rodapé não repete a faixa */
+body:has(.chao-axolote, .mundo-chao) .rodape::after { display: none; }
+.chao-axolote::after, .mundo-chao::after { height: 120px; background-size: 1440px 120px; }
+
+/* bancada em várias linhas: cada linha de frascos pende da sua própria barra, nunca de um fio no ar */
+.bancada ul { column-gap: 0; }
+.bancada li::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: linear-gradient(180deg, rgba(234, 242, 255, .35), rgba(234, 242, 255, .08)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .7), 0 6px 14px rgba(0, 0, 0, .5); }
+.bancada::before { display: none; }
+.bancada li:first-child::after { border-radius: 6px 0 0 6px; }
+.bancada li:last-child::after { border-radius: 0 6px 6px 0; }
+@media (max-width: 760px) {
+  .bancada li:nth-child(odd)::after { border-radius: 6px 0 0 6px; }
+  .bancada li:nth-child(even)::after { border-radius: 0 6px 6px 0; }
+  .bancada li:last-child:nth-child(odd)::after { border-radius: 6px; left: 8%; right: 8%; }
+}
+
+@media (max-width: 760px) {
+  /* recolhido, o Axolotl mostra uma bolhinha: tocar nele traz a fala de volta */
+  .lado-base.recolhido { justify-content: flex-start; }
+  .lado-base.recolhido::after { content: "…"; align-self: flex-start; margin: 4px 0 0 -14px; width: 30px; height: 24px; border-radius: 12px; display: grid; place-items: center; line-height: 1; font: 700 1rem var(--sans);
+    color: #fff; background: rgba(234, 242, 255, .14); border: 1.5px solid rgba(234, 242, 255, .45); pointer-events: none; }
+  .palco { padding-bottom: 120px; }
+}
+
+/* rodada 9 */
+@media (max-width: 760px) {
+  /* a barra do ato termina antes dos fios que descem pelos lados; nenhum fio enrosca na tampa */
+  .neuronios { background-size: calc(100% - 96px) 10px; background-position: 50% 0; }
+  /* bolhinha opaca, longe do olho do Axolotl */
+  .lado-base.recolhido::after { margin: -6px 0 0 -2px; background: #2a2440; }
+}
+/* rodapé alinhado à borda do conteúdo da página; sem espaço morto quando o cascalho já ficou acima */
+.volume .rodape { padding-left: 0; padding-right: 0; }
+body:has(.chao-axolote, .mundo-chao) .rodape { padding-bottom: 48px; }
+/* nome da próxima missão numa linha menor acima do botão */
+.proxima-missao { margin: 14px 0 0; font-size: .92rem; color: var(--texto-s); }
+.proxima-missao span { font: 600 .74rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--uv-c); }
+/* rodapé dentro de uma página já recuada (início, volumes): começa na mesma borda do conteúdo */
+.casa .rodape { padding-left: 0; padding-right: 0; }
+@media (max-width: 760px) {
+  .rodape .links { row-gap: 4px; }
+  .rodape .links a { min-height: 32px; }
+}

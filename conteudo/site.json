@@ -6,7 +6,7 @@
  "slogan": "Build networks. Understand learning.",
  "num": 16,
  "linha": "Core Learning Games",
- "versao_css": 1,
+ "versao_css": 2,
  "esquema": "dark",
  "cores": {
   "fundo": "#150d2c"
@@ -40,8 +40,8 @@
    "en": "Deep learning"
   },
   "lead": {
-   "pt": "No laboratório Synapse, uma rede de módulos adaptativos parou de aprender. Com o axolote Axolotl, você religa neurônio por neurônio e vê, em cada missão, como pesos, ativações e gradientes transformam sinais em representações.",
-   "en": "In the Synapse lab, a network of adaptive modules has stopped learning. With Axolotl the axolotl, you rewire it neuron by neuron and see, in every mission, how weights, activations and gradients turn signals into representations."
+   "pt": "No laboratório Synapse, uma rede neural de vidro parou de aprender. Com o Axolotl, você conserta a rede peça por peça: tensores, neurônios, gradientes, convoluções, atenção e transformers, treinando redes de verdade no navegador.",
+   "en": "At the Synapse lab, a glass neural network has stopped learning. With Axolotl, you fix it piece by piece: tensors, neurons, gradients, convolutions, attention and transformers, training real networks in your browser."
   }
  },
  "widget": {

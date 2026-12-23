@@ -31,7 +31,7 @@ h2 small { display: block; font: 600 .8rem/1.4 var(--mono); letter-spacing: .06e
 .skip { position: absolute; left: -999px; top: 12px; z-index: 50; background: var(--claro); color: var(--preto); padding: 10px 16px; border-radius: 12px; }
 .skip:focus { left: 20px; }
 main, .topo, .rodape { position: relative; z-index: 1; }
-.wrap { max-width: 1140px; margin: 0 auto; padding: 0 32px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
 .rotulo, .kicker { font: 600 .8rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--uv-c); margin: 0 0 10px; text-wrap: balance; }
 
 /* vidro maciço */
@@ -57,7 +57,7 @@ main, .topo, .rodape { position: relative; z-index: 1; }
 /* topo: a tampa do aquário com o tubo de luz negra */
 .topo { background: linear-gradient(180deg, #15111d, #0c0a11); border-bottom: 1px solid rgba(255, 255, 255, .08); z-index: 5; }
 .topo::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: min(70%, 820px); height: 7px; transform: translateX(-50%); border-radius: 6px; background: #b9a6ff; box-shadow: 0 0 10px #9a7dff, 0 0 32px rgba(123, 92, 255, .9); }
-.topo-in { max-width: 1140px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 12px 32px; }
+.topo-in { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 12px 32px; }
 .voltar-cf { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; gap: 4px; color: var(--texto-s); text-decoration: none; font: 600 .95rem var(--sans); }
 .voltar-cf span:first-child { font-size: 1.3rem; }
 .marca { display: inline-flex; align-items: center; min-height: 44px; font: 700 1.2rem var(--titulo); text-decoration: none; color: #fff; letter-spacing: -.02em; }
@@ -211,7 +211,7 @@ html[data-movimento="parado"] *, html[data-movimento="parado"] *::before { anima
   .voltar-tx { display: none; }
   .aquario { aspect-ratio: 1 / 1; border-radius: 22px; }
   .aq-fundo { object-position: 50% 50%; }
-  .aq-ax { left: 3%; top: 66.5%; width: 52%; }
+  .aq-ax { left: 7%; top: 66.5%; width: 50%; }
   .entrada { padding: 24px 20px; }
   .demo { padding: 22px 18px; }
   .placa { padding: 22px 18px; }
@@ -222,7 +222,7 @@ html[data-movimento="parado"] *, html[data-movimento="parado"] *::before { anima
   .c-nome { margin: 10px 0 2px; }
 }
 @media (max-width: 380px) {
-  .topo-in { gap: 6px; padding-left: 12px; padding-right: 12px; }
+  .topo-in { gap: 6px; padding-left: 18px; padding-right: 18px; }
   .marca { font-size: 1.02rem; min-width: 0; }
   .ajustes { gap: 6px; }
   .lang button { min-width: 40px; }
@@ -272,7 +272,7 @@ html[data-movimento="parado"] *, html[data-movimento="parado"] *::before { anima
 @media (max-width: 560px) {
   .aquario { aspect-ratio: 1 / 1; }
   .aq-fundo { object-position: 96.5% 100%; }
-  .aq-ax { left: 1%; top: 70%; width: 44%; }
+  .aq-ax { left: 7%; top: 66.5%; width: 50%; }
   .frascos { grid-template-columns: 1fr; gap: 26px; padding-top: 0; }
   .frascos::before { display: none; }
   .frascos > div { display: grid; grid-template-columns: 64px 1fr; text-align: left; gap: 0 14px; margin: 0 !important; }
@@ -292,7 +292,7 @@ html[data-movimento="parado"] *, html[data-movimento="parado"] *::before { anima
   .rede-palco { min-width: 0; aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
   .rede-palco > .rede-barra, .rede-fios { display: none; }
   .placas-ato, .nos { display: contents; }
-  .placa-ato { position: static; transform: none; grid-column: 1 / -1; margin-top: 22px; padding-bottom: 26px;
+  .placa-ato { position: relative; z-index: 1; left: auto; transform: none; grid-column: 1 / -1; margin-top: 22px; padding-bottom: 26px;
     background: linear-gradient(180deg, rgba(234, 242, 255, .42), rgba(234, 242, 255, .08)) bottom / 100% 10px no-repeat; }
   .placa-ato.pa-1 { margin-top: 0; }
   .rede-palco { row-gap: 0; }
@@ -304,3 +304,104 @@ html[data-movimento="parado"] *, html[data-movimento="parado"] *::before { anima
 }
 
 .cena-quadro { display: contents; }
+
+/* rodada 7: topo igual ao do jogo (idioma, ajuste, ação), missão de exemplo em placas alternadas no celular,
+   personagens juntos num trecho de aquário, cascalho com fim orgânico */
+.ajuste.idioma { font: 700 .9rem var(--sans); }
+.ajuste.jogar-topo { width: auto; padding: 0 16px; border-radius: 22px; font: 700 .95rem var(--sans); text-decoration: none; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3); }
+.ajuste.jogar-topo:hover { border-color: var(--rosa); color: #fff; }
+.ajuste { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3); }
+
+.pers { margin-top: 30px; padding: 54px 28px 118px; border: 6px solid rgba(234, 242, 255, .2); border-top-color: rgba(234, 242, 255, .34); border-radius: 18px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, rgba(123, 92, 255, .32), rgba(123, 92, 255, .08) 58%, #120d22); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .5), 0 24px 48px rgba(0, 0, 0, .5); align-items: start; }
+.pers::before { content: ""; position: absolute; left: 18%; right: 18%; top: 14px; height: 12px; border-radius: 7px; background: #b9a6ff; box-shadow: 0 0 10px #9a7dff, 0 0 30px rgba(123, 92, 255, .9); z-index: 0; }
+.pers::after { left: 0; right: 0; bottom: 0; background-position: 0 100%; z-index: 0; }
+.pers li { position: relative; z-index: 1; }
+.pers .p-etiqueta { order: -1; position: relative; padding: 12px 16px 6px; border-width: 1.5px; background: rgba(13, 10, 28, .62); }
+.pers .p-etiqueta::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 40px; border-left: 1px solid rgba(207, 214, 255, .4); }
+.pers .p-figura { min-height: 170px; }
+.p-axolotl .p-figura img { width: min(100%, 360px); }
+
+/* faixas de cascalho: sobem e somem em degradê, sem corte reto */
+.pers::after, .placa-chao::after { -webkit-mask-image: linear-gradient(180deg, transparent, #000 32%, #000 46%, rgba(0,0,0,.55) 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 32%, #000 46%, rgba(0,0,0,.55) 70%, transparent); }
+
+@media (max-width: 560px) {
+  .pers { padding: 50px 16px 110px; gap: 30px; }
+  .pers::before { left: 12%; right: 12%; }
+  .demo .etiquetas { display: flex; flex-direction: column; gap: 30px; padding-top: 30px;
+    background: linear-gradient(rgba(207, 214, 255, .35), rgba(207, 214, 255, .35)) 50% 10px / 1.5px calc(100% - 10px) no-repeat; }
+  .demo .etiquetas li { width: 85%; margin: 0; z-index: 1; transform: none; background-color: rgba(13, 10, 28, .94); }
+  .demo .etiquetas li:nth-child(even) { margin-left: 15%; }
+  .demo .etiquetas li::after { display: none; }
+  .demo .etiquetas li:nth-child(odd)::before { left: 58.82%; }
+  .demo .etiquetas li:nth-child(even)::before { left: 41.18%; }
+  .demo .etiquetas li::before { top: -6px; width: 12px; height: 12px; margin-left: -6px; background: #0b0716; box-shadow: 0 0 0 2px rgba(234, 242, 255, .6); }
+}
+
+@media (max-width: 560px) {
+  /* cada legenda logo abaixo do seu bicho, presa a ele por um fio curto; espaço claro entre os pares */
+  .pers { gap: 56px; }
+  .pers .p-etiqueta { order: 0; margin-top: 26px; }
+  .pers .p-etiqueta::before { height: 30px; }
+}
+
+/* painel de ajustes, como o do jogo */
+.ajuste svg.traco { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; width: 22px; height: 22px; }
+.ajustes-dlg { border: 1.5px solid rgba(234, 242, 255, .3); border-radius: 18px; background: #120d22; color: var(--texto); padding: 18px 22px 22px; width: min(92vw, 380px); box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+.ajustes-dlg::backdrop { background: rgba(5, 4, 10, .7); }
+.ajustes-dlg .aj-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ajustes-dlg h2 { margin: 0; font: 700 1.2rem var(--titulo); }
+.ajustes-dlg .aj-linha { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+/* rodada 8: a placa do ato repousa no cascalho (sem fios soltos no ar); na missão de exemplo, folga entre argola e título
+   e cada placa termina na própria altura */
+.placa-chao .pendurada::before, .placa-chao .pendurada::after { display: none; }
+.placa-chao .pendurada { margin-top: 0; }
+.demo .etiquetas { align-items: start; }
+.demo .etiquetas li { padding-top: 26px; }
+@media (max-width: 560px) { .demo .etiquetas li { padding-top: 16px; } }
+
+/* rodada 9 */
+/* sobre o curso: o frasco à esquerda e o texto ao lado, alinhado à esquerda, como no celular */
+.frascos > div { display: grid; grid-template-columns: 64px 1fr; gap: 0 14px; text-align: left; align-items: start; }
+.frascos > div::before { left: 32px; }
+.frascos .frasco { grid-row: 1 / span 2; width: 64px; margin: 0; }
+/* personagens no PC: cada bicho logo abaixo da própria legenda, preso por um fio curto */
+@media (min-width: 561px) {
+  .pers { align-items: start; }
+  .pers li { gap: 0; }
+  .pers .p-figura { min-height: 0; margin-top: 30px; position: relative; }
+  .pers .p-figura::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 30px; border-left: 1px solid rgba(207, 214, 255, .4); }
+}
+/* princípios no celular: o fio liga uma esfera à outra e termina na última */
+@media (max-width: 900px) {
+  .princ::before { display: none; }
+  .princ li { position: relative; }
+  .princ li:not(:last-child)::after { content: ""; position: absolute; left: 40px; top: 36px; bottom: -36px; border-left: 1.5px solid rgba(207, 214, 255, .3); z-index: 0; }
+  .princ .conta { position: relative; z-index: 1; }
+}
+/* rede no celular: a barra do ato termina antes dos fios que descem pelos lados */
+@media (max-width: 560px) {
+  .placa-ato { background-size: calc(100% - 96px) 10px; background-position: 50% 100%; }
+}
+
+/* rodada 10: frascos de "Sobre o curso" empilhados na coluna da direita, presos um ao outro pela corrente de fios */
+.frascos { grid-template-columns: 1fr; gap: 26px; }
+.frascos > div, .frascos > div:nth-child(2) { margin-top: 0; }
+.frascos > div::before { top: -26px; height: 34px; }
+.frascos > div:not(:last-child)::after { content: ""; position: absolute; left: 32px; top: 76px; bottom: 0; border-left: 1.5px solid rgba(207, 214, 255, .35); }
+.frascos .frasco { position: relative; z-index: 1; }
+.frascos dd { margin-top: 4px; }
+@media (max-width: 560px) {
+  .topo-in { gap: 8px; }
+  .ajustes { gap: 10px; }
+}
+.frascos > div { grid-template-rows: auto 1fr; }
+@media (max-width: 560px) { .frascos > div::after { display: none; } }
+@media (max-width: 560px) { .links a { min-height: 32px; } }
+/* fios presos ao gargalo de cada frasco: da barra (ou da base do frasco de cima) até a boca do de baixo */
+@media (min-width: 561px) {
+  .frascos > div::before { left: 54px; top: 0; height: 22px; }
+  .frascos > div:first-child::before { top: -24px; height: 46px; }
+  .frascos > div:not(:last-child)::after { left: 54px; top: 86px; bottom: 0; }
+}
