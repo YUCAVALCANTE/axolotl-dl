@@ -5,6 +5,7 @@ name: Testes
 # simulado e a auditoria de acessibilidade (axe, WCAG 2.2 AA) em todas as telas, no computador, no iPhone e em 320 px.
 on:
   push:
+    branches: [main]  # nas outras branches, os testes rodam no pull request
   pull_request:
 
 permissions:
