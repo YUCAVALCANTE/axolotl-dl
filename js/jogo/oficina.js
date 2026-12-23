@@ -148,7 +148,7 @@ export async function telaOficina(C, raiz, id) {
     let pista = 0, demo = false, resolvido = false, ocupado = false, erros = 0;
     limpar(mesa).append(cod ? x.lado : peca);
     limpar(F.corpo).append(kicker(L(`etapa\u00a0${i + 1}\u00a0de\u00a0${O.etapas.length}`, `stage\u00a0${i + 1}\u00a0of\u00a0${O.etapas.length}`)),
-      h('h1', { tabindex: '-1' }, tx(ex.enunciado)),
+      h('h1', { tabindex: '-1', class: tx(ex.enunciado).length > 70 ? 'longo' : '' }, tx(ex.enunciado)),
       ex.sozinho ? h('p', { class: 'sozinho' }, L('Aqui quase não há apoio: escreva do seu jeito. As provas olham o que a função faz, e não como ela foi escrita.', 'There is almost no support here: write it your way. The checks look at what the function does, not at how it is written.')) : null,
       (ex.licao || []).map(bloco), x.el, retorno);
     dizer(cod ? (ex.sozinho ? L('Esta é sua. Se travar, volte às etapas anteriores: as peças estão lá.', 'This one is yours. If you get stuck, go back to the earlier stages: the parts are there.') : L('Preencha as lacunas `___` e rode. Errar aqui não quebra nada.', 'Fill in the `___` blanks and run. Nothing breaks if you get it wrong.')) : L('Pense na conta antes de responder.', 'Think about the sum before answering.'));
@@ -198,7 +198,7 @@ export async function telaOficina(C, raiz, id) {
         r.fb ? rico(r.fb) : null, r.extra, r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null,
         cod && erros >= 3 && !demo ? h('p', { class: 'small' }, L('Travou? As dicas vão ficando mais diretas, e a última mostra a solução.', 'Stuck? The hints get more direct, and the last one shows the solution.')) : null);
       vivo.reagir('murcha'); som.erro();
-      dizer(L('Leia o aviso com calma: ele diz qual conta não bateu.', 'Read the message calmly: it says which computation did not match.'));
+      dizer(L('Leia o aviso com calma: ele aponta onde olhar.', 'Read the message calmly: it points to where you should look.'));
     }
     function acertou(r) {
       resolvido = true; x.travar();

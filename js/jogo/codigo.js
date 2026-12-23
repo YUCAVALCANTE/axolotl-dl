@@ -66,7 +66,7 @@ export function etapaCodigo(ex, chave) {
     estado.textContent = '';
     if (r.semPython) return { semPython: true };
     limpar(saida).append(r.saida ? h('pre', {}, r.saida.replace(/\n$/, '')) : r.erro ? null : h('p', { class: 'saida-vazia' }, L('O código rodou e não escreveu nada.', 'The code ran and printed nothing.')),
-      r.erro ? h('div', { class: 'saida-erro' }, rico(traduzErro(r.erro)), cru(r.erro)) : null);
+      r.erro ? h('div', { class: 'saida-erro' }, cru(r.erro) || h('p', {}, L(`Interrompido aos ${TEMPO / 1000} s.`, `Stopped at ${TEMPO / 1000} s.`))) : null);
     visor.desenhar(r.camadas || []);
     if (!r.ok) return { ok: false, detalhe: r.erro.tipo, titulo: r.erro.linha ? L(`Parou na linha ${r.erro.linha}`, `Stopped at line ${r.erro.linha}`) : L('O código parou', 'The code stopped'), fb: traduzErro(r.erro) };
     if (r.verifica === -1) { pronto = true; return { ok: true }; }

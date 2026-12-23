@@ -1,7 +1,7 @@
 """Gera as oficinas de código (nível avançado): conteudo/oficinas/indice.json, lido na abertura do jogo, e um arquivo por
 oficina, baixado só quando a pessoa abre. É um gerador à parte de propósito: nada aqui muda conteudo/jogo.json, então
 nenhuma opção ou etapa das missões troca de lugar. Uso: python3 ferramentas/gerar_oficinas.py [--conferir]"""
-import hashlib, json, sys
+import hashlib, json, re, sys
 from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
@@ -11,10 +11,25 @@ JOGO = json.loads((AQUI.parent / "conteudo" / "jogo.json").read_text(encoding="u
 
 junta = lambda d: json.dumps(d, ensure_ascii=False, separators=(",", ":"))
 limpa = lambda ex: {k: v for k, v in ex.items() if not k.startswith("_") and v is not None and v is not False and v != []}
+CODIGO = {"codigo", "base", "solucao", "antes", "prova", "teste"}   # aqui cada espaço conta: não se mexe
+
+
+def tipografia(v, chave=""):
+    """nos textos, "8 × 8" não pode quebrar no meio da linha"""
+    if chave in CODIGO:
+        return v
+    if isinstance(v, dict):
+        return {k: tipografia(x, k) for k, x in v.items()}
+    if isinstance(v, list):
+        return [tipografia(x) for x in v]
+    return re.sub(r"(?<=[\w)]) × (?=[\w(])", "\u00a0×\u00a0", v) if isinstance(v, str) else v
+
+
 arquivos, indice = {}, []
 for o in todas():
     assert o["mundo"] == 18 or any(m["numero"] == o["mundo"] for m in JOGO["mundos"]), o["id"]
     assert o["id"] not in JOGO["missoes"], o["id"]
+    o = tipografia(o)
     txt = junta({**o, "etapas": [limpa(ex) for ex in o["etapas"]]})
     arquivos[f"{o['id']}.json"] = txt
     indice.append({k: o[k] for k in ("id", "mundo", "peca", "titulo", "resumo", "minutos")} | {"etapas": len(o["etapas"]), "v": hashlib.sha256(txt.encode()).hexdigest()[:8]})
