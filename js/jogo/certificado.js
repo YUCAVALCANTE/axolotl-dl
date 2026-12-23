@@ -1,4 +1,4 @@
-// Elephant.gov: certificado do curso (todas as missões jogáveis), com código de validação e QR pela base comum do hub
+// Axolotl.dl: certificado do curso (todas as missões jogáveis), com código de validação e QR pela base comum do hub
 // (docs/certificados.md da Code Fauna: sigla EGV, emissão só para quem entrou e concluiu, conferida no banco).
 // Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
 import { t, tx, L, getLang } from './i18n.js';
@@ -28,14 +28,14 @@ export function telaCertificado(C, raiz) {
   const projetoFalta = C.projeto && !st.missoes[C.projeto.id]?.concluida;
   if (feitas === total && projetoFalta) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
-      h('p', { class: 'sobre' }, 'Elephant.gov'), h('h1', { tabindex: '-1' }, titulo),
+      h('p', { class: 'sobre' }, 'Axolotl.dl'), h('h1', { tabindex: '-1' }, titulo),
       h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points.`)),
       h('div', { class: 'acoes esq' }, h('a', { class: 'btn ouro', href: '#/projeto' }, L('Fazer o projeto final', 'Do the final project')))));
     return;
   }
   if (feitas < total) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
-      h('p', { class: 'sobre' }, 'Elephant.gov'), h('h1', { tabindex: '-1' }, titulo),
+      h('p', { class: 'sobre' }, 'Axolotl.dl'), h('h1', { tabindex: '-1' }, titulo),
       h('p', { class: 'lead' }, L(`Você concluiu ${feitas} de ${total} missões. O certificado sai quando as ${total} estiverem concluídas${C.projeto ? ' e o projeto final for aprovado' : ''}.`, `You have completed ${feitas} of ${total} missions. The certificate is available once all ${total} are complete${C.projeto ? ' and the final project is passed' : ''}.`)),
       h('p', { class: 'small' }, L('Com a conta Code Fauna, ele vem com um código e um QR code que qualquer pessoa pode conferir.', 'With a Code Fauna account, it comes with a code and a QR code anyone can verify.')),
       h('div', { class: 'acoes esq' }, h('a', { class: 'btn ouro', href: '#/' }, L('Seguir a jornada', 'Continue the journey')))));
@@ -102,29 +102,29 @@ export function telaCertificado(C, raiz) {
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
-    h('img', { class: 'cert-ave', src: 'img/elefante.webp', alt: '', width: 286, height: 191 }),
-    h('p', { class: 'cert-marca' }, 'Code Fauna · Elephant.gov'),
+    h('img', { class: 'cert-ave', src: 'img/axolotl.webp', alt: '', width: 293, height: 138 }),
+    h('p', { class: 'cert-marca' }, 'Code Fauna · Axolotl.dl'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Elephant.gov · Governança de dados e IA, da confiança nos dados ao inventário, aos metadados, aos papéis de dono e guardião, à qualidade, aos dados mestres, à linhagem, à privacidade e à LGPD, ao controle de acesso, à governança de modelos de IA, aos controles auditáveis e ao comitê, resolvendo cada caso novo${notaProjeto != null ? `, e teve o projeto final “${tx(C.projeto.titulo)}” aprovado com ${notaProjeto} de 100 pontos` : ''}.`,
-        `completed all ${total} missions across the ${C.mundos.length} worlds of Elephant.gov · Data and AI Governance, from trust in data to inventory, metadata, owner and steward roles, quality, master data, lineage, privacy and data-protection law, access control, AI model governance, auditable controls and the council, solving each new case${notaProjeto != null ? `, and passed the final project “${tx(C.projeto.titulo)}” with ${notaProjeto} out of 100 points` : ''}.`)),
+      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Axolotl.dl · Deep learning, dos tensores ao neurônio, à propagação, ao gradiente e ao backpropagation, à otimização, às redes densas, à generalização, às convoluções e à visão, às sequências, aos embeddings, à atenção e aos transformers, aos modelos generativos, à avaliação honesta e à eficiência, treinando redes de verdade e resolvendo cada caso novo${notaProjeto != null ? `, e teve o projeto final “${tx(C.projeto.titulo)}” aprovado com ${notaProjeto} de 100 pontos` : ''}.`,
+        `completed all ${total} missions across the ${C.mundos.length} worlds of Axolotl.dl · Deep learning, from tensors to the neuron, the forward pass, gradients and backpropagation, optimisation, dense networks, generalisation, convolutions and vision, sequences, embeddings, attention and transformers, generative models, honest evaluation and efficiency, training real networks and solving each new case${notaProjeto != null ? `, and passed the final project “${tx(C.projeto.titulo)}” with ${notaProjeto} out of 100 points` : ''}.`)),
     h('ul', { class: 'cert-labs' }, C.mundos.map(m => h('li', {}, h('b', {}, L(`Mundo ${m.numero}`, `World ${m.numero}`)), ' · ', h('span', { lang: 'en' }, m.nome), ` · ${tx(m.tema)}`))),
     carga,
     conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
     h('p', { class: 'cert-data' }, dataLonga(quando)),
     validacao,
-    h('p', { class: 'cert-nota' }, L('Elephant.gov é um jogo gratuito e open source da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Elephant.gov is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')));
+    h('p', { class: 'cert-nota' }, L('Axolotl.dl é um jogo gratuito e open source da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Axolotl.dl is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')));
 
   pintarNome();
   if (st.certificado?.codigo) mostrarCodigo(st.certificado);
   // carga horária: a mesma tabela de todos os jogos, no ajudante do hub (só aparece se ele responder)
   carregarAjudanteCert().then(CF => {
-    const hrs = CF?.cargaHoraria?.('gov');
+    const hrs = CF?.cargaHoraria?.('dl');
     if (hrs) { carga.textContent = L(`Carga horária: ${hrs} h`, `Workload: ${hrs} h`); carga.hidden = false; }
   }).catch(() => {});
 
   limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
-    h('p', { class: 'sobre' }, 'Elephant.gov'), h('h1', { tabindex: '-1' }, titulo),
+    h('p', { class: 'sobre' }, 'Axolotl.dl'), h('h1', { tabindex: '-1' }, titulo),
     blocoEmitir, certificado,
     h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))));
 }

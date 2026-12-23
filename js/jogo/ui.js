@@ -1,4 +1,4 @@
-// Elephant.gov: peças de tela (HTML e SVG sem innerHTML; o texto do conteúdo nunca vira HTML).
+// Axolotl.dl: peças de tela (HTML e SVG sem innerHTML; o texto do conteúdo nunca vira HTML).
 import { t, tx, L } from './i18n.js';
 
 export function h(tag, attrs = {}, ...filhos) {
@@ -43,13 +43,13 @@ export function rico(o, tag = 'p', attrs = {}) {
   return el;
 }
 
-const QUEM = { elephant: 'quemElephant', rafa: 'quemRafa', celeste: 'quemCeleste' };
-export const nomeQuem = q => t(QUEM[q] || 'quemElephant');
+const QUEM = { axolotl: 'quemAxolotl', teo: 'quemTeo', hana: 'quemHana' };
+export const nomeQuem = q => t(QUEM[q] || 'quemAxolotl');
 export const retrato = (quem, classe = '') => h('img', { class: `retrato ${classe}`, src: `img/retrato-${quem}.webp`, alt: '', width: 72, height: 72 });
 
-// Fala de um personagem: medalhão com o retrato e um papel preso ao lado
+// Fala de um personagem: medalhão de vidro com o retrato e uma lâmina de vidro ao lado
 export function fala(quem, ...conteudo) {
-  return h('div', { class: `fala fala-${quem}` }, retrato(quem), h('div', { class: 'fala-papel' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo));
+  return h('div', { class: `fala fala-${quem}` }, retrato(quem), h('div', { class: 'fala-lamina' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo));
 }
 
 export const numeroBR = n => String(n).replace('.', L(',', '.'));

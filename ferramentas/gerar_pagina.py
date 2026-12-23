@@ -1,18 +1,18 @@
-"""Gera o index.html do jogo: a casca que o JavaScript preenche, com texto estático para busca (a lista dos 12 mundos
-e das 36 missões), JSON-LD de curso e CSP sem script inline. Uso: python3 ferramentas/gerar_pagina.py [--conferir]"""
+"""Gera o index.html do jogo: a casca que o JavaScript preenche, com texto estático para busca (a lista dos 17 mundos
+e das 34 missões), JSON-LD de curso e CSP sem script inline. Uso: python3 ferramentas/gerar_pagina.py [--conferir]"""
 import html, json, sys
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 C = json.loads((RAIZ / "conteudo" / "jogo.json").read_text(encoding="utf-8"))
 e = lambda s: html.escape(str(s), quote=False)
-URL = "https://yucavalcante.com/elephant-gov/"
-DESC = ("Jogue o Elephant.gov: aprenda governança de dados e de IA do zero, de graça, resolvendo casos no Arquivo Atlas: "
-        "glossário, catálogo, dono e guardião, qualidade, linhagem, LGPD, controle de acesso e governança de modelos de IA. Sem instalar nada e sem conta.")
-ld = {"@context": "https://schema.org", "@type": "Course", "name": "Elephant.gov · Curso de governança de dados e IA grátis",
-      "description": "Governança de dados e de IA do zero, jogando: confiança nos dados, inventário e catálogo, metadados e glossário, dono e guardião (RACI), qualidade, dados mestres, linhagem, privacidade e LGPD, controle de acesso, modelos de IA, controles e comitê. Gratuito, em português e inglês.",
+URL = "https://yucavalcante.com/axolotl-dl/"
+DESC = ("Jogue o Axolotl.dl: aprenda deep learning do zero, de graça, consertando uma rede neural de vidro no laboratório Synapse: "
+        "tensores, neurônio, gradiente, backpropagation, CNN, LSTM, embeddings, atenção e transformers, treinando redes de verdade no navegador. Sem instalar nada e sem conta.")
+ld = {"@context": "https://schema.org", "@type": "Course", "name": "Axolotl.dl · Curso de deep learning grátis",
+      "description": "Deep learning do zero, jogando: tensores, perceptron e ativações, propagação e perda, gradiente e backpropagation, otimização, redes densas, regularização, convolução, transferência, RNN e LSTM, embeddings, atenção, transformers, autoencoders e difusão, avaliação e eficiência. Gratuito, em português e inglês.",
       "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True, "url": URL, "image": URL + "img/og.jpg",
       "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"},
-      "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT10H"},
+      "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT12H"},
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL", "category": "Free"},
       "syllabusSections": [{"@type": "Syllabus", "name": f"Mundo {m['numero']} · {m['nome']}", "description": m["tema"]["pt"]} for m in C["mundos"]]}
 lista = "\n".join(
@@ -26,9 +26,9 @@ pagina = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
-<title>Curso de governança de dados e IA grátis, jogando · Elephant.gov</title>
+<title>Curso de deep learning grátis, jogando · Axolotl.dl</title>
 <meta name="description" content="{e(DESC)}">
-<meta name="theme-color" content="#0f241c">
+<meta name="theme-color" content="#07060b">
 <link rel="canonical" href="{URL}">
 <link rel="alternate" hreflang="pt-BR" href="{URL}">
 <link rel="alternate" hreflang="en" href="{URL}?lang=en">
@@ -36,13 +36,14 @@ pagina = f'''<!doctype html>
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Elephant.gov · governança de dados e IA, jogando">
-<meta property="og:description" content="Governança de dados e de IA do zero, grátis: casos reais no Arquivo Atlas, com a elefanta Elephant.">
+<meta property="og:title" content="Axolotl.dl · deep learning, jogando">
+<meta property="og:description" content="Deep learning do zero, grátis: conserte uma rede neural de vidro e treine redes de verdade no navegador, com o Axolotl.">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-<link rel="preload" href="fontes/libre-caslon-text-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/jogo.css?v=1">
 <link rel="modulepreload" href="js/jogo/app.js">
 <script src="/code-fauna/js/medicao.js" defer></script>
@@ -53,8 +54,8 @@ pagina = f'''<!doctype html>
 <header id="topo" class="topo"></header>
 <main id="app" tabindex="-1">
   <div class="carregando">
-    <h1>Elephant.gov: curso de governança de dados e IA grátis, jogando</h1>
-    <p>Aprenda governança de dados e de IA do zero resolvendo casos no Arquivo Atlas com a elefanta Elephant, o calau Rafa e a hipopótama Dra. Celeste: dois faturamentos oficiais, um cadastro triplicado, um modelo de IA sem dono. Doze mundos, 36 missões e um projeto final. Abrindo o Arquivo…</p>
+    <h1>Axolotl.dl: curso de deep learning grátis, jogando</h1>
+    <p>Aprenda deep learning do zero consertando a rede neural de vidro do laboratório Synapse com o axolote Axolotl, o peixe-zebra Téo e a água-viva Profa. Hana. Dezessete mundos, 34 missões, laboratórios em que uma rede treina de verdade no navegador e um projeto final. Acendendo o aquário…</p>
     <ol>
 {lista}
     </ol>

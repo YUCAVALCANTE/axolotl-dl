@@ -1,11 +1,11 @@
-// Elephant.gov: revisão espaçada (caixas de Leitner) com as fichas das missões já concluídas.
-// Acertar de primeira empurra a ficha para mais longe (1, 3, 7, 16 e 35 dias); errar a traz de volta para amanhã.
+// Axolotl.dl: revisão espaçada (caixas de Leitner) com os cartões das missões já concluídas.
+// Acertar de primeira empurra o cartão para mais longe (1, 3, 7, 16 e 35 dias); errar a traz de volta para amanhã.
 import { t, tx, L } from './i18n.js';
 import { h, rico, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
-import { elefanteVivo } from './mascote.js';
+import { axolotlVivo } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 
@@ -36,13 +36,13 @@ export function telaRevisao(C, raiz) {
   const treino = !dev.length;
   const fila = (treino ? itensDisponiveis(C).sort(() => Math.random() - 0.5) : dev).slice(0, POR_SESSAO);
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar a revisão', 'Close the review') });
-  const vivo = elefanteVivo({ classe: 'no-palco' });
+  const vivo = axolotlVivo({ classe: 'no-palco' });
   const balao = h('div', { class: 'balao', role: 'status' });
   F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
   const dizer = txt => limpar(balao).append(h('p', {}, txt));
   if (!fila.length) {
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('revisao')), h('h1', { tabindex: '-1' }, L('Ainda não há fichas', 'No cards yet')),
-      h('p', { class: 'sub' }, L('As fichas de revisão aparecem no dia seguinte ao fim de cada missão.', 'Review cards show up the day after you finish each mission.')));
+    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('revisao')), h('h1', { tabindex: '-1' }, L('Ainda não há cartões', 'No cards yet')),
+      h('p', { class: 'sub' }, L('Os cartões de revisão aparecem no dia seguinte ao fim de cada missão.', 'Review cards show up the day after you finish each mission.')));
     dizer(L('Conclua uma missão e volte amanhã.', 'Finish a mission and come back tomorrow.'));
     limpar(F.botoes).append(h('a', { class: 'btn ouro', href: '#/' }, t('paraEstante')));
     F.corpo.querySelector('h1').focus();
@@ -92,7 +92,7 @@ export function telaRevisao(C, raiz) {
       h('p', { class: 'fim-xp' }, L(`${acertos} de ${fila.length} de primeira`, `${acertos} of ${fila.length} on the first try`)),
       h('p', { class: 'small' }, L('As que você errou voltam amanhã; as certas, daqui a mais tempo.', 'The ones you missed come back tomorrow; the right ones, later on.')));
     vivo.reagir('feliz');
-    dizer(L('Memória de elefante, literalmente.', 'Elephant memory, literally.'));
+    dizer(L('O axolote regenera; a memória, a gente regenera revisando.', 'Axolotls regenerate; memory regenerates when you review.'));
     limpar(F.botoes).append(h('a', { class: 'btn ouro', href: '#/' }, t('paraEstante')));
     F.corpo.querySelector('h1').focus();
   }

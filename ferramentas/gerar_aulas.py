@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera as páginas estáticas das aulas do Elephant.gov (SEO e leitura sem JavaScript).
+"""Gera as páginas estáticas das aulas do Axolotl.dl (SEO e leitura sem JavaScript).
 
 aulas/index.html lista os 12 mundos; aulas/NN/index.html traz, para cada mundo, as três missões com o caso,
 a ideia central, as palavras novas e a regra que vai para o diário, mais o convite para praticar no jogo.
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-URL = "https://yucavalcante.com/elephant-gov/"
+URL = "https://yucavalcante.com/axolotl-dl/"
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; "
        "connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'")
 
@@ -61,11 +61,10 @@ def cabeca(titulo, descricao, url, nivel, ld):
 </head>
 <body class="aula">
 <a class="pular" href="#aula">Pular para o conteúdo</a>
-<div class="filete" aria-hidden="true"></div>
 <header class="topo">
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
-    <a class="marca" href="{r}">Elephant<b>.gov</b></a>
+    <a class="marca" href="{r}">Axolotl<b>.dl</b></a>
     <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="{r}">Jogar</a></nav>
   </div>
 </header>
@@ -73,7 +72,7 @@ def cabeca(titulo, descricao, url, nivel, ld):
 
 
 RODAPE = '''<footer class="rodape">
-  <p>Elephant.gov faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O Arquivo Atlas e seus casos são fictícios, feitos para ensinar.</p>
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
   <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
 </footer>
 </body>
@@ -82,22 +81,22 @@ RODAPE = '''<footer class="rodape">
 
 
 def curso():
-    return {"@type": "Course", "name": "Elephant.gov · Curso de governança de dados e IA grátis", "url": URL,
+    return {"@type": "Course", "name": "Axolotl.dl · Curso de deep learning grátis", "url": URL,
             "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"}}
 
 
 def pagina_mundo(C, m):
     n = m["numero"]
     url = f"{URL}aulas/{n:02d}/"
-    titulo = f'{m["tema"]["pt"]}: aula grátis de governança de dados · Elephant.gov'
-    desc = f'Mundo {n} do Elephant.gov: {m["sabe"]["pt"]} Três casos do Arquivo Atlas, com a ideia, as palavras novas e a regra de cada um.'
+    titulo = f'{m["tema"]["pt"]}: aula grátis de deep learning · Axolotl.dl'
+    desc = f'Mundo {n} do Axolotl.dl: {m["sabe"]["pt"]} Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.'
     termos = [plano(t["t"]["pt"]) for mid in m["missoes"] for t in C["missoes"][mid].get("termos", [])]
     ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": plano(m["tema"]["pt"]), "description": desc, "url": url,
            "inLanguage": "pt-BR", "isAccessibleForFree": True, "learningResourceType": ["Lesson", "Game"], "educationalLevel": "Iniciante",
            "teaches": termos, "image": URL + "img/og.jpg", "isPartOf": curso(), "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Code Fauna", "item": "https://yucavalcante.com/code-fauna/"},
-              {"@type": "ListItem", "position": 2, "name": "Elephant.gov", "item": URL},
+              {"@type": "ListItem", "position": 2, "name": "Axolotl.dl", "item": URL},
               {"@type": "ListItem", "position": 3, "name": "Aulas", "item": URL + "aulas/"},
               {"@type": "ListItem", "position": 4, "name": plano(m["tema"]["pt"]), "item": url}]}]
     blocos = []
@@ -117,7 +116,7 @@ def pagina_mundo(C, m):
     ant = f'<a href="../{n - 1:02d}/">‹ Mundo {n - 1}</a>' if n > 1 else '<span></span>'
     prox = f'<a href="../{n + 1:02d}/">Mundo {n + 1} ›</a>' if n < len(C["mundos"]) else '<a href="../../#/projeto">Projeto final ›</a>'
     return cabeca(titulo, desc, url, 2, ld) + f'''<main id="aula" class="aula-in">
-  <nav class="trilha" aria-label="Você está em"><a href="../../">Elephant.gov</a> › <a href="../">Aulas</a> › Mundo {n}</nav>
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo {n}</nav>
   <header class="aula-topo">
     <p class="kicker-claro">Aula grátis · Mundo {n} · <span lang="en">{e(m["nome"])}</span></p>
     <h1>{e(m["tema"]["pt"])}</h1>
@@ -132,8 +131,8 @@ def pagina_mundo(C, m):
 
 def pagina_indice(C):
     url = URL + "aulas/"
-    titulo = "Aulas grátis de governança de dados e IA · Elephant.gov"
-    desc = "As 12 aulas do Elephant.gov para ler sem instalar nada: confiança nos dados, catálogo, glossário, RACI, qualidade, dados mestres, linhagem, LGPD, acesso, modelos de IA, controles e comitê."
+    titulo = "Aulas grátis de deep learning · Axolotl.dl"
+    desc = "As 17 aulas do Axolotl.dl para ler sem instalar nada: tensores, neurônio, propagação, gradiente, backpropagation, otimização, redes densas, generalização, convolução, visão, sequências, embeddings, atenção, transformers, modelos generativos, avaliação e eficiência."
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": titulo, "url": url, "itemListElement": [
         {"@type": "ListItem", "position": m["numero"], "url": f'{URL}aulas/{m["numero"]:02d}/', "name": plano(m["tema"]["pt"])} for m in C["mundos"]]}]
     atos = []
@@ -142,12 +141,12 @@ def pagina_indice(C):
                           for m in C["mundos"] if m["ato"] == a)
         atos.append(f'    <section class="pagina capitulo" aria-labelledby="a{a}">\n      <h2 id="a{a}">Ato {a} · {e(ato["nome"]["pt"])}</h2>\n      <ol class="indice">\n{itens}\n      </ol>\n    </section>')
     return cabeca(titulo, desc, url, 1, ld) + f'''<main id="aula" class="aula-in">
-  <nav class="trilha" aria-label="Você está em"><a href="../">Elephant.gov</a> › Aulas</nav>
+  <nav class="trilha" aria-label="Você está em"><a href="../">Axolotl.dl</a> › Aulas</nav>
   <header class="aula-topo">
-    <p class="kicker-claro">Curso grátis · 12 mundos · 36 casos</p>
-    <h1>Aulas de governança de dados e IA</h1>
+    <p class="kicker-claro">Curso grátis · 17 mundos · 34 casos</p>
+    <h1>Aulas de deep learning</h1>
     <p class="sub">{e(desc)} Cada aula resume o que o jogo ensina; para praticar com casos, dicas e revisão, jogue.</p>
-    <p><a class="btn" href="../">Jogar o Elephant.gov</a> <a class="btn couro" href="../ementa/">Ver a ementa</a></p>
+    <p><a class="btn" href="../">Jogar o Axolotl.dl</a> <a class="btn couro" href="../ementa/">Ver a ementa</a></p>
   </header>
 {chr(10).join(atos)}
 </main>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>MLPs e aproximação: aula grátis de deep learning · Axolotl.dl</title>
+<meta name="description" content="Mundo 7 do Axolotl.dl: Montar MLPs e saber o que mais camadas e neurônios mudam. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/aulas/07/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MLPs e aproximação: aula grátis de deep learning · Axolotl.dl">
+<meta property="og:description" content="Mundo 7 do Axolotl.dl: Montar MLPs e saber o que mais camadas e neurônios mudam. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/aulas/07/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "MLPs e aproximação",
+  "description": "Mundo 7 do Axolotl.dl: Montar MLPs e saber o que mais camadas e neurônios mudam. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/axolotl-dl/aulas/07/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Camada densa",
+   "Parâmetros",
+   "Subajuste",
+   "Capacidade"
+  ],
+  "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Axolotl.dl · Curso de deep learning grátis",
+   "url": "https://yucavalcante.com/axolotl-dl/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Axolotl.dl",
+    "item": "https://yucavalcante.com/axolotl-dl/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "MLPs e aproximação",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/07/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Axolotl<b>.dl</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo 7</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 7 · <span lang="en">Dense</span></p>
+    <h1>MLPs e aproximação</h1>
+    <p class="sub">Separar duas espirais com uma rede de camadas densas. Ao final, você vai saber: montar MLPs e saber o que mais camadas e neurônios mudam.</p>
+    <p><a class="btn" href="../../#/mundo/7">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 7.1</p>
+      <h2 id="c0">Duas espirais de luz</h2>
+      <p class="caso">No fundo do aquário, dois cardumes de plâncton giram em espiral, um dentro do outro. A tarefa clássica: uma rede de camadas densas que diga a qual espiral cada ponto pertence.</p>
+      <h3>A ideia</h3>
+      <p>Numa <strong>camada densa</strong>, cada neurônio liga em todos os da camada anterior. Mais <strong>neurônios</strong> dão mais peças para montar a fronteira; mais <strong>camadas</strong> deixam combinar essas peças em formas mais complicadas. Uma rede com camadas escondidas suficientes consegue aproximar quase qualquer fronteira.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Camada densa</dt><dd>Camada em que cada neurônio recebe todas as saídas da anterior.</dd></div>
+          <div><dt>Parâmetros</dt><dd>Todos os pesos e vieses que a rede aprende.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Mais neurônios dão <strong>peças</strong>; mais camadas dão <strong>combinações</strong>. Parâmetros = entradas × saídas + vieses.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Two spirals of light. More neurons give <strong>pieces</strong>; more layers give <strong>combinations</strong>. Parameters = inputs × outputs + biases.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 7.2</p>
+      <h2 id="c1">Maior nem sempre é melhor</h2>
+      <p class="caso">Depois das espirais, o Téo quer pôr 10 camadas de 512 neurônios em tudo, “para garantir”. A Profa. Hana pede que ele compare custo e resultado antes.</p>
+      <h3>A ideia</h3>
+      <p>Cada parâmetro a mais custa memória e tempo, e uma rede grande demais para poucos dados tende a <strong>decorar</strong> em vez de aprender. A boa prática é começar <strong>pequeno</strong>, ver se a rede consegue errar pouco no treino, e só crescer quando ela não consegue (é o que chamam de <strong>subajuste</strong>).</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Subajuste</dt><dd>Quando a rede é simples demais e erra até nos dados de treino.</dd></div>
+          <div><dt>Capacidade</dt><dd>O quanto de complexidade uma rede consegue representar.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Comece com a <strong>menor rede</strong> que resolve; cresça só quando o erro de treino mostrar subajuste.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Bigger isn&#x27;t always better. Start with the <strong>smallest network</strong> that works; grow only when training error shows underfitting.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../06/">‹ Mundo 6</a> <a href="../08/">Mundo 8 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

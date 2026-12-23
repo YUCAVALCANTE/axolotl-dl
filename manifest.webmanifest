@@ -1,11 +1,11 @@
 {
-  "name": "Elephant.gov · Code Fauna",
-  "short_name": "Elephant.gov",
-  "start_url": "/elephant-gov/",
-  "scope": "/elephant-gov/",
+  "name": "Axolotl.dl · Code Fauna",
+  "short_name": "Axolotl.dl",
+  "start_url": "/axolotl-dl/",
+  "scope": "/axolotl-dl/",
   "display": "standalone",
-  "background_color": "#0f241c",
-  "theme_color": "#0f241c",
+  "background_color": "#07060b",
+  "theme_color": "#07060b",
   "icons": [
     {
       "src": "img/favicon.svg",
@@ -19,6 +19,6 @@
       "purpose": "any"
     }
   ],
-  "description": "Governança de dados e IA do zero, jogando, no Arquivo Atlas.",
+  "description": "Deep learning do zero, jogando, no laboratório Synapse.",
   "lang": "pt-BR"
 }

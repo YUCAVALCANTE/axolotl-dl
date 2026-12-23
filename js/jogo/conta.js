@@ -1,4 +1,4 @@
-// Elephant.gov: conta opcional da Code Fauna (a mesma dos outros jogos), pelo Supabase.
+// Axolotl.dl: conta opcional da Code Fauna (a mesma dos outros jogos), pelo Supabase.
 // Ninguém precisa entrar para jogar. Quem entra com Google, GitHub ou Microsoft tem o progresso salvo na nuvem,
 // continua em outro aparelho e pode emitir o certificado com código de validação.
 //
@@ -16,7 +16,7 @@ const NUVEM = {
   chave: 'sb_publishable_PSiSjHw3-xnuczAaKUvrOg_B0oe5wuR',
   provedores: ['google', 'github', 'azure'],
 };
-const TABELA = 'progresso_gov';
+const TABELA = 'progresso_dl';
 // Mesma chave de sessão dos outros jogos (mesmo domínio): quem entrou lá já chega conectado aqui.
 const CHAVE_SESSAO = 'sb-mssudkzjvzbbdnlwnxso-auth-token';
 
@@ -129,11 +129,11 @@ async function sair() {
 
 function baixarDados() {
   const dados = {
-    jogo: 'Elephant.gov', exportado: new Date().toISOString(),
+    jogo: 'Axolotl.dl', exportado: new Date().toISOString(),
     conta: U ? { id: U.id, email: U.email || null, nome: nomeUsuario() || null, provedor: U.app_metadata?.provider || null, criada: U.created_at || null } : null,
     progresso: E.progresso(),
   };
-  const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })), download: 'elephant-gov-meus-dados.json' });
+  const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })), download: 'axolotl-dl-meus-dados.json' });
   document.body.append(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
@@ -166,7 +166,7 @@ export async function emitirCertificado(nome) {
   await enviar();
   let C;
   try { C = await carregarAjudanteCert(); } catch { throw Object.assign(new Error('rede'), { motivo: 'rede' }); }
-  const cert = await C.emitir(sb, 'gov', nome);
+  const cert = await C.emitir(sb, 'dl', nome);
   return { ...cert, qr: C.qrSvg(cert.codigo, { alt: L(`QR code para validar o certificado ${cert.codigo}`, `QR code to verify certificate ${cert.codigo}`) }) };
 }
 

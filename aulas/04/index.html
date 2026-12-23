@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Derivadas e gradientes: aula grátis de deep learning · Axolotl.dl</title>
+<meta name="description" content="Mundo 4 do Axolotl.dl: Ler um gradiente como direção de melhora e calcular um à mão. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/aulas/04/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Derivadas e gradientes: aula grátis de deep learning · Axolotl.dl">
+<meta property="og:description" content="Mundo 4 do Axolotl.dl: Ler um gradiente como direção de melhora e calcular um à mão. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/aulas/04/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Derivadas e gradientes",
+  "description": "Mundo 4 do Axolotl.dl: Ler um gradiente como direção de melhora e calcular um à mão. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/axolotl-dl/aulas/04/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Derivada",
+   "Gradiente",
+   "Taxa de aprendizado",
+   "Divergir"
+  ],
+  "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Axolotl.dl · Curso de deep learning grátis",
+   "url": "https://yucavalcante.com/axolotl-dl/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Axolotl.dl",
+    "item": "https://yucavalcante.com/axolotl-dl/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Derivadas e gradientes",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/04/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Axolotl<b>.dl</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo 4</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 4 · <span lang="en">Gradient</span></p>
+    <h1>Derivadas e gradientes</h1>
+    <p class="sub">Descobrir para que lado cada peso precisa andar. Ao final, você vai saber: ler um gradiente como direção de melhora e calcular um à mão.</p>
+    <p><a class="btn" href="../../#/mundo/4">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 4.1</p>
+      <h2 id="c0">Para que lado descer</h2>
+      <p class="caso">A perda está alta e a rede tem um peso torto. Imagine a perda como um vale: queremos descer até o fundo. O <strong>gradiente</strong> diz para que lado o chão sobe, e é só andar para o lado oposto.</p>
+      <h3>A ideia</h3>
+      <p>A <strong>derivada</strong> mede quanto a perda muda quando o peso muda um pouquinho. Se ela é positiva, aumentar o peso aumenta a perda: então <strong>diminua</strong> o peso. Se é negativa, <strong>aumente</strong>. Com muitos pesos, as derivadas juntas formam o <strong>gradiente</strong>.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Derivada</dt><dd>A inclinação da perda em relação a um peso.</dd></div>
+          <div><dt>Gradiente</dt><dd>A lista das derivadas para todos os pesos; aponta para onde a perda sobe.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> O gradiente aponta para <strong>cima</strong>; para aprender, ande no sentido <strong>oposto</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Which way is downhill. The gradient points <strong>uphill</strong>; to learn, move the <strong>opposite</strong> way.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 4.2</p>
+      <h2 id="c1">Um passo de cada vez</h2>
+      <p class="caso">Desafio do ato. A Profa. Hana mostra o caderno de um estagiário: ele achou a direção certa, mas deu um passo tão grande que a perda <strong>subiu</strong>. Hoje você decide o tamanho do passo e explica por quê.</p>
+      <h3>A ideia</h3>
+      <p>A atualização é <strong>w ← w − η · g</strong>: o peso anda contra o gradiente g, multiplicado pela <strong>taxa de aprendizado</strong> η. Taxa pequena demais: anda devagar. Grande demais: pula o fundo do vale e pode <strong>divergir</strong>, com a perda crescendo a cada passo.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Taxa de aprendizado</dt><dd>O tamanho do passo de cada atualização (η).</dd></div>
+          <div><dt>Divergir</dt><dd>Quando os passos pulam o vale e a perda cresce sem parar.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Atualização: <strong>w ← w − η·g</strong>. Taxa grande demais diverge; pequena demais não chega.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> One step at a time. Update: <strong>w ← w − η·g</strong>. Too big a rate diverges; too small never arrives.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../03/">‹ Mundo 3</a> <a href="../05/">Mundo 5 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

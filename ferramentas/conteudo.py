@@ -22,7 +22,7 @@ def fluxo(colunas, legenda=None):
 def _base(tipo, enunciado, explica, pistas, contexto=None, **extra):
     assert len(pistas) == 2, enunciado
     d = {"tipo": tipo, "enunciado": enunciado, "explica": explica, "pistas": pistas}
-    if contexto: d["contexto"] = contexto
+    if contexto: d["contexto"] = contexto if isinstance(contexto, list) else [contexto]
     d.update({k: v for k, v in extra.items() if v is not None})
     return d
 

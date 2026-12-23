@@ -1,11 +1,11 @@
-// Elephant.gov: uma missão inteira em tela focada.
+// Axolotl.dl: uma missão inteira em tela focada.
 // Abertura (o caso e a ideia) → etapas → caso novo (transferência) → regra para o diário → resultado.
 import { t, tx, L } from './i18n.js';
 import { h, rico, fala, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
-import { elefanteVivo } from './mascote.js';
+import { axolotlVivo } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { dominio, liberada } from './progresso.js';
@@ -26,7 +26,7 @@ export function telaMissao(C, raiz, id) {
   const ganhasAntes = idsGanhas(C, E.estado());
   let xpGanho = 0;
   const F = abrirFoco(raiz, {});
-  const vivo = elefanteVivo({ classe: 'no-palco' });
+  const vivo = axolotlVivo({ classe: 'no-palco' });
   const balao = h('div', { class: 'balao', role: 'status' });
   const pinoCaso = h('div', { class: 'caso-preso' });
   // nota presa ao lado: o caso na abertura; nas perguntas, as palavras do caso para consultar (não repete o título)
@@ -34,10 +34,10 @@ export function telaMissao(C, raiz, id) {
   const notaTermos = () => (mi.termos || []).length ? limpar(pinoCaso).append(h('p', { class: 'nota-tit' }, L('Palavras do caso', 'Words in this case')),
     h('dl', { class: 'nota-termos' }, mi.termos.map(tm => h('div', {}, h('dt', {}, tx(tm.t)), h('dd', {}, rico(tm.d, 'span'))))) ) : notaCaso();
   notaCaso();
-  F.lado.append(pinoCaso, h('div', { class: 'lado-base' }, h('img', { class: 'lado-estante', src: 'img/estante-lado.webp', alt: '', width: 380, height: 520 }), balao, vivo.el));
+  F.lado.append(pinoCaso, h('div', { class: 'lado-base' }, balao, vivo.el));
   ev('licao_inicio', { licao: id });
 
-  const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: mundo.numero })} · `, h('span', { lang: 'en' }, mundo.nome), ` · ${posNoMundo}/3${extra ? ` · ${extra}` : ''}`);
+  const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: mundo.numero })} · `, h('span', { lang: 'en' }, mundo.nome), ` · ${posNoMundo}/${mundo.missoes.length}${extra ? ` · ${extra}` : ''}`);
   const dizer = (txt) => { limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt)); };
   const botao = (rot, cls, fn, attrs = {}) => h('button', { type: 'button', class: `btn ${cls || ''}`, onclick: fn, ...attrs }, rot);
 
@@ -59,7 +59,7 @@ export function telaMissao(C, raiz, id) {
     limpar(F.corpo).append(
       kicker(mi.desafio ? t('desafioAto') : ''),
       h('h1', { tabindex: '-1' }, tx(mi.titulo)),
-      fala(mi.quem || 'elephant', rico(mi.abertura)),
+      fala(mi.quem || 'axolotl', rico(mi.abertura)),
       h('section', { class: 'ideia' }, h('h2', {}, t('ideia')), rico(mi.ideia)),
       mi.termos?.length ? h('section', { class: 'termos' }, h('h2', {}, t('termos')),
         h('dl', {}, mi.termos.map(x => h('div', { class: 'termo' }, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null);
@@ -122,7 +122,7 @@ export function telaMissao(C, raiz, id) {
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, t('certo')),
           certeza === 3 && !transf && indice === 0 ? h('p', { class: 'calibra' }, t('calibrou')) : null,
           r.porque ? rico(r.porque) : null, rico(ex.explica));
-        dizer(ex.falaOk || L('Isso. Ficou registrado.', 'Right. It\'s on record.'));
+        dizer(ex.falaOk || L('Isso! A esfera acendeu.', 'Yes! The sphere lit up.'));
         vivo.reagir('feliz'); som.certo();
         limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus();
@@ -142,7 +142,7 @@ export function telaMissao(C, raiz, id) {
     }
   }
 
-  // no celular, o retorno e a Elephant ficam abaixo da pergunta: rola até eles, acima do piso de botões
+  // no celular, o retorno e o Axolotl ficam abaixo da pergunta: rola até eles, acima do piso de botões
   function mostrarRetorno(el) {
     if (!matchMedia('(max-width: 760px)').matches) return;
     const alvo = F.lado.querySelector('.lado-base') || el;
@@ -151,7 +151,7 @@ export function telaMissao(C, raiz, id) {
 
   function regra() {
     limpar(F.corpo).append(kicker(), h('h1', { tabindex: '-1' }, t('regraDiario')),
-      h('div', { class: 'livro-razao' }, h('p', { class: 'lr-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'lr-regra' })));
+      h('div', { class: 'lamina-regra' }, h('p', { class: 'lr-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'lr-regra' })));
     dizer(L('Essa vai para o diário. Você vai precisar dela.', 'This one goes in the journal. You\'ll need it.'));
     vivo.reagir('feliz');
     limpar(F.botoes).append(botao(L('Anotar e concluir', 'Write it down and finish'), 'ouro', concluir));
@@ -178,7 +178,7 @@ export function telaMissao(C, raiz, id) {
       h('p', { class: 'fim-nivel' }, t('fimNivel', { n: t(`nivel${d}`) })),
       h('p', { class: 'small' }, t(`nivelExp${d}`)),
       avisoNovas(novas)));
-    dizer(L('Mais um número com dono, origem e sentido.', 'One more number with an owner, an origin and a meaning.'));
+    dizer(L('Mais um neurônio aceso na rede.', 'One more neuron lit in the network.'));
     vivo.reagir('feliz');
     limpar(F.botoes).append(
       botao(t('paraEstante'), 'couro', () => { location.hash = '#/'; }),

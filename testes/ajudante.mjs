@@ -5,17 +5,8 @@ import { fileURLToPath } from 'url';
 export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const C = JSON.parse(fs.readFileSync(path.join(RAIZ, 'conteudo/jogo.json'), 'utf8'));
 const tx = (o, l = 'pt') => typeof o === 'string' ? o : o[l];
+import { OPCOES } from '../js/jogo/rede.js';
 const limpa = s => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
-
-function combinacaoDeRegras(ex) {
-  const n = ex.regras.length, alvo = [...ex.ruins].sort().join();
-  for (let m = 1; m < 1 << n; m++) {
-    const u = new Set();
-    ex.regras.forEach((r, i) => { if (m & (1 << i)) r.pega.forEach(x => u.add(x)); });
-    if ([...u].sort().join() === alvo) return ex.regras.map((_, i) => i).filter(i => m & (1 << i));
-  }
-  throw new Error('regras sem solução');
-}
 
 export async function responder(p, ex, certo = true) {
   const corpo = p.locator('.foco-corpo');
@@ -39,12 +30,16 @@ export async function responder(p, ex, certo = true) {
         await corpo.locator('.ord-item').nth(onde).locator('.ord-btn').first().click();
       }
     }
-  } else if (ex.tipo === 'raci') {
-    const sel = corpo.locator('table.raci tbody select');
-    let k = 0;
-    for (const a of ex.atividades) for (const ch of a.resp) await sel.nth(k++).selectOption(ch === '-' ? '' : ch);
-  } else if (ex.tipo === 'regras') {
-    for (const i of combinacaoDeRegras(ex)) await corpo.locator('.regras label').nth(i).click();
+  } else if (ex.tipo === 'lab') {
+    // aplica a solução do conteúdo nos controles, treina e espera a meta
+    const cfg = { ...ex.inicial, ...ex.solucao };
+    for (const [i, k] of ex.controles.entries()) {
+      const campo = corpo.locator('.lab-campo').nth(i);
+      if (k === 'parada') { const c = campo.locator('input'); if ((await c.isChecked()) !== !!cfg.parada) await c.click(); }
+      else await campo.locator('select').selectOption(String(OPCOES[k].indexOf(cfg[k])));
+    }
+    await corpo.locator('.lab-treinar').click();
+    await corpo.locator('.lab-status', { hasText: /Meta cumprida|Goal met|Meta ainda|Goal not/ }).waitFor({ timeout: 20000 });
   } else if (ex.tipo === 'numero') {
     await corpo.locator('input.num-campo').fill(String(ex.resposta).replace('.', ','));
   } else throw new Error('tipo ' + ex.tipo);
@@ -56,7 +51,7 @@ export const botao = (p, nome) => p.locator('.piso-botoes .btn', { hasText: nome
 export async function jogarMissao(p, base, id, { aoExercicio } = {}) {
   const mi = C.missoes[id];
   // começa do início da missão (sem retomar de onde parou) e recarrega a página
-  await p.evaluate(m => { try { const e = JSON.parse(localStorage.getItem('elephant-gov:v1')); if (e?.missoes?.[m]) { e.missoes[m].passo = 0; localStorage.setItem('elephant-gov:v1', JSON.stringify(e)); } } catch { /* nada */ } }, id).catch(() => {});
+  await p.evaluate(m => { try { const e = JSON.parse(localStorage.getItem('axolotl-dl:v1')); if (e?.missoes?.[m]) { e.missoes[m].passo = 0; localStorage.setItem('axolotl-dl:v1', JSON.stringify(e)); } } catch { /* nada */ } }, id).catch(() => {});
   await p.goto(`${base}?m=${id}#/missao/${id}`);
   await botao(p, 'Começar a missão').click();
   for (const [k, ex] of [...mi.etapas, mi.transf].entries()) {
@@ -75,7 +70,7 @@ export async function jogarMissao(p, base, id, { aoExercicio } = {}) {
 
 export async function fazerProjeto(p, base) {
   await p.goto(`${base}#/projeto`);
-  await botao(p, 'Começar o plano').click();
+  await botao(p, 'Começar o relatório').click();
   for (const d of C.projeto.decisoes) {
     const melhor = d.opcoes.reduce((m, o, i) => o.pontos > d.opcoes[m].pontos ? i : m, 0);
     await p.locator('.foco-corpo .fichas label').nth(melhor).click();

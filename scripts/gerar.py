@@ -184,7 +184,7 @@ princ_html = "".join(f'<li class="revela"><span class="pr-n" aria-hidden="true">
 course = {
     "@context": "https://schema.org", "@type": "Course", "name": S["seo"]["titulo"]["pt"],
     "description": S["seo"]["desc"]["pt"], "url": URL, "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True,
-    "educationalLevel": "Iniciante", "teaches": S["seo"]["ensina"], "image": "https://yucavalcante.com/elephant-gov/img/capa.png",
+    "educationalLevel": "Iniciante", "teaches": S["seo"]["ensina"], "image": "https://yucavalcante.com/axolotl-dl/img/capa.png",
     "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"},
     "author": {"@type": "Person", "name": "Yury Cavalcante", "url": "https://yucavalcante.com/"},
     "offers": {"@type": "Offer", "price": 0, "priceCurrency": "BRL", "category": "Free"},
@@ -210,7 +210,7 @@ pagina = f'''<!doctype html>
 <meta property="og:title" content="{a(S["seo"]["titulo"]["pt"])}">
 <meta property="og:description" content="{a(S["seo"]["desc"]["pt"])}">
 <meta property="og:url" content="{URL}">
-<meta property="og:image" content="https://yucavalcante.com/elephant-gov/img/capa.png">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/capa.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">

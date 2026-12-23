@@ -1,23 +1,23 @@
-// Elephant.gov: "Já sei um pouco". Quatro fichas de um ato; com 3 certas, as missões do ato ficam liberadas
+// Axolotl.dl: "Já sei um pouco". Quatro fichas de um ato; com 3 certas, as missões do ato ficam liberadas
 // (não contam como concluídas: o certificado continua pedindo cada missão).
 import { t, tx, L } from './i18n.js';
 import { h, rico, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio } from './exercicios.js';
-import { elefanteVivo } from './mascote.js';
+import { axolotlVivo } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 
 export function telaDiagnostico(C, raiz, ato) {
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o teste', 'Close the test') });
-  const vivo = elefanteVivo({ classe: 'no-palco' });
+  const vivo = axolotlVivo({ classe: 'no-palco' });
   const balao = h('div', { class: 'balao', role: 'status' });
   F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
   const dizer = txt => limpar(balao).append(h('p', {}, txt));
   if (!ato) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('jaSei')), h('h1', { tabindex: '-1' }, L('Por qual ato você quer começar?', 'Which act do you want to start from?')),
-      h('p', { class: 'sub' }, L('Quatro fichas do ato. Com três certas, as missões dele ficam abertas para você ir direto ao que não sabe. O certificado continua pedindo cada missão.', 'Four cards from the act. Get three right and its missions open, so you can go straight to what you don\'t know. The certificate still asks for every mission.')),
+      h('p', { class: 'sub' }, L('Quatro perguntas do ato. Com três certas, as missões dele ficam abertas para você ir direto ao que não sabe. O certificado continua pedindo cada missão.', 'Four questions from the act. Get three right and its missions open, so you can go straight to what you don\'t know. The certificate still asks for every mission.')),
       h('ul', { class: 'lista-atos' }, C.atos.map((a, i) => h('li', {}, h('a', { class: 'btn couro largo', href: `#/diagnostico/${i + 1}` }, `${t('ato', { n: i + 1 })} · ${tx(a.nome)}`)))));
     dizer(L('Ninguém precisa recomeçar do zero.', 'Nobody needs to start from scratch.'));
     F.corpo.querySelector('h1').focus();
@@ -25,7 +25,7 @@ export function telaDiagnostico(C, raiz, ato) {
   }
   const mundos = C.mundos.filter(m => m.ato === ato);
   const ids = mundos.flatMap(m => m.missoes);
-  const fila = [mundos[0].missoes[0], mundos[0].missoes[2], mundos[1].missoes[1], mundos[2].missoes[0]].map(id => ({ id, ex: C.missoes[id].revisao[0] }));
+  const fila = [mundos[0].missoes[0], mundos[1].missoes[1], mundos[2].missoes[0], mundos[3].missoes[1]].map(id => ({ id, ex: C.missoes[id].revisao[0] }));
   let i = 0, certas = 0;
   function mostrar() {
     F.progresso(i / fila.length);

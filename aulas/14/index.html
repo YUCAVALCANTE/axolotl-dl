@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Arquitetura e tokenização: aula grátis de deep learning · Axolotl.dl</title>
+<meta name="description" content="Mundo 14 do Axolotl.dl: Explicar as partes de um transformer e como o texto vira tokens. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/aulas/14/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Arquitetura e tokenização: aula grátis de deep learning · Axolotl.dl">
+<meta property="og:description" content="Mundo 14 do Axolotl.dl: Explicar as partes de um transformer e como o texto vira tokens. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/aulas/14/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Arquitetura e tokenização",
+  "description": "Mundo 14 do Axolotl.dl: Explicar as partes de um transformer e como o texto vira tokens. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/axolotl-dl/aulas/14/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Token",
+   "Codificação de posição",
+   "Conexão residual",
+   "LayerNorm"
+  ],
+  "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Axolotl.dl · Curso de deep learning grátis",
+   "url": "https://yucavalcante.com/axolotl-dl/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Axolotl.dl",
+    "item": "https://yucavalcante.com/axolotl-dl/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Arquitetura e tokenização",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/14/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Axolotl<b>.dl</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo 14</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 14 · <span lang="en">Transformers</span></p>
+    <h1>Arquitetura e tokenização</h1>
+    <p class="sub">Montar um transformer pequeno, peça por peça. Ao final, você vai saber: explicar as partes de um transformer e como o texto vira tokens.</p>
+    <p><a class="btn" href="../../#/mundo/14">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 14.1</p>
+      <h2 id="c0">Texto picado em pedaços</h2>
+      <p class="caso">Antes de qualquer atenção, o texto precisa virar números. O Téo tentou um token por palavra e o vocabulário passou de 200 mil, com palavras novas virando “desconhecido”. Ele tentou um token por letra e as frases ficaram compridas demais.</p>
+      <h3>A ideia</h3>
+      <p>A <strong>tokenização por subpalavras</strong> (como o BPE) fica no meio: palavras comuns viram um token só, palavras raras são quebradas em pedaços conhecidos (“axolotes” → “axo”, “lot”, “es”). Cada token vira um embedding, e como a atenção não sabe a ordem das palavras, soma-se a cada um uma <strong>codificação de posição</strong>.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Token</dt><dd>O pedaço de texto que vira uma unidade para o modelo.</dd></div>
+          <div><dt>Codificação de posição</dt><dd>Um vetor somado ao embedding que diz em que lugar da frase o token está.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Texto → <strong>subpalavras</strong> → embeddings <strong>+ posição</strong>. Sem posição, a atenção não vê a ordem.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Text chopped into pieces. Text → <strong>subwords</strong> → embeddings <strong>+ position</strong>. Without position, attention can&#x27;t see order.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 14.2</p>
+      <h2 id="c1">Montar o bloco peça por peça</h2>
+      <p class="caso">Com tokens, posição e atenção prontos, falta encaixar tudo num <strong>bloco transformer</strong>. O Axolotl espalha as peças de vidro na bancada; você monta e descobre por que cada uma está ali.</p>
+      <h3>A ideia</h3>
+      <p>Um bloco tem duas subcamadas: <strong>atenção com várias cabeças</strong> e uma <strong>rede densa</strong> aplicada a cada token. Em volta de cada uma há uma <strong>conexão residual</strong> (a entrada é somada à saída, como um atalho que mantém o gradiente vivo) e uma <strong>normalização</strong> (LayerNorm). Um transformer é uma pilha desses blocos, e no fim uma camada leva ao vocabulário.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Conexão residual</dt><dd>Somar a entrada de uma subcamada à saída dela.</dd></div>
+          <div><dt>LayerNorm</dt><dd>Normaliza os números de cada token para média 0 e desvio 1.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Bloco transformer = <strong>atenção + rede densa</strong>, cada uma com <strong>residual e normalização</strong>. O custo da atenção cresce com o <strong>quadrado</strong> do contexto.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Building the block piece by piece. Transformer block = <strong>attention + dense network</strong>, each with <strong>residual and normalisation</strong>. Attention&#x27;s cost grows with the <strong>square</strong> of the context.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../13/">‹ Mundo 13</a> <a href="../15/">Mundo 15 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

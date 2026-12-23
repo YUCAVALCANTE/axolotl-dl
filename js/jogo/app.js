@@ -1,9 +1,9 @@
-// Elephant.gov: abertura do jogo, rotas e telas da estante (início, volume, diário, selos).
+// Axolotl.dl: abertura do jogo, rotas e telas do laboratório (início, mapa da rede, mundo, diário, contas de vidro).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
 import { t, tx, L, getLang, setLang, idiomaInicial } from './i18n.js';
-import { h, rico, anunciar, limpar, retrato } from './ui.js';
+import { h, s, rico, anunciar, limpar, retrato } from './ui.js';
 import * as E from './estado.js';
-import { elefanteVivo } from './mascote.js';
+import { axolotlVivo } from './mascote.js';
 import { icone } from './icones.js';
 import { telaMissao } from './missao.js';
 import { telaRevisao, itensDevidos } from './revisao.js';
@@ -66,7 +66,7 @@ function trocarIdioma(l) {
 function montarTopo() {
   limpar(topo).append(h('div', { class: 'topo-in' },
     h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': t('voltarCf') }, h('span', { 'aria-hidden': 'true' }, '‹'), h('span', { class: 'vt', 'aria-hidden': 'true' }, ' Code Fauna')),
-    h('a', { class: 'marca', href: '#/' }, 'Elephant', h('b', {}, '.gov')),
+    h('a', { class: 'marca', href: '#/' }, 'Axolotl', h('b', {}, '.dl')),
     h('nav', { class: 'topo-acoes', 'aria-label': L('Atalhos', 'Shortcuts') },
       h('button', { type: 'button', class: 'botao-icone idioma', 'aria-label': L('EN · mudar para inglês', 'PT · switch to Portuguese'), onclick: () => trocarIdioma(getLang() === 'pt' ? 'en' : 'pt') }, getLang() === 'pt' ? 'EN' : 'PT'),
       h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('ajustes'), onclick: abrirAjustes }, icone('engrenagem')),
@@ -75,23 +75,23 @@ function montarTopo() {
 
 const rodape = () => h('footer', { class: 'rodape' },
   h('p', {}, t('rodape')),
-  h('p', { class: 'links' }, h('a', { href: 'ementa/' }, t('ementa')), h('a', { href: '/code-fauna/privacidade/' }, t('privacidade')), h('a', { href: '/code-fauna/termos/' }, t('termosUso')), h('a', { href: 'https://github.com/YUCAVALCANTE/elephant-gov' }, t('codigo'))));
+  h('p', { class: 'links' }, h('a', { href: 'ementa/' }, t('ementa')), h('a', { href: '/code-fauna/privacidade/' }, t('privacidade')), h('a', { href: '/code-fauna/termos/' }, t('termosUso')), h('a', { href: 'https://github.com/YUCAVALCANTE/axolotl-dl' }, t('codigo'))));
 
-// ---------- início: a cena viva, a ficha de entrada, o placar, as gavetas e a estante ----------
+// ---------- início: o aquário vivo, a lâmina de entrada, o placar, a bancada e a rede de mundos ----------
 function telaInicio() {
   const st = E.estado();
   const prox = proximaMissao(C);
   const nv = E.nivel();
   const novo = !Object.keys(st.missoes).length;
-  const vivo = elefanteVivo({ classe: 'na-cena' });
+  const vivo = axolotlVivo({ classe: 'na-cena' });
   setTimeout(() => vivo.reagir('feliz'), 900);
   const cena = h('figure', { class: 'cena' }, h('div', { class: 'cena-in' },
-    h('img', { class: 'cena-fundo', src: 'img/cena-fundo.webp', width: 1440, height: 860, alt: L('O Arquivo Atlas, em couro verde e ouro: estantes, o mapa de Vendas e Financeiro até o número oficial, o cartão de um modelo de IA, o fichário, a Dra. Celeste no livro-razão, o Rafa no alto do fichário e a Elephant puxando uma ficha com a tromba.', 'The Atlas Archive, in green leather and gold: shelves, the map from Sales and Finance to the official number, an AI model card, the card cabinet, Dr Celeste at the ledger, Rafa on top of the cabinet and Elephant pulling a card with her trunk.') }),
+    h('img', { class: 'cena-fundo', src: 'img/cena-fundo.webp', width: 1440, height: 860, alt: L('O laboratório Synapse: um aquário sob luz negra com uma rede neural de esferas de vidro penduradas por fios, uma delas rachada; o Téo, peixe-zebra de listras acesas, nada à direita; a Profa. Hana, uma água-viva de água doce, flutua no alto; e o Axolotl, de vidro com brânquias cor-de-rosa, sorri no fundo.', 'The Synapse lab: a tank under black light with a neural network of glass spheres hanging from threads, one of them cracked; Téo, a zebrafish with glowing stripes, swims on the right; Prof. Hana, a freshwater jellyfish, floats at the top; and Axolotl, made of glass with pink gills, smiles at the bottom.') }),
     vivo.el));
   const proxDef = prox && C.missoes[prox];
-  const entrada = h('section', { class: 'entrada', 'aria-labelledby': 'titulo' },
-    h('p', { class: 'kicker' }, L('Governança de dados e IA', 'Data and AI governance')),
-    h('h1', { id: 'titulo', tabindex: '-1' }, 'Elephant', h('span', {}, '.gov')),
+  const entrada = h('section', { class: 'entrada lamina', 'aria-labelledby': 'titulo' },
+    h('p', { class: 'kicker' }, L('Deep learning, do neurônio ao transformer', 'Deep learning, from neuron to transformer')),
+    h('h1', { id: 'titulo', tabindex: '-1' }, 'Axolotl', h('span', {}, '.dl')),
     h('p', { class: 'slogan', lang: 'en' }, 'Different worlds. Different languages. One journey.'),
     h('p', { class: 'lead' }, t('lead')),
     proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuarMissao', { m: tx(proxDef.titulo) }))
@@ -99,7 +99,7 @@ function telaInicio() {
         : h('a', { class: 'btn ouro grande', href: '#/certificado' }, t('certificado')),
     novo ? h('p', { class: 'small' }, t('primeiraVez'), ' ', h('a', { href: '#/diagnostico' }, t('jaSei'))) : null);
   const meta = st.meta?.porSemana || 0;
-  const placar = h('section', { class: 'placar', 'aria-label': L('Seu placar', 'Your score') },
+  const placar = h('section', { class: 'placar lamina', 'aria-label': L('Seu placar', 'Your score') },
     h('dl', {},
       h('div', {}, h('dt', {}, t('xp')), h('dd', {}, String(st.xp || 0))),
       h('div', {}, h('dt', {}, t('nivel')), h('dd', {}, `${nv.n}`, h('small', {}, t(`nivelNome${nv.n}`)))),
@@ -109,61 +109,100 @@ function telaInicio() {
       meta ? h('p', { class: 'small' }, t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta })) : null));
   const dev = itensDevidos(C).length;
   const conq = calcularConquistas(C, st);
-  const gaveta = (href, ic, rot, sub) => h('li', {}, h('a', { class: 'gaveta', href }, h('span', { class: 'etq' }, icone(ic), h('b', {}, rot), h('small', {}, sub)), h('span', { class: 'puxador', 'aria-hidden': 'true' })));
-  const gavetas = h('nav', { class: 'gavetas', 'aria-label': t('gavetas') }, h('ul', {},
-    gaveta('#/revisao', 'relogio', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
-    gaveta('#/diario', 'pena', t('diario'), t('diarioTx', { n: totalFeitas(C) })),
-    gaveta('#/conquistas', 'estrela', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
-    gaveta('#/diagnostico', 'alvo', t('jaSei'), t('jaSeiTx')),
-    gaveta('#/certificado', 'escudo', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
-  limpar(raiz).append(h('div', { class: 'casa' }, cena, h('div', { class: 'casa-faixa' }, entrada, placar), gavetas, estante(), rodape()));
+  // bancada: frascos de vidro pendurados na barra, cada um um atalho
+  const frasco = (href, ic, rot, sub) => h('li', {}, h('a', { class: 'frasco', href }, h('span', { class: 'frasco-vidro', 'aria-hidden': 'true' }, icone(ic)), h('span', { class: 'frasco-tx' }, h('b', {}, rot), h('small', {}, sub))));
+  const bancada = h('nav', { class: 'bancada', 'aria-label': t('gavetas') }, h('ul', {},
+    frasco('#/revisao', 'relogio', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
+    frasco('#/diario', 'pena', t('diario'), t('diarioTx', { n: totalFeitas(C) })),
+    frasco('#/conquistas', 'bolha', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
+    frasco('#/diagnostico', 'alvo', t('jaSei'), t('jaSeiTx')),
+    frasco('#/certificado', 'frasco', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
+  limpar(raiz).append(h('div', { class: 'casa' }, cena, h('div', { class: 'casa-faixa' }, entrada, placar), bancada, mapaRede(), rodape()));
+  requestAnimationFrame(ligarFios);
 }
 
-function estante() {
-  return h('section', { class: 'estante', 'aria-labelledby': 'est-t' },
-    h('h2', { id: 'est-t' }, t('estante')), h('p', { class: 'sub' }, t('estanteTx')),
-    C.atos.map((a, ai) => h('section', { class: 'prateleira', 'aria-labelledby': `ato-${ai + 1}` },
-      h('h3', { id: `ato-${ai + 1}`, class: 'placa-ato' }, h('span', {}, t('ato', { n: ai + 1 })), ' ', tx(a.nome)),
-      h('ul', { class: 'livros' }, C.mundos.filter(m => m.ato === ai + 1).map(lombada)),
-      h('div', { class: 'tabua', 'aria-hidden': 'true' }))));
+// ---------- o mapa: cada mundo é um neurônio de vidro; cada ato, uma camada da rede ----------
+const COR_ATO = ['ciano', 'uv', 'rosa', 'ambar'];
+function mapaRede() {
+  const projetoFeito = C.projeto && E.estado().missoes[C.projeto.id]?.concluida;
+  const tudo = totalFeitas(C) >= C.ordem.length;
+  return h('section', { class: 'rede', 'aria-labelledby': 'rede-t' },
+    h('h2', { id: 'rede-t' }, t('estante')), h('p', { class: 'sub' }, t('estanteTx')),
+    h('div', { class: 'rede-palco' },
+      s('svg', { class: 'rede-fios', 'aria-hidden': 'true' }),
+      h('div', { class: 'camadas' }, C.atos.map((a, ai) => h('section', { class: `camada ato-${ai + 1}`, 'aria-labelledby': `ato-${ai + 1}` },
+        h('h3', { id: `ato-${ai + 1}`, class: 'placa-ato' }, h('span', {}, t('ato', { n: ai + 1 })), ' ', tx(a.nome)),
+        h('ul', { class: 'neuronios' }, C.mundos.filter(m => m.ato === ai + 1).map(m => neuronio(m, COR_ATO[ai])),
+          ai === C.atos.length - 1 && C.projeto ? h('li', { class: `neuronio saida${tudo ? '' : ' travado'}${projetoFeito ? ' completo' : ''}` },
+            tudo ? h('a', { href: '#/projeto' }, conteudoNeuronio(18, 'Project', tx(C.projeto.titulo), projetoFeito ? 'ambar' : tudo ? 'ambar' : 'apagada', null, L('Projeto final', 'Final project')))
+              : h('span', { class: 'neuronio-in', 'aria-disabled': 'true' }, conteudoNeuronio(18, 'Project', tx(C.projeto.titulo), 'apagada', null, L('Abre quando todas as missões estiverem concluídas', 'Opens when every mission is complete')))) : null))))));
 }
 
-function lombada(m) {
+function conteudoNeuronio(num, nome, tema, esfera, faixas, oculto) {
+  return [
+    h('span', { class: 'nr-esfera', 'aria-hidden': 'true' }, h('img', { src: `img/esfera-${esfera}.webp`, alt: '', width: 96, height: 96, loading: 'lazy' }), h('span', { class: 'nr-num' }, String(num).padStart(2, '0'))),
+    h('span', { class: 'nr-tx' }, h('span', { class: 'nr-nome', lang: 'en' }, nome), h('span', { class: 'nr-tema' }, tema),
+      faixas ? h('span', { class: 'nr-faixas', 'aria-hidden': 'true' }, faixas) : null),
+    oculto ? h('span', { class: 'visualmente-oculto' }, `. ${oculto}`) : null];
+}
+
+function neuronio(m, cor) {
   const lib = mundoLiberado(C, m);
-  const f = feitasNoMundo(m);
-  const conteudo = [
-    h('span', { class: 'lb-num' }, String(m.numero).padStart(2, '0')),
-    h('span', { class: 'lb-ico' }, icone(m.icone)),
-    h('span', { class: 'lb-nome', lang: 'en' }, m.nome),
-    h('span', { class: 'lb-tema' }, tx(m.tema)),
-    h('span', { class: 'lb-faixas', 'aria-hidden': 'true' }, m.missoes.map(id => h('i', { class: situacao(C, id) === 'concluida' ? 'cheia' : '' }))),
-    h('span', { class: 'visualmente-oculto' }, `. ${lib ? t('missoesDe', { a: f, b: 3 }) : t('travado', { n: m.numero - 1 })}`)];
-  return h('li', { class: `livro cor-${(m.numero - 1) % 6}${lib ? '' : ' travado'}${f === 3 ? ' completo' : ''}` },
-    lib ? h('a', { href: `#/mundo/${m.numero}`, 'aria-label': null }, conteudo) : h('span', { class: 'livro-in', 'aria-disabled': 'true' }, conteudo));
+  const f = feitasNoMundo(m), n = m.missoes.length;
+  const esfera = lib ? cor : 'apagada';
+  const faixas = m.missoes.map(id => h('i', { class: situacao(C, id) === 'concluida' ? 'cheia' : '' }));
+  const conteudo = conteudoNeuronio(m.numero, m.nome, tx(m.tema), esfera, faixas, lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: m.numero - 1 }));
+  return h('li', { class: `neuronio cor-${cor}${lib ? '' : ' travado'}${f === n ? ' completo' : f ? ' meio' : ''}`, 'data-mundo': m.numero },
+    lib ? h('a', { href: `#/mundo/${m.numero}` }, conteudo) : h('span', { class: 'neuronio-in', 'aria-disabled': 'true' }, conteudo));
 }
 
-// ---------- volume aberto: sumário do mundo ----------
+// fios de vidro entre as camadas (só no computador): cada neurônio liga em todos os da camada seguinte; acende quando os dois estão concluídos
+function ligarFios() {
+  const svg = raiz.querySelector('.rede-fios'), palco = raiz.querySelector('.rede-palco');
+  if (!svg || !palco) return;
+  const desenhar = () => {
+    const base = palco.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
+    svg.replaceChildren();
+    if (getComputedStyle(svg).display === 'none') return;
+    const cams = [...palco.querySelectorAll('.camada')].map(c => [...c.querySelectorAll('.nr-esfera')].map(e => {
+      const r = e.getBoundingClientRect(), li = e.closest('.neuronio');
+      return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2, r: r.width / 2, aceso: li.classList.contains('completo') };
+    }));
+    for (let i = 0; i < cams.length - 1; i++) for (const a of cams[i]) for (const b of cams[i + 1]) {
+      const dx = (b.x - a.x) / 2;
+      const d = `M${a.x + a.r},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x - b.r},${b.y}`;
+      svg.append(s('path', { d, class: a.aceso && b.aceso ? 'fio aceso' : 'fio' }));
+    }
+  };
+  desenhar();
+  if (!ligarFios.ouvindo) { ligarFios.ouvindo = true; addEventListener('resize', () => requestAnimationFrame(() => { if (raiz.querySelector('.rede-fios')) ligarFios(); })); }
+  raiz.querySelectorAll('.nr-esfera img').forEach(img => { if (!img.complete) img.addEventListener('load', desenhar, { once: true }); });
+}
+
+// ---------- um mundo: o neurônio aberto, com as missões ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
   if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
   const ato = C.atos[m.ato - 1];
+  const cor = COR_ATO[m.ato - 1];
   limpar(raiz).append(h('div', { class: 'volume' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
-    h('div', { class: `livro-aberto cor-${(m.numero - 1) % 6}` },
-      h('section', { class: 'pagina esq' },
-        h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(ato.nome)} · ${t('mundo', { n: m.numero })}`),
-        h('h1', { tabindex: '-1' }, h('span', { lang: 'en' }, m.nome), h('small', {}, tx(m.tema))),
-        rico(m.missao, 'p', { class: 'lead' }),
-        h('h2', {}, t('vaiSaber')), rico(m.sabe),
-        h('p', { class: 'ex-libris' }, h('img', { src: 'img/retrato-elephant.webp', alt: '', width: 56, height: 56 }),
-          h('span', {}, L('Ex libris · Arquivo Atlas', 'Ex libris · Atlas Archive'), h('br'), `${L('Volume', 'Volume')} ${String(m.numero).padStart(2, '0')}`))),
-      h('section', { class: 'pagina dir', 'aria-labelledby': 'sum-t' },
+    h('div', { class: `mundo-aberto cor-${cor}` },
+      h('section', { class: 'mundo-cab' },
+        h('span', { class: 'mundo-esfera', 'aria-hidden': 'true' }, h('img', { src: `img/esfera-${cor}.webp`, alt: '', width: 96, height: 96 }), icone(m.icone)),
+        h('div', {},
+          h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(ato.nome)} · ${t('mundo', { n: m.numero })}`),
+          h('h1', { tabindex: '-1' }, h('span', { lang: 'en' }, m.nome), h('small', {}, tx(m.tema))),
+          rico(m.missao, 'p', { class: 'lead' }))),
+      h('section', { class: 'mundo-sabe lamina' }, h('h2', {}, t('vaiSaber')), rico(m.sabe)),
+      h('section', { class: 'mundo-missoes', 'aria-labelledby': 'sum-t' },
         h('h2', { id: 'sum-t' }, t('sumario')),
         h('ol', { class: 'sumario' }, m.missoes.map((id, i) => {
           const mi = C.missoes[id], sit = situacao(C, id);
           const d = dominio(C, id);
-          return h('li', { class: `cap ${sit}` },
-            retrato(mi.quem || 'elephant', 'mini'),
+          return h('li', { class: `cap lamina ${sit}` },
+            retrato(mi.quem || 'axolotl', 'mini'),
             h('div', { class: 'cap-tx' },
               h('p', { class: 'cap-tit' }, h('span', { class: 'cap-n' }, `${i + 1}. `), tx(mi.titulo), mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
               h('p', { class: 'cap-sit' }, t(sit === 'travada' ? 'nova' : sit), d ? ` · ${t(`nivel${d}`)}` : '')),
@@ -175,16 +214,17 @@ function telaMundo(n) {
   raiz.querySelector('h1').focus();
 }
 
-// ---------- diário: as regras das missões concluídas, num livro-razão ----------
+// ---------- diário: as regras das missões concluídas, gravadas em lâminas de vidro ----------
 function telaDiario() {
   const feitas = C.ordem.filter(id => E.estado().missoes[id]?.concluida);
   limpar(raiz).append(h('div', { class: 'volume' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
-    h('article', { class: 'razao' }, h('h1', { tabindex: '-1' }, t('diario')),
-      feitas.length ? C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', {},
+    h('article', { class: 'diario' }, h('h1', { tabindex: '-1' }, t('diario')),
+      feitas.length ? C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: 'lamina' },
         h('h2', {}, `${String(m.numero).padStart(2, '0')} · `, h('span', { lang: 'en' }, m.nome), ` · ${tx(m.tema)}`),
         h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'))))))
-        : h('p', {}, L('O diário está em branco. Cada missão concluída deixa aqui a sua regra.', 'The journal is blank. Each mission you complete leaves its rule here.'))),
+        : h('div', { class: 'vazio lamina' }, h('img', { src: 'img/retrato-axolotl.webp', alt: '', width: 72, height: 72 }),
+          h('p', {}, L('O diário ainda está vazio. Cada missão concluída deixa aqui a sua regra.', 'The journal is still empty. Each mission you complete leaves its rule here.')))),
     rodape()));
   raiz.querySelector('h1').focus();
 }
@@ -194,10 +234,10 @@ function telaConquistas() {
   limpar(raiz).append(h('div', { class: 'volume' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'selos-pag' }, h('h1', { tabindex: '-1' }, t('conquistas')),
-      h('p', { class: 'sub' }, L('Selos dourados por coisas que o jogo consegue ver você fazer. Não liberam nada: só celebram.', 'Gold seals for things the game can see you do. They unlock nothing: they just celebrate.')),
+      h('p', { class: 'sub' }, L('Contas de vidro por coisas que o jogo consegue ver você fazer. Não liberam nada: só celebram, e acendem no fio.', 'Glass beads for things the game can see you do. They unlock nothing: they just celebrate, and light up on the thread.')),
       h('ul', { class: 'selos' }, lista.map(c => h('li', { class: c.ganha ? 'ganho' : '' }, selo(c, c.ganha),
         h('p', { class: 'selo-nome' }, L(c.nome.pt, c.nome.en)), h('p', { class: 'small' }, L(c.desc.pt, c.desc.en)),
-        h('p', { class: 'selo-prog' }, c.ganha ? L('Ganho', 'Earned') : `${c.a}/${c.b}`))))),
+        h('p', { class: 'selo-prog' }, c.ganha ? L('Ganha', 'Earned') : `${c.a}/${c.b}`))))),
     rodape()));
   raiz.querySelector('h1').focus();
 }

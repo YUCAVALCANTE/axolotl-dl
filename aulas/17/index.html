@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Quantização, inferência e orçamento: aula grátis de deep learning · Axolotl.dl</title>
+<meta name="description" content="Mundo 17 do Axolotl.dl: Reduzir custo de inferência com quantização e decidir com orçamento. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/aulas/17/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Quantização, inferência e orçamento: aula grátis de deep learning · Axolotl.dl">
+<meta property="og:description" content="Mundo 17 do Axolotl.dl: Reduzir custo de inferência com quantização e decidir com orçamento. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/aulas/17/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Quantização, inferência e orçamento",
+  "description": "Mundo 17 do Axolotl.dl: Reduzir custo de inferência com quantização e decidir com orçamento. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/axolotl-dl/aulas/17/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Quantização",
+   "Destilação",
+   "Latência",
+   "Orçamento computacional"
+  ],
+  "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Axolotl.dl · Curso de deep learning grátis",
+   "url": "https://yucavalcante.com/axolotl-dl/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Axolotl.dl",
+    "item": "https://yucavalcante.com/axolotl-dl/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Quantização, inferência e orçamento",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/17/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Axolotl<b>.dl</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo 17</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 17 · <span lang="en">Efficient</span></p>
+    <h1>Quantização, inferência e orçamento</h1>
+    <p class="sub">Fazer a rede caber num aparelho modesto sem perder o essencial. Ao final, você vai saber: reduzir custo de inferência com quantização e decidir com orçamento.</p>
+    <p><a class="btn" href="../../#/mundo/17">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 17.1</p>
+      <h2 id="c0">Caber num aparelho modesto</h2>
+      <p class="caso">O laboratório quer rodar o classificador numa plaquinha presa à tampa do aquário, com pouca memória e sem internet. A rede tem 25 milhões de parâmetros em ponto flutuante de 32 bits. Cabe?</p>
+      <h3>A ideia</h3>
+      <p>Cada parâmetro em <strong>float32</strong> ocupa 4 bytes. A <strong>quantização</strong> guarda os pesos com menos bits, como <strong>int8</strong> (1 byte), perdendo um pouco de precisão em troca de um modelo 4 vezes menor e geralmente mais rápido. Outros caminhos: <strong>podar</strong> pesos quase nulos e <strong>destilar</strong> (treinar uma rede pequena para imitar a grande).</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Quantização</dt><dd>Guardar pesos com menos bits (por exemplo, de 32 para 8).</dd></div>
+          <div><dt>Destilação</dt><dd>Treinar um modelo pequeno para imitar as saídas de um grande.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Tamanho = <strong>parâmetros × bytes</strong>. Quantizar, podar e destilar encolhem o modelo; sempre <strong>meça a acurácia depois</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Fitting on a modest device. Size = <strong>parameters × bytes</strong>. Quantising, pruning and distilling shrink the model; always <strong>measure accuracy afterwards</strong>.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 17.2</p>
+      <h2 id="c1">O orçamento da rede</h2>
+      <p class="caso">Desafio do ato. A Profa. Hana tem três versões do classificador e um limite: a plaquinha precisa responder em até 50 ms, com no máximo 32 MB. Você escolhe qual vai para o aquário e defende a escolha.</p>
+      <h3>A ideia</h3>
+      <p>Eficiência é escolher sob <strong>restrições</strong>: memória, <strong>latência</strong> (tempo de uma resposta), energia e custo. A melhor versão não é a de maior acurácia, e sim a de maior acurácia <strong>que cabe</strong> no orçamento. E a acurácia precisa ser medida <strong>depois</strong> de quantizar, no aparelho de verdade.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Latência</dt><dd>Quanto tempo o modelo leva para dar uma resposta.</dd></div>
+          <div><dt>Orçamento computacional</dt><dd>Os limites de memória, tempo, energia e custo que o modelo precisa respeitar.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Escolha o modelo <strong>mais preciso que cabe</strong> no orçamento (memória, latência, energia) e <strong>meça no aparelho</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The network&#x27;s budget. Choose the <strong>most accurate model that fits</strong> the budget (memory, latency, energy) and <strong>measure on the device</strong>.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../16/">‹ Mundo 16</a> <a href="../../#/projeto">Projeto final ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

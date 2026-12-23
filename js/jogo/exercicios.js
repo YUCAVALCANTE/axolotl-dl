@@ -1,14 +1,14 @@
-// Elephant.gov: os tipos de exercício. Cada um monta a sua área e sabe conferir a própria resposta.
-//   escolha     uma ficha certa entre três ou quatro (rádio nativo, com o porquê de cada ficha)
-//   multipla    marcar todas as fichas que valem (caixas de marcar)
-//   classificar pôr cada item numa gaveta (um grupo de rádios por item)
-//   ordenar     pôr em ordem com Subir e Descer (linhagem, etapas de um processo)
-//   raci        matriz RACI: R, A, C ou I em cada célula
-//   regras      laboratório de regras de qualidade: ligar regras e ver, ao vivo, que registros cada uma barra
-//   numero      calcular um indicador (completude, duplicidade) a partir da tabela
-// Contextos (antes das fichas): recibos, tabela, nota, ficha e fluxo.
+// Axolotl.dl: os tipos de exercício. Cada um monta a sua área e sabe conferir a própria resposta.
+//   escolha     uma opção certa entre três ou quatro (rádio nativo, com o porquê de cada opção)
+//   multipla    marcar todas as opções que valem (caixas de marcar)
+//   classificar pôr cada item num grupo (um grupo de rádios por item)
+//   ordenar     pôr em ordem com Subir e Descer (etapas de um processo)
+//   lab         laboratório: uma rede pequena treina de verdade (js/jogo/rede.js); a pessoa mexe nos ajustes até cumprir a meta
+//   numero      calcular um valor (forma de tensor, derivada, perda, parâmetros)
+// Contextos (antes das opções): recibos, tabela, nota, ficha e fluxo.
 import { t, tx, L } from './i18n.js';
-import { h, rico, numeroBR } from './ui.js';
+import { h, s, rico, numeroBR } from './ui.js';
+import { treinar, cumpre, dados as conjunto, prever, OPCOES, PADRAO } from './rede.js';
 
 let serie = 0;
 const novoId = p => `${p}-${++serie}`;
@@ -153,80 +153,7 @@ const TIPOS = {
       travar() { travado = true; pintar(); },
     };
   },
-  raci(ex) {
-    const sel = [];
-    const tab = h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Matriz RACI', 'RACI matrix') },
-      h('table', { class: 'tab-papel raci' },
-        h('caption', { class: 'raci-leg' }, h('b', {}, 'R'), L(' executa · ', ' does it · '), h('b', {}, 'A'), L(' responde e aprova (só um por linha) · ', ' answers and approves (one per row) · '), h('b', {}, 'C'), L(' é consultado · ', ' is consulted · '), h('b', {}, 'I'), L(' é informado', ' is informed')),
-        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, L('Atividade', 'Activity')), ex.papeis.map(p => h('th', { scope: 'col' }, tx(p))))),
-        h('tbody', {}, ex.atividades.map((a, i) => h('tr', {}, h('th', { scope: 'row' }, tx(a.texto)), ex.papeis.map((p, j) => {
-          const s = h('select', { 'aria-label': `${tx(a.texto)} · ${tx(p)}` }, ['', 'R', 'A', 'C', 'I'].map(v => h('option', { value: v }, v || '—')));
-          (sel[i] = sel[i] || [])[j] = s;
-          return h('td', { 'data-papel': tx(p) }, s);
-        }))))));
-    return {
-      el: tab, focar: () => sel[0][0],
-      conferir() {
-        let erradas = 0, semA = 0;
-        ex.atividades.forEach((a, i) => {
-          const linha = sel[i].map(s => s.value);
-          if (linha.filter(v => v === 'A').length !== 1) semA++;
-          a.resp.split('').forEach((esp, j) => {
-            const v = linha[j];
-            const ok = esp === '-' ? v === '' : v === esp;
-            sel[i][j].classList.toggle('errado', !ok);
-            if (!ok) erradas++;
-          });
-        });
-        if (!erradas) return { ok: true };
-        const msg = semA ? L(`${semA} linha${semA > 1 ? 's' : ''} sem exatamente um A. `, `${semA} row${semA > 1 ? 's' : ''} without exactly one A. `) : '';
-        return { ok: false, quase: erradas <= 2, msg: msg + L(`${erradas} célula${erradas > 1 ? 's' : ''} para rever (marcadas em vermelho).`, `${erradas} cell${erradas > 1 ? 's' : ''} to review (marked in red).`), detalhe: `celulas ${erradas}` };
-      },
-      travar() { sel.flat().forEach(s => { s.disabled = true; s.classList.remove('errado'); }); },
-    };
-  },
-  regras(ex) {
-    const linhasTr = [];
-    const marcas = [];
-    const tab = tabela(ex.colunas, ex.linhas, ex.legenda, (tr, i) => {
-      const m = h('span', { class: 'barra-marca' });
-      marcas[i] = m;
-      tr.lastChild.append(m);
-      linhasTr[i] = tr;
-    });
-    const caixas = ex.regras.map(r => {
-      const id = novoId('rg');
-      const c = h('input', { type: 'checkbox', id, class: 'visualmente-oculto', onchange: atualizar });
-      return { c, r, lab: h('label', { class: 'regra', for: id }, c, h('span', { class: 'chave', 'aria-hidden': 'true' }), rico(r.texto, 'span', { class: 'ft' })) };
-    });
-    const resumo = h('p', { class: 'regras-resumo', 'aria-live': 'polite' });
-    function barrados() {
-      const b = new Set();
-      caixas.filter(x => x.c.checked).forEach(x => x.r.pega.forEach(i => b.add(i)));
-      return b;
-    }
-    function atualizar() {
-      const b = barrados();
-      linhasTr.forEach((tr, i) => { tr.classList.toggle('barrado', b.has(i)); marcas[i].textContent = b.has(i) ? L(' · barrado', ' · blocked') : ''; });
-      resumo.textContent = L(`${b.size} de ${ex.linhas.length} registros barrados.`, `${b.size} of ${ex.linhas.length} records blocked.`);
-    }
-    atualizar();
-    return {
-      el: h('div', { class: 'lab-regras' }, h('div', { class: 'regras', role: 'group', 'aria-label': L('Regras de qualidade', 'Quality rules') }, caixas.map(x => x.lab)), resumo, tab),
-      focar: () => caixas[0].c,
-      conferir() {
-        if (!caixas.some(x => x.c.checked)) return { vazio: t('ativeRegra') };
-        const b = barrados(), ruins = new Set(ex.ruins);
-        const passaram = [...ruins].filter(i => !b.has(i)).length;
-        const bonsBarrados = [...b].filter(i => !ruins.has(i)).length;
-        if (!passaram && !bonsBarrados) return { ok: true };
-        const msg = [passaram ? L(`${passaram} registro${passaram > 1 ? 's' : ''} com problema ainda passa${passaram > 1 ? 'm' : ''}.`, `${passaram} problem record${passaram > 1 ? 's still pass' : ' still passes'}.`) : '',
-          bonsBarrados ? L(`${bonsBarrados} registro${bonsBarrados > 1 ? 's' : ''} correto${bonsBarrados > 1 ? 's foram barrados' : ' foi barrado'}: a regra está larga demais.`, `${bonsBarrados} correct record${bonsBarrados > 1 ? 's were' : ' was'} blocked: the rule is too broad.`) : ''].join(' ').trim();
-        return { ok: false, quase: passaram + bonsBarrados === 1, msg, detalhe: `passaram ${passaram} bons ${bonsBarrados}` };
-      },
-      travar() { caixas.forEach(x => { x.c.disabled = true; }); },
-    };
-  },
+  lab(ex) { return laboratorio(ex); },
   numero(ex) {
     const id = novoId('num');
     const inp = h('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo' });
@@ -234,7 +161,9 @@ const TIPOS = {
       el: h('p', { class: 'num-linha' }, h('label', { for: id }, tx(ex.rotulo) || L('Sua resposta', 'Your answer')), h('span', { class: 'num-caixa' }, inp, ex.unidade ? h('span', { class: 'num-un' }, tx(ex.unidade)) : null)),
       focar: () => inp,
       conferir() {
-        const v = parseFloat(inp.value.replace(/\s/g, '').replace('%', '').replace(',', '.'));
+        let bruto = inp.value.replace(/\s/g, '').replace('%', '');
+        if (/^-?\d{1,3}([.,]\d{3})+$/.test(bruto) && Math.abs(ex.resposta) >= 1000) bruto = bruto.replace(/[.,]/g, ''); // 25.088 ou 25,088 = vinte e cinco mil
+        const v = parseFloat(bruto.replace(',', '.'));
         if (!isFinite(v)) return { vazio: t('digiteNumero') };
         const ok = Math.abs(v - ex.resposta) <= (ex.tolerancia ?? 0.05);
         if (ok) return { ok: true };
@@ -249,4 +178,150 @@ export function montarExercicio(ex) {
   const tipo = TIPOS[ex.tipo];
   if (!tipo) throw new Error(`tipo de exercício desconhecido: ${ex.tipo}`);
   return tipo(ex);
+}
+
+// ---------- laboratório de rede neural ----------
+const NOMES = {
+  camadas: () => L('Camadas escondidas', 'Hidden layers'), neuronios: () => L('Neurônios por camada', 'Neurons per layer'),
+  ativacao: () => L('Ativação', 'Activation'), taxa: () => L('Taxa de aprendizado', 'Learning rate'), otimizador: () => L('Otimizador', 'Optimiser'),
+  epocas: () => L('Épocas', 'Epochs'), dropout: () => L('Dropout', 'Dropout'), parada: () => L('Parada antecipada', 'Early stopping'),
+};
+const VALOR = {
+  ativacao: v => ({ linear: L('linear (sem curva)', 'linear (no bend)'), relu: 'ReLU', tanh: 'tanh', sigmoide: L('sigmoide', 'sigmoid') })[v],
+  otimizador: v => ({ sgd: 'SGD', momento: L('SGD com momento', 'SGD with momentum'), adam: 'Adam' })[v],
+  dropout: v => (v ? numeroBR(v) : L('0 (desligado)', '0 (off)')),
+  parada: v => (v ? L('ligada', 'on') : L('desligada', 'off')),
+};
+const mostra = (k, v) => (VALOR[k] ? VALOR[k](v) : numeroBR(v));
+const pct = x => `${Math.round(x * 100)}%`;
+const n2 = x => (isFinite(x) ? numeroBR(x < 10 ? x.toFixed(2) : x.toFixed(1)) : '∞');
+
+function textoMeta(m) {
+  if (m.tipo === 'acc_min') return L(`acerto na validação de pelo menos ${pct(m.valor)}`, `validation accuracy of at least ${pct(m.valor)}`);
+  if (m.tipo === 'val_max') return L(`perda de validação até ${numeroBR(m.valor)}`, `validation loss up to ${numeroBR(m.valor)}`);
+  if (m.tipo === 'overfit') return L(`validação pelo menos ${numeroBR(m.gap)} acima do treino`, `validation at least ${numeroBR(m.gap)} above training`);
+  return L('fazer a perda explodir', 'make the loss blow up');
+}
+
+function laboratorio(ex) {
+  const cfg = { ...PADRAO, ...ex.inicial };
+  const { treino } = conjunto(ex.dados);
+  let resultado = null, cfgTreinada = null, ocupado = false, travado = false;
+  // controles que a pessoa mexe
+  const campos = ex.controles.map(k => {
+    const id = novoId('lab');
+    let inp;
+    if (k === 'parada') {
+      inp = h('input', { type: 'checkbox', id, role: 'switch', onchange: () => { cfg.parada = inp.checked; resumoFixo(); } });
+      inp.checked = !!cfg.parada;
+      return { k, inp, el: h('div', { class: 'lab-campo lab-chave' }, inp, h('label', { for: id }, NOMES[k](), h('small', {}, L(' guarda a melhor época de validação', ' keeps the best validation epoch')))) };
+    }
+    inp = h('select', { id, onchange: () => { const v = OPCOES[k][+inp.value]; cfg[k] = v; resumoFixo(); } },
+      OPCOES[k].map((v, i) => h('option', { value: String(i), selected: v === cfg[k] }, mostra(k, v))));
+    return { k, inp, el: h('div', { class: 'lab-campo' }, h('label', { for: id }, NOMES[k]()), inp) };
+  });
+  const fixo = h('p', { class: 'lab-fixo' });
+  function resumoFixo() {
+    const camadas = [2, ...Array(cfg.camadas).fill(cfg.neuronios), 1].join(' → ');
+    limpar(fixo, L('Rede: ', 'Network: '), h('b', {}, camadas), ` · ${mostra('ativacao', cfg.ativacao)} · ${mostra('otimizador', cfg.otimizador)} · ${L('taxa', 'rate')} ${numeroBR(cfg.taxa)} · ${cfg.epocas} ${L('épocas', 'epochs')}`,
+      cfg.dropout ? ` · dropout ${numeroBR(cfg.dropout)}` : '', cfg.parada ? ` · ${L('parada antecipada', 'early stopping')}` : '');
+  }
+  resumoFixo();
+  // fronteira de decisão (canvas) e curvas de perda (SVG)
+  const tela = h('canvas', { class: 'lab-mapa', width: 240, height: 240, role: 'img', 'aria-label': L('Fronteira de decisão: a rede ainda não treinou.', 'Decision boundary: the network has not trained yet.') });
+  const linhaT = s('polyline', { class: 'curva-treino', points: '' }), linhaV = s('polyline', { class: 'curva-val', points: '' });
+  const metaLinha = s('line', { class: 'curva-meta', x1: 0, x2: 300, y1: -10, y2: -10 });
+  const grafico = s('svg', { class: 'lab-curvas', viewBox: '0 0 300 150', 'aria-hidden': 'true', preserveAspectRatio: 'none' },
+    s('rect', { class: 'curva-fundo', x: 0, y: 0, width: 300, height: 150 }), s('path', { class: 'curva-eixo', d: 'M1,0 V149 H300' }), metaLinha, linhaT, linhaV);
+  const topoY = h('span', { class: 'eixo-y' }, L('perda', 'loss')), eixoX = h('span', { class: 'eixo-x' }, L('épocas →', 'epochs →'));
+  const status = h('p', { class: 'lab-status', 'aria-live': 'polite' }, L('Ajuste a rede e aperte Treinar.', 'Adjust the network and press Train.'));
+  const botao = h('button', { type: 'button', class: 'btn couro lab-treinar', onclick: rodar }, L('Treinar a rede', 'Train the network'));
+  const legenda = h('p', { class: 'lab-legenda' }, h('span', { class: 'lg lg-t' }, L('perda de treino', 'training loss')), h('span', { class: 'lg lg-v' }, L('perda de validação', 'validation loss')),
+    ex.meta.tipo === 'val_max' ? h('span', { class: 'lg lg-m' }, L('meta', 'goal')) : null);
+
+  desenharMapa(tela, null, treino);
+
+  function rodar() {
+    if (ocupado || travado) return;
+    ocupado = true; botao.disabled = true;
+    status.textContent = L('Treinando…', 'Training…');
+    setTimeout(() => {
+      const r = treinar(cfg, ex.dados);
+      resultado = r; cfgTreinada = JSON.stringify(cfg);
+      const reduz = document.documentElement.classList.contains('sem-movimento');
+      const passos = reduz ? 1 : 24;
+      let k = 0;
+      const quadro = () => {
+        k++;
+        desenharCurvas(r.hist.slice(0, Math.max(2, Math.round(r.hist.length * k / passos))));
+        if (k < passos) requestAnimationFrame(quadro);
+        else {
+          desenharMapa(tela, r.rede, treino);
+          const f = r.final;
+          const fala = [L(`Treinou ${r.parouEm} de ${cfg.epocas} épocas`, `Trained ${r.parouEm} of ${cfg.epocas} epochs`),
+            cfg.parada ? L(`(ficou com a época ${r.melhorEpoca})`, `(kept epoch ${r.melhorEpoca})`) : '',
+            `· ${L('perda de treino', 'training loss')} ${n2(f.treino)} · ${L('validação', 'validation')} ${n2(f.val)} · ${L('acerto na validação', 'validation accuracy')} ${pct(f.acerto)}.`,
+            cumpre(ex.meta, r) ? L('Meta cumprida: aperte Verificar.', 'Goal met: press Check.') : L('Meta ainda não cumprida.', 'Goal not met yet.')].filter(Boolean).join(' ');
+          status.textContent = fala;
+          tela.setAttribute('aria-label', L(`Fronteira de decisão depois do treino: ${pct(f.acerto)} dos pontos de validação do lado certo.`, `Decision boundary after training: ${pct(f.acerto)} of validation points on the right side.`));
+          ocupado = false; botao.disabled = travado;
+        }
+      };
+      quadro();
+    }, 40);
+  }
+
+  function desenharCurvas(hist) {
+    const todos = hist.flatMap(x => [x.treino, x.val]).filter(isFinite);
+    const topo = Math.max(0.8, Math.min(6, Math.max(...todos, ex.meta.valor || 0) * 1.1));
+    const total = resultado ? cfg.epocas : hist.length;
+    const pts = key => hist.map((x, i) => `${(i / Math.max(1, total - 1) * 300).toFixed(1)},${(150 - Math.min(topo, isFinite(x[key]) ? x[key] : topo) / topo * 146).toFixed(1)}`).join(' ');
+    topoY.textContent = `${L('perda', 'loss')} ${n2(topo)}`;
+    linhaT.setAttribute('points', pts('treino')); linhaV.setAttribute('points', pts('val'));
+    if (ex.meta.tipo === 'val_max') { const y = (150 - ex.meta.valor / topo * 146).toFixed(1); metaLinha.setAttribute('y1', y); metaLinha.setAttribute('y2', y); }
+  }
+
+  const area = h('div', { class: 'lab' },
+    h('p', { class: 'lab-meta' }, h('b', {}, L('Meta: ', 'Goal: ')), textoMeta(ex.meta)),
+    h('div', { class: 'lab-grade' },
+      h('div', { class: 'lab-ajustes' }, h('fieldset', {}, h('legend', {}, L('Ajustes que você pode mexer', 'Settings you can change')), campos.map(c => c.el)), fixo, botao),
+      h('figure', { class: 'lab-vidro' }, tela, h('figcaption', {}, L('Pontos de treino e a fronteira que a rede aprendeu', 'Training points and the boundary the network learned'))),
+      h('figure', { class: 'lab-vidro lab-graf' }, h('div', { class: 'graf-caixa' }, topoY, grafico, eixoX), h('figcaption', {}, legenda))),
+    status);
+  return {
+    el: area, focar: () => campos[0]?.inp,
+    conferir() {
+      if (!resultado) return { vazio: t('treineAntes') };
+      if (cfgTreinada !== JSON.stringify(cfg)) return { vazio: t('treineDeNovo') };
+      const ok = cumpre(ex.meta, resultado);
+      if (ok) return { ok: true, detalhe: `lab ${JSON.stringify(cfg)}` };
+      return { ok: false, msg: L(`A meta era ${textoMeta(ex.meta)}. Olhe as curvas e mude um ajuste.`, `The goal was ${textoMeta(ex.meta)}. Look at the curves and change a setting.`), detalhe: `lab ${JSON.stringify(cfg)}` };
+    },
+    travar() { travado = true; botao.disabled = true; campos.forEach(c => { c.inp.disabled = true; }); },
+  };
+}
+
+function limpar(el, ...k) { el.replaceChildren(...k.flat().filter(x => x != null && x !== '').map(x => (x instanceof Node ? x : document.createTextNode(String(x))))); }
+
+// fundo: a chance de cada classe (ciano = 0, rosa = 1), em quadradinhos; por cima, os pontos de treino
+function desenharMapa(tela, rede, pontos) {
+  const c = tela.getContext && tela.getContext('2d');
+  if (!c) return;
+  const W = tela.width, N = 48, lado = W / N, ext = 1.7;
+  c.fillStyle = '#0d0a1c'; c.fillRect(0, 0, W, W);
+  const paraTela = v => (v + ext) / (2 * ext) * W;
+  if (rede) {
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = -ext + (i + 0.5) / N * 2 * ext, y = ext - (j + 0.5) / N * 2 * ext;
+      const p = prever(rede, [x, y]);
+      const forca = Math.abs(p - 0.5) * 2;
+      c.fillStyle = p > 0.5 ? `rgba(255,95,176,${0.12 + 0.38 * forca})` : `rgba(56,240,220,${0.1 + 0.32 * forca})`;
+      c.fillRect(i * lado, j * lado, lado + 0.5, lado + 0.5);
+    }
+  }
+  for (const q of pontos) {
+    c.beginPath(); c.arc(paraTela(q.x[0]), W - paraTela(q.x[1]), 3.4, 0, 2 * Math.PI);
+    c.fillStyle = q.y ? '#ff5fb0' : '#38f0dc'; c.fill();
+    c.lineWidth = 1.2; c.strokeStyle = '#07060b'; c.stroke();
+  }
 }

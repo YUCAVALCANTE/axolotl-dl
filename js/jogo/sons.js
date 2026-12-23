@@ -1,4 +1,4 @@
-// Elephant.gov: sons curtos feitos na hora com Web Audio (nenhum arquivo de áudio). Desligam nos ajustes.
+// Axolotl.dl: sons curtos feitos na hora com Web Audio (nenhum arquivo de áudio). Desligam nos ajustes.
 // Acerto = carimbo abafado e um sino de latão; erro = folha virando; virar página = um raspão de papel.
 import * as E from './estado.js';
 let ctx = null;
