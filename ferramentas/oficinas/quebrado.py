@@ -19,8 +19,8 @@ def new_params(seed=0):
 O = oficina("quebrado", 8, "rachada", L("Treino quebrado", "Broken training"),
   L("Programas que rodam, não dão erro e não aprendem. Ache o defeito com método.", "Programs that run, raise no errors and do not learn. Find the bug with a method."),
   "hana", 60,
-  L("Quatro estagiários deixaram quatro treinos rodando no fim de semana. Segunda-feira: nenhum erro na tela, nenhum modelo que preste. \"Deve ser falta de dados\", dizem. A Profa. Hana discorda: um programa normal quebra e avisa; **uma rede quebrada apenas aprende mal**. Quem trabalha com isso precisa de um roteiro, e não de sorte.",
-    "Four interns left four training runs going over the weekend. On Monday: no errors on screen, no usable model. \"It must be lack of data\", they say. Prof. Hana disagrees: a normal program breaks and tells you; **a broken network just learns badly**. Whoever does this for a living needs a procedure, not luck."),
+  L("Três estagiários deixaram três treinos rodando no fim de semana. Segunda-feira: nenhum erro na tela, nenhum modelo que preste. \"Deve ser falta de dados\", dizem. A Profa. Hana discorda: um programa normal quebra e avisa; **uma rede quebrada apenas aprende mal**. Quem trabalha com isso precisa de um roteiro, e não de sorte.",
+    "Three interns left three training runs going over the weekend. On Monday: no errors on screen, no usable model. \"It must be lack of data\", they say. Prof. Hana disagrees: a normal program breaks and tells you; **a broken network just learns badly**. Whoever does this for a living needs a procedure, not luck."),
   [p("**O roteiro, do mais barato ao mais caro.**", "**The procedure, from cheapest to most expensive.**"),
    tabela([L("Teste", "Test"), L("O que esperar", "What to expect"), L("Se falhar", "If it fails")],
      [[L("1. Perda antes de treinar", "1. Loss before training"), "ln(C)", L("logits grandes, softmax a mais ou rótulo fora de lugar", "large logits, an extra softmax or misplaced labels")],
@@ -230,12 +230,13 @@ suspects = {"A": (forward, new_params), "B": (forward, _grande), "C": (forward, 
    codigo(L("Sozinho: o relatório de 100% que não vale nada", "On your own: the 100% report that is worth nothing"), '''
      def prepare(X, y, groups, seed=0):
          """«groups[i] é o vídeo de onde saiu o exemplo i. Devolve (Xtr, ytr, Xva, yva), já padronizados|groups[i] is the video example i came from. Returns (Xtr, ytr, Xva, yva), already standardised»"""
-         rng = np.random.default_rng(seed)
-         videos = rng.permutation(np.unique(groups))
-         val = np.isin(groups, videos[:len(videos) // 4])
-         Xtr, ytr, Xva, yva = X[~val], y[~val], X[val], y[val]
-         mean, std = Xtr.mean(axis=0), Xtr.std(axis=0) + 1e-8
-         return (Xtr - mean) / std, ytr, (Xva - mean) / std, yva
+         #+ ___
+         rng = np.random.default_rng(seed)  #!
+         videos = rng.permutation(np.unique(groups))  #!
+         val = np.isin(groups, videos[:len(videos) // 4])  #!
+         Xtr, ytr, Xva, yva = X[~val], y[~val], X[val], y[val]  #!
+         mean, std = Xtr.mean(axis=0), Xtr.std(axis=0) + 1e-8  #!
+         return (Xtr - mean) / std, ytr, (Xva - mean) / std, yva  #!
 
      def train(Xtr, ytr, steps=250, lr=0.02, seed=0):
          rng = np.random.default_rng(seed)
@@ -269,12 +270,10 @@ suspects = {"A": (forward, new_params), "B": (forward, _grande), "C": (forward, 
      L("Os três defeitos eram de dados: uma coluna feita com o próprio rótulo, a divisão que sorteava fotos em vez de vídeos e a padronização que usava a validação. O número honesto é **menor** que o do relatório original, e é o único que vai se repetir na câmera. O teste do rótulo embaralhado, que devia dar perto de 50%, foi o que denunciou o vazamento.",
        "All three bugs were in the data: a column built from the label itself, a split that drew photos instead of videos, and a standardisation that used validation. The honest number is **lower** than the original report's, and it is the only one that will hold up on the camera. The shuffled-label test, which should give about 50%, is what exposed the leak."),
      [L("Comece por `prepare`: o que é sorteado, fotos ou vídeos?", "Start with `prepare`: what gets drawn, photos or videos?"), L("np.unique(groups) dá os vídeos; np.isin(groups, escolhidos) dá as fotos deles.", "np.unique(groups) gives the videos; np.isin(groups, chosen) gives their photos."), L("Calcule mean e std com Xtr e use nos dois. E alguma coluna sabe a resposta?", "Compute mean and std with Xtr and use them on both. And does any column know the answer?")],
-     licao=[p("O quarto estagiário está feliz: 100% de validação. A Profa. Hana embaralhou os rótulos **por vídeo**, treinou de novo, e o modelo continuou acertando bem mais que 50%. Impossível, a menos que a resposta esteja vazando. Conserte `prepare`; o `train` está certo.",
-              "The fourth intern is happy: 100% on validation. Prof. Hana shuffled the labels **per video**, trained again, and the model still scored well above 50%. Impossible, unless the answer is leaking. Fix `prepare`; `train` is correct.")],
-     pronto=L("`videos_X`, `videos_y`, `videos_g` (120 vídeos, 5 fotos cada), `shuffle_by_video`, `new_params`, `forward`, `accuracy`, `AdamW`, `cross_entropy`.", "`videos_X`, `videos_y`, `videos_g` (120 videos, 5 photos each), `shuffle_by_video`, `new_params`, `forward`, `accuracy`, `AdamW`, `cross_entropy`."),
-     inicial='''
+     licao=[p("O terceiro estagiário está feliz: 100% de validação. A Profa. Hana embaralhou os rótulos **por vídeo**, treinou de novo, e o modelo continuou acertando bem mais que 50%. Impossível, a menos que a resposta esteja vazando. O `train` está certo; a culpa é desta função:",
+              "The third intern is happy: 100% on validation. Prof. Hana shuffled the labels **per video**, trained again, and the model still scored well above 50%. Impossible, unless the answer is leaking. `train` is correct; the culprit is this function:"),
+            ler('''
      def prepare(X, y, groups, seed=0):
-         """«groups[i] é o vídeo de onde saiu o exemplo i. Devolve (Xtr, ytr, Xva, yva), já padronizados|groups[i] is the video example i came from. Returns (Xtr, ytr, Xva, yva), already standardised»"""
          rng = np.random.default_rng(seed)
          # «coluna extra: a fração de rótulos 1 no vídeo da foto. Melhorou muito a rede!|extra column: the fraction of 1 labels in the photo's video. It improved the network a lot!»
          rate = np.array([y[groups == g].mean() for g in groups])
@@ -284,30 +283,10 @@ suspects = {"A": (forward, new_params), "B": (forward, _grande), "C": (forward, 
          cut = len(X) // 4
          val, tr = order[:cut], order[cut:]
          return X[tr], y[tr], X[val], y[val]
-
-     def train(Xtr, ytr, steps=250, lr=0.02, seed=0):
-         rng = np.random.default_rng(seed)
-         ps = new_params(Xtr.shape[1], seed)
-         opt = AdamW(ps, lr=lr, weight_decay=0.01)
-         for _ in range(steps):
-             idx = rng.integers(0, len(Xtr), 32)
-             loss = cross_entropy(forward(ps, Xtr[idx]), ytr[idx])
-             opt.zero_grad()
-             loss.backward()
-             opt.step()
-         return ps
-
-     Xtr, ytr, Xva, yva = prepare(videos_X, videos_y, videos_g)
-     ps = train(Xtr, ytr)
-     print("«validação|validation»:", round(accuracy(ps, Xva, yva), 3))
-     # «o teste do rótulo embaralhado: aqui o certo é ficar perto de 0,5|the shuffled-label test: here the right answer is close to 0.5»
-     scores = []
-     for s in range(6):
-         shuffled = shuffle_by_video(videos_y, videos_g, seed=s)
-         Xtr, ytr, Xva, yva = prepare(videos_X, shuffled, videos_g, seed=s)
-         scores.append(accuracy(train(Xtr, ytr), Xva, yva))
-     print("«com rótulo embaralhado (média de 6)|with shuffled labels (mean of 6)»:", round(np.mean(scores), 3))
-     ''', sozinho=True,
+     ''', "O `prepare` do estagiário", "The intern's `prepare`"),
+            p("Ela tem **três** vazamentos. Ache os três e escreva a sua `prepare` do zero: um quarto dos vídeos vai para a validação.", "It has **three** leaks. Find all three and write your own `prepare` from scratch: a quarter of the videos goes to validation.")],
+     pronto=L("`videos_X`, `videos_y`, `videos_g` (120 vídeos, 5 fotos cada), `shuffle_by_video`, `new_params`, `forward`, `accuracy`, `AdamW`, `cross_entropy`.", "`videos_X`, `videos_y`, `videos_g` (120 videos, 5 photos each), `shuffle_by_video`, `new_params`, `forward`, `accuracy`, `AdamW`, `cross_entropy`."),
+     sozinho=True,
      antes='''
      import synapse
      from synapse import Tensor, AdamW, cross_entropy, param

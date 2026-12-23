@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Confere as oficinas de código sem navegador, em português e em inglês, com as mesmas verificações do jogo:
-1) a solução oficial passa em todas as provas; 2) o código inicial não passa; 3) cada engano comum (erradas) é reprovado;
+1) a solução oficial passa em todas as provas; 2) o código inicial não passa, nem com as
+lacunas trocadas por None; a última etapa é uma função em branco; 3) cada engano comum (erradas) é reprovado;
 4) nenhuma solução passa do tempo combinado em NumPy de uma thread (o Pyodide é mais lento e o jogo corta em 15 s).
 
   OPENBLAS_NUM_THREADS=1 python3 testes/oficinas.py [ids...] [-v]     (precisa de numpy 2.0.2, a versão do Pyodide 0.27.2)
@@ -49,9 +50,12 @@ for o in todas():
                 falhas.append(f"{nome} {k}: {seg:.1f} s (limite {LIMITE} s)")
             if "-v" in sys.argv and k == "pt":
                 print(f"--- {nome} ({seg:.2f} s)\n{r['saida']}")
-            b, _ = rodar(ex, k, ex["base"][k])
-            if b["ok"] and b["verifica"] == -1:
-                falhas.append(f"{nome} {k}: o código inicial já passa")
+            for rotulo, cod in (("o código inicial", ex["base"][k]), ("um esboço vazio", ex["base"][k].replace("___", "None"))):
+                b, _ = rodar(ex, k, cod)
+                if b["ok"] and b["verifica"] == -1:
+                    falhas.append(f"{nome} {k}: {rotulo} já passa")
+        if i == len(o["etapas"]) and ("___" not in ex["base"]["pt"] or not ex.get("sozinho")):
+            falhas.append(f"{nome}: a última etapa precisa ser escrita do zero")
         if len(ex["_erradas"]) < 2:
             falhas.append(f"{nome}: faltam enganos comuns para testar as provas")
         for a, troca in ex["_erradas"]:

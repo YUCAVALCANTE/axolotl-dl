@@ -4,11 +4,11 @@ from oficinas.base import *  # noqa: F403
 O = oficina("cnn", 9, "lente", L("A convolução por dentro", "Inside the convolution"),
   L("O filtro que desliza, escrito por você; o campo receptivo, o atalho residual e uma CNN pequena que ganha de uma rede densa.", "The sliding filter, written by you; the receptive field, the residual shortcut and a small CNN that beats a dense network."),
   "axolotl", 80,
-  L("O leitor de etiquetas do aquário precisa reconhecer dígitos escritos à mão numa câmera barata: imagens de 8 × 8 e um orçamento de **6 000 parâmetros**. Uma rede densa cabe, mas se perde quando o papel sai um pixel do lugar. O Axolotl aposta numa lente que desliza.",
+  L("O leitor de etiquetas do aquário precisa reconhecer dígitos escritos à mão numa câmera barata: imagens de 8 × 8 e um orçamento de **6.000 parâmetros**. Uma rede densa cabe, mas se perde quando o papel sai um pixel do lugar. O Axolotl aposta numa lente que desliza.",
     "The aquarium's label reader must recognise handwritten digits on a cheap camera: 8 × 8 images and a budget of **6,000 parameters**. A dense network fits, but it gets lost when the paper shifts by one pixel. Axolotl bets on a sliding lens."),
   [p("**O tamanho da saída.** Entrada de lado n, filtro k, borda p (padding), passo s (stride): a saída tem lado ⌊(n + 2p − k) / s⌋ + 1. Entrada 8, filtro 3, borda 1, passo 1: (8 + 2 − 3) + 1 = **8**, o mesmo tamanho. Com passo 2: ⌊7 / 2⌋ + 1 = **4**.",
      "**The output size.** Input side n, filter k, border p (padding), stride s: the output side is ⌊(n + 2p − k) / s⌋ + 1. Input 8, filter 3, padding 1, stride 1: (8 + 2 − 3) + 1 = **8**, the same size. With stride 2: ⌊7 / 2⌋ + 1 = **4**."),
-   p("**Por que tão poucos pesos?** Uma camada densa de 8 × 8 para 8 × 8 × 16 tem 64 × 1024 = 65 536 pesos. Uma convolução 3 × 3 com 16 filtros tem 3 · 3 · 1 · 16 + 16 = **160**. O filtro é o mesmo em todas as posições: um traço vertical é um traço vertical em qualquer canto.",
+   p("**Por que tão poucos pesos?** Uma camada densa de 8 × 8 para 8 × 8 × 16 tem 64 × 1024 = 65.536 pesos. Uma convolução 3 × 3 com 16 filtros tem 3 · 3 · 1 · 16 + 16 = **160**. O filtro é o mesmo em todas as posições: um traço vertical é um traço vertical em qualquer canto.",
      "**Why so few weights?** A dense layer from 8 × 8 to 8 × 8 × 16 has 64 × 1024 = 65,536 weights. A 3 × 3 convolution with 16 filters has 3 · 3 · 1 · 16 + 16 = **160**. The filter is the same at every position: a vertical stroke is a vertical stroke in any corner."),
    ler('''
    # «um filtro de borda vertical sobre uma imagem clara à esquerda e escura à direita|a vertical-edge filter over an image that is bright on the left and dark on the right»
@@ -145,7 +145,7 @@ O = oficina("cnn", 9, "lente", L("A convolução por dentro", "Inside the convol
          return s[::-1]
      def _ida(): f = gradient_sizes(True, 6, 8)[-1]; return any(np.isclose(f, _ref(True, 6, 8, v)[-1]) for v in (True, False))
      ''', erradas=[("h + out", "out"), ("g + branch", "branch"), ("g + branch", "g * branch")]),
-   codigo(L("Sozinho: a CNN de 6 000 parâmetros", "On your own: the 6,000-parameter CNN"), '''
+   codigo(L("Sozinho: a CNN de 6.000 parâmetros", "On your own: the 6,000-parameter CNN"), '''
      class CNN:
          """x (B, 1, 8, 8) -> logits (B, 10), «com no máximo 6000 parâmetros|with at most 6000 parameters»"""
          def __init__(self, seed=0):
@@ -185,7 +185,7 @@ O = oficina("cnn", 9, "lente", L("A convolução por dentro", "Inside the convol
      imagem(list(model.params[0].data[:6, 0]), [f"«filtro|filter» {i}" for i in range(6)])
      ''',
      [("CNN()(Xtr[:5]).data.shape == (5, 10)", L("Para 5 imagens (5, 1, 8, 8), a rede precisa devolver 10 logits por imagem: (5, 10). Imprima o shape depois de cada camada.", "For 5 images (5, 1, 8, 8), the network must return 10 logits per image: (5, 10). Print the shape after each layer.")),
-      ("count(CNN()) <= 6000", L("O modelo passou de 6 000 parâmetros. Quase sempre o culpado é a camada densa do fim: um pooling antes dela corta o tamanho.", "The model exceeds 6,000 parameters. The usual culprit is the final dense layer: pooling before it cuts the size.")),
+      ("count(CNN()) <= 6000", L("O modelo passou de 6.000 parâmetros. Quase sempre o culpado é a camada densa do fim: um pooling antes dela corta o tamanho.", "The model exceeds 6,000 parameters. The usual culprit is the final dense layer: pooling before it cuts the size.")),
       ("any(q.data.ndim == 4 for q in CNN().params)", L("Não há nenhum filtro (peso de 4 eixos) em `params`. Use `conv2d`.", "There is no filter (a weight with 4 axes) in `params`. Use `conv2d`.")),
       ("_seguro()", L("Alguma coisa em `params` não recebe gradiente. Todo peso precisa participar da conta e ter `requires_grad=True` (o `param` já faz isso).", "Something in `params` gets no gradient. Every weight must take part in the computation and have `requires_grad=True` (`param` already does that).")),
       ("accuracy(model, Xva, yva) >= .95", L("Validação abaixo de 95%. Confira a ReLU entre as convoluções, mais épocas ou uma taxa entre 0,002 e 0,01.", "Validation below 95%. Check the ReLU between convolutions, more epochs or a rate between 0.002 and 0.01.")),
