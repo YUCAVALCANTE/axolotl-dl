@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Regularização, dropout e parada antecipada: aula grátis de deep learning · Axolotl.dl</title>
+<meta name="description" content="Mundo 8 do Axolotl.dl: Diagnosticar overfitting nas curvas e combatê-lo com regularização. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/aulas/08/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Regularização, dropout e parada antecipada: aula grátis de deep learning · Axolotl.dl">
+<meta property="og:description" content="Mundo 8 do Axolotl.dl: Diagnosticar overfitting nas curvas e combatê-lo com regularização. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/aulas/08/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Regularização, dropout e parada antecipada",
+  "description": "Mundo 8 do Axolotl.dl: Diagnosticar overfitting nas curvas e combatê-lo com regularização. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/axolotl-dl/aulas/08/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Sobreajuste",
+   "Validação",
+   "Dropout",
+   "Parada antecipada"
+  ],
+  "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Axolotl.dl · Curso de deep learning grátis",
+   "url": "https://yucavalcante.com/axolotl-dl/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Axolotl.dl",
+    "item": "https://yucavalcante.com/axolotl-dl/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Regularização, dropout e parada antecipada",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/08/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Axolotl<b>.dl</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo 8</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 8 · <span lang="en">Generalize</span></p>
+    <h1>Regularização, dropout e parada antecipada</h1>
+    <p class="sub">Impedir que a rede decore o aquário de treino. Ao final, você vai saber: diagnosticar overfitting nas curvas e combatê-lo com regularização.</p>
+    <p><a class="btn" href="../../#/mundo/8">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 8.1</p>
+      <h2 id="c0">A rede que decorou o aquário</h2>
+      <p class="caso">Uma rede acerta 100% dos exemplos de treino, mas erra feio em exemplos novos. A Profa. Hana diz que ela decorou o aquário em vez de aprender o padrão. Para entender o defeito, você vai <strong>provocá-lo</strong>.</p>
+      <h3>A ideia</h3>
+      <p><strong>Sobreajuste</strong> é quando a perda de treino continua caindo, mas a de <strong>validação</strong> (dados que a rede nunca viu no treino) para de cair e começa a subir. A distância entre as duas curvas é o sinal de alarme. Poucos dados, rede grande e treino longo são a receita.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Sobreajuste</dt><dd>Quando a rede vai bem no treino e mal em dados novos.</dd></div>
+          <div><dt>Validação</dt><dd>Dados separados, que a rede não usa para aprender, só para conferir.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Sobreajuste = treino cai, <strong>validação sobe</strong>. Sempre olhe as duas curvas.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The network that memorised the tank. Overfitting = training falls, <strong>validation rises</strong>. Always look at both curves.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 8.2</p>
+      <h2 id="c1">Freios contra a decoreba</h2>
+      <p class="caso">Desafio do ato. O mesmo aquário pequeno e ruidoso de antes, a mesma rede grande. Agora você precisa fazer o contrário: que ela <strong>generalize</strong>, sem jogar fora a capacidade.</p>
+      <h3>A ideia</h3>
+      <p>Três freios clássicos. <strong>Dropout</strong>: a cada passo, desliga neurônios ao acaso, e a rede não pode depender de nenhum em especial. <strong>Parada antecipada</strong>: guarda o modelo da melhor época de validação e para quando ela não melhora mais. <strong>Regularização L2</strong>: castiga pesos grandes, deixando a fronteira mais suave. E, sempre que der, <strong>mais dados</strong>.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Dropout</dt><dd>Desligar neurônios ao acaso durante o treino.</dd></div>
+          <div><dt>Parada antecipada</dt><dd>Parar e ficar com a melhor época de validação.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Contra a decoreba: <strong>mais dados</strong>, <strong>dropout</strong>, <strong>parada antecipada</strong> e <strong>L2</strong>. Os freios valem só no treino.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Brakes against memorising. Against memorising: <strong>more data</strong>, <strong>dropout</strong>, <strong>early stopping</strong> and <strong>L2</strong>. The brakes apply only in training.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../07/">‹ Mundo 7</a> <a href="../09/">Mundo 9 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

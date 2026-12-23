@@ -1,6 +1,0 @@
-<svg viewBox="0 0 1600 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
-<path d="M0 190 C220 160 420 200 640 180 S1060 150 1260 176 S1520 196 1600 176 V300 H0z" fill="#241a52"/>
-<path d="M0 230 C260 210 520 240 800 224 S1340 206 1600 224 V300 H0z" fill="#1a1240"/>
-<g fill="#3d8f7a"><path class="ax-alga" d="M140 300 C126 240 156 210 144 160 C170 210 158 250 166 300z"/><path class="ax-alga" style="animation-delay:-1.4s" d="M1460 300 C1446 236 1476 200 1462 150 C1490 204 1478 250 1486 300z"/><path class="ax-alga" style="animation-delay:-2.6s" d="M820 300 C810 260 830 240 822 210 C842 244 834 270 840 300z"/></g>
-<g fill="#4fe0e6" class="ax-nos"><circle cx="300" cy="200" r="5"/><circle cx="1180" cy="190" r="5"/><circle cx="640" cy="214" r="4"/></g>
-</svg>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>RNN, LSTM e sequências: aula grátis de deep learning · Axolotl.dl</title>
+<meta name="description" content="Mundo 11 do Axolotl.dl: Processar sequências com RNN e LSTM e saber onde elas esquecem. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/aulas/11/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RNN, LSTM e sequências: aula grátis de deep learning · Axolotl.dl">
+<meta property="og:description" content="Mundo 11 do Axolotl.dl: Processar sequências com RNN e LSTM e saber onde elas esquecem. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/aulas/11/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "RNN, LSTM e sequências",
+  "description": "Mundo 11 do Axolotl.dl: Processar sequências com RNN e LSTM e saber onde elas esquecem. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/axolotl-dl/aulas/11/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "RNN",
+   "Estado escondido",
+   "Portão",
+   "Célula de memória"
+  ],
+  "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Axolotl.dl · Curso de deep learning grátis",
+   "url": "https://yucavalcante.com/axolotl-dl/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Axolotl.dl",
+    "item": "https://yucavalcante.com/axolotl-dl/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "RNN, LSTM e sequências",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/11/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Axolotl<b>.dl</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo 11</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 11 · <span lang="en">Sequence</span></p>
+    <h1>RNN, LSTM e sequências</h1>
+    <p class="sub">Prever o próximo sinal de uma sequência que lembra o passado. Ao final, você vai saber: processar sequências com RNN e LSTM e saber onde elas esquecem.</p>
+    <p><a class="btn" href="../../#/mundo/11">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 11.1</p>
+      <h2 id="c0">A rede que lembra o passado</h2>
+      <p class="caso">O sensor de oxigênio do aquário manda uma leitura por minuto. Para prever a próxima, não basta olhar a última: o que aconteceu antes importa. O Axolotl apresenta uma rede com <strong>memória</strong>.</p>
+      <h3>A ideia</h3>
+      <p>Uma <strong>RNN</strong> lê a sequência um passo por vez e carrega um <strong>estado escondido</strong> h: a cada passo, h novo = f(h anterior, entrada atual). Os mesmos pesos são usados em todos os passos. Para treinar, o backprop é <strong>desenrolado no tempo</strong>, e em sequências longas o gradiente some, como você viu no mundo 5.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>RNN</dt><dd>Rede recorrente: lê passo a passo e carrega um estado de um passo para o outro.</dd></div>
+          <div><dt>Estado escondido</dt><dd>O resumo do que a rede já leu até aquele passo.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Uma RNN carrega um <strong>estado</strong> passo a passo, mas a lembrança antiga <strong>se apaga</strong> em sequências longas.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The network that remembers the past. An RNN carries a <strong>state</strong> step by step, but old memories <strong>fade</strong> on long sequences.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 11.2</p>
+      <h2 id="c1">Portões que decidem o que lembrar</h2>
+      <p class="caso">A RNN simples esquece o começo das leituras longas. A Profa. Hana traz a <strong>LSTM</strong>, uma célula com portões que escolhem o que guardar, o que apagar e o que mostrar.</p>
+      <h3>A ideia</h3>
+      <p>A <strong>LSTM</strong> tem uma <strong>célula de memória</strong> que corre ao longo da sequência quase sem multiplicações que encolhem. Três <strong>portões</strong> (números entre 0 e 1, saídos de sigmoides) controlam o fluxo: o de <strong>esquecer</strong> decide o que apagar, o de <strong>entrada</strong> decide o que escrever e o de <strong>saída</strong> decide o que mostrar. A <strong>GRU</strong> é uma versão mais enxuta, com dois portões.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Portão</dt><dd>Um número entre 0 e 1 que deixa passar uma fração da informação.</dd></div>
+          <div><dt>Célula de memória</dt><dd>A via da LSTM que guarda informação por muitos passos.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> A LSTM usa <strong>portões</strong> para escolher o que apagar, escrever e mostrar, e assim <strong>lembra por mais tempo</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Gates that decide what to remember. The LSTM uses <strong>gates</strong> to choose what to erase, write and show, and so <strong>remembers for longer</strong>.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../10/">‹ Mundo 10</a> <a href="../12/">Mundo 12 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

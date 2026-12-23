@@ -1,0 +1,31 @@
+/* Páginas estáticas das aulas e o 404: o mesmo aquário do jogo, com cada missão numa lâmina de vidro. */
+.aula-in { max-width: 860px; margin: 0 auto; padding: 18px 32px 0; }
+.trilha { font-size: .92rem; color: var(--texto-s); margin: 10px 0 18px; }
+.trilha a { display: inline-flex; align-items: center; min-height: 44px; }
+.aula-topo { margin-bottom: 28px; }
+.aula-topo h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); }
+.kicker-claro { font: 600 .8rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--uv-c); margin: 0 0 8px; }
+.aula-topo .btn { margin: 6px 8px 0 0; }
+.capitulo { margin: 0 0 26px; }
+.capitulo .kicker { margin: 0 0 6px; }
+.capitulo h2 { font-size: 1.35rem; margin-top: 0; }
+.capitulo h3 { font: 700 1rem var(--sans); color: var(--ciano); margin: 18px 0 6px; }
+.caso { border-left: 3px solid var(--rosa); padding-left: 14px; color: var(--texto); }
+.termos { margin: 0; }
+.termos div { margin: 0 0 8px; }
+.termos dt { font-weight: 700; color: #fff; }
+.termos dd { margin: 0; color: var(--texto-s); }
+.regra-aula { padding: 12px 16px; margin-top: 18px; border-radius: 16px; border: 1.5px solid rgba(255, 200, 97, .55); background: rgba(255, 200, 97, .07); }
+.regra-aula span, .em-ingles span { font-weight: 700; color: var(--ambar); }
+.em-ingles { font-size: .95rem; color: var(--texto-s); }
+.indice { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.indice a { display: flex; gap: 14px; align-items: flex-start; padding: 10px 6px; text-decoration: none; color: var(--texto); border-bottom: 1px solid rgba(234, 242, 255, .12); }
+.indice a:hover strong { text-decoration: underline; }
+.indice strong { color: #fff; }
+.indice .num { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: #04201c; font: 700 .95rem var(--mono);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .8), transparent 32%), var(--ciano); box-shadow: 0 0 12px rgba(56, 240, 220, .6); }
+.vizinhos { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 0; }
+.vizinhos a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+@media (max-width: 760px) { .aula-in { padding: 8px 18px 0; } .pagina { padding: 22px 18px; } }
+.nao-achou { min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: 6px; }
+.nao-achou img { height: auto; filter: drop-shadow(0 0 20px rgba(255, 95, 176, .4)); }

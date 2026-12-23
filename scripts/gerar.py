@@ -1,28 +1,24 @@
 #!/usr/bin/env python3
-"""Gera o index.html do site da ementa a partir de conteudo/site.json.
+"""Gera ementa/index.html a partir de conteudo/site.json, com a mesma identidade do jogo: o aquário sob luz negra,
+vidro de maçarico, a rede de mundos como esferas penduradas e o Axolotl de vidro (as imagens vêm de img/, geradas por
+ferramentas/arte/renderizar.py). Estilo em css/ementa.css; interação (idioma, pausa, mundo aberto) em js/site.js.
 
-Todo texto vai para o HTML nas duas línguas (atributos data-pt e data-en), com o português
-já escrito: o conteúdo existe antes do JavaScript (busca e leitura sem JS) e js/site.js só
-troca o idioma. A arte fica em conteudo/arte/*.svg: cena (topo inteiro, com o mascote no cenário), mapa (o cenário
-onde os mundos são desenhados), palco (chão dos personagens), demo e personagens. A composição de cada
-jogo (lado do texto, forma das divisórias, trilha e posição dos mundos no mapa) fica em conteudo/cenario.json.
+Todo texto vai para o HTML nas duas línguas (atributos data-pt e data-en), com o português já escrito: a página se lê
+sem JavaScript, e js/site.js só troca o idioma e abre um mundo por vez.
 
-Uso: python3 scripts/gerar.py            (escreve index.html)
-     python3 scripts/gerar.py --conferir (falha se o index.html estiver desatualizado)
-Padrão dos sites de ementa da Code Fauna (decisão 0019 no repositório code-fauna).
+Uso: python3 scripts/gerar.py            (escreve ementa/index.html)
+     python3 scripts/gerar.py --conferir (falha se o arquivo estiver desatualizado)
 """
 import html, json, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 S = json.loads((RAIZ / "conteudo" / "site.json").read_text(encoding="utf-8"))
-ARTE = RAIZ / "conteudo" / "arte"
-arte = lambda nome: (ARTE / f"{nome}.svg").read_text(encoding="utf-8").strip()
-C = json.loads((RAIZ / "conteudo" / "cenario.json").read_text(encoding="utf-8"))
 ICONES = json.loads((RAIZ / "conteudo" / "icones.json").read_text(encoding="utf-8"))
 e = lambda s: html.escape(str(s), quote=False)
 a = lambda s: html.escape(str(s), quote=True)
-URL = f"https://yucavalcante.com/{S['slug']}/"
+URL = f"https://yucavalcante.com/{S['slug']}/ementa/"
+JOGO = f"/{S['slug']}/"
 
 
 def T(txt, tag="span", cls="", attrs=""):
@@ -41,165 +37,145 @@ def icone(nome):
 
 nome, base, suf = S["nome"], S["base"], S["sufixo"]
 n_mundos, n_atos = len(S["mundos"]), len(S["atos"])
-linha = S["linha"]
-
-
-def divisor(cls=""):
-    """Borda de cima de uma faixa, com a forma do cenário do jogo (ondas, colinas, circuito...)."""
-    return f'<svg class="divisor {cls}" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="{C["divisor"]}"/></svg>'
-
-
-# ---------- topo ----------
-nav = [("jornada", L("Jornada", "Journey")), ("missao", L("Missão", "Mission")),
-       ("personagens", L("Personagens", "Characters")), ("projeto", L("Projeto", "Project"))]
-nav_html = "".join(f'<a href="#{i}">{T(t)}</a>' for i, t in nav)
-
-stats = [(str(n_mundos), L("mundos", "worlds")), (str(n_atos), L("atos", "acts")),
-         ("PT/EN", L("bilíngue", "bilingual")), ("0", L("custo", "cost"))]
-stats_html = "".join(f'<li><b>{v}</b>{T(t)}</li>' for v, t in stats)
-
-w = S["widget"]
-widget_linhas = "".join(
-    f'<li class="w-{x.get("nivel", "info")}"><time>{e(x["t"])}</time><b>{e(x["rotulo"])}</b>{T(L(x["pt"], x["en"]))}</li>'
-    for x in w["linhas"])
-if w["tipo"] == "kpi":
-    widget_corpo = '<ul class="w-kpis">' + "".join(
-        f'<li style="--v:{k["valor"]}">{T(L(k["pt"], k["en"]), "span", "k-nome")}<span class="k-barra" aria-hidden="true"><i></i></span><b>{e(k["mostra"])}</b></li>'
-        for k in w["kpis"]) + "</ul>" + f'<ol class="w-linhas">{widget_linhas}</ol>'
-else:
-    widget_corpo = f'<ol class="w-linhas">{widget_linhas}</ol>'
-widget_html = f'''<figure class="widget" aria-label="{a(w["titulo"]["pt"])}" data-aria-pt="{a(w["titulo"]["pt"])}" data-aria-en="{a(w["titulo"]["en"])}">
-          <figcaption>{T(w["titulo"])}<span class="w-luzes" aria-hidden="true"><i></i><i></i><i></i></span></figcaption>
-          {widget_corpo}
-        </figure>''' if C["hero"].get("widget", True) else ""
-
-# ---------- mapa da jornada: os mundos desenhados dentro do cenário ----------
-M = C["mapa"]
-MW, MH = M["w"], M["h"]
-ROT = M.get("rotulo_ato", L("Ato", "Act"))
-pct = lambda x, t: f"{x * 100 / t:.2f}%"
-atos_rot = "".join(
-    f'<li class="ato-rot" style="left:{pct(M["atos"][k - 1][0], MW)};top:{pct(M["atos"][k - 1][1], MH)}">'
-    f'<b>{T(L(f"{ROT["pt"]} {k}", f"{ROT["en"]} {k}"))}</b>{T(at["nome"], "span", "ato-nome")}</li>'
-    for k, at in enumerate(S["atos"], 1))
-pulsos = "".join(f'<circle class="pulso" r="{M.get("raio_pulso", 5)}" style="offset-path:path(\'{M["trilha"]}\');animation-delay:{-k * 2.2:.1f}s"/>' for k in range(M.get("pulsos", 3)))
-trilha_svg = (f'<svg class="trilha" viewBox="0 0 {MW} {MH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
-              f'<path class="t-base" d="{M["trilha"]}"/><path class="t-luz" d="{M["trilha"]}" pathLength="1"/>{pulsos}</svg>')
+COR = ["ciano", "uv", "rosa", "ambar"]
 
 
 def ato_de(m):
     return S["atos"][m["ato"] - 1]["nome"]
 
 
-primeiro_do_ato = {}
-for m in S["mundos"]:
-    primeiro_do_ato.setdefault(m["ato"], m["n"])
-
+# ---------- a rede de mundos: 4 camadas de esferas penduradas na barra de vidro, fios entre as camadas ----------
+VW, VH = 1000, 660
+colunas = [[m for m in S["mundos"] if m["ato"] == k] for k in range(1, n_atos + 1)]
+pos = {}
+for c, mundos in enumerate(colunas):
+    x = 125 + c * 250
+    passo = (VH - 140) / len(mundos)
+    for i, m in enumerate(mundos):
+        pos[m["n"]] = (x, 120 + passo * (i + .5))
+fios = ""
+for c in range(len(colunas) - 1):
+    for m1 in colunas[c]:
+        for m2 in colunas[c + 1]:
+            (x1, y1), (x2, y2) = pos[m1["n"]], pos[m2["n"]]
+            fios += f'<path class="fio f{c}" d="M{x1 + 30},{y1:.0f} C{x1 + 125},{y1:.0f} {x2 - 125},{y2:.0f} {x2 - 30},{y2:.0f}"/>'
+nylon = "".join(f'<path class="nylon" d="M{x},12 V{y - 34:.0f}"/>' for x, y in pos.values())
+rede_svg = f'<svg class="rede-fios" viewBox="0 0 {VW} {VH}" preserveAspectRatio="none" aria-hidden="true" focusable="false">{nylon}{fios}</svg>'
+placas_ato = "".join(
+    f'<li class="placa-ato pa-{k + 1}">{T(L(f"Ato {k + 1}", f"Act {k + 1}"), "b")}{T(at["nome"])}</li>'
+    for k, at in enumerate(S["atos"]))
 nos_html = "".join(
     f'''
-          <li class="no-li" data-ato="{m["ato"]}" style="--x:{pct(M["pontos"][k][0], MW)};--y:{pct(M["pontos"][k][1], MH)};--i:{k}">
-            {(f'<p class="no-ato">{T(L(f"{ROT["pt"]} {m["ato"]} · {ato_de(m)["pt"]}", f"{ROT["en"]} {m["ato"]} · {ato_de(m)["en"]}"))}</p>') if primeiro_do_ato[m["ato"]] == m["n"] else ""}
+          <li class="no-li cor-{COR[m["ato"] - 1]} no-{m["n"]}">
             <button type="button" class="no" data-mundo="{m["n"]}" aria-controls="placa" aria-pressed="{"true" if k == 0 else "false"}">
-              <span class="no-n" aria-hidden="true">{m["n"]:02d}</span>{icone(m["icone"])}
+              <span class="no-esfera" aria-hidden="true"><img src="../img/esfera-{COR[m["ato"] - 1]}.webp" alt="" width="96" height="96" loading="lazy">{icone(m["icone"])}<span class="no-n">{m["n"]:02d}</span></span>
               <span class="no-nome"><span class="sr">{T(L(f"Mundo {m['n']}: ", f"World {m['n']}: "))}</span><span lang="en">{e(m["nome"])}</span></span>
             </button>
           </li>''' for k, m in enumerate(S["mundos"]))
-
 det_html = "".join(
     f'''
           <article class="m-det" id="mundo-{m["n"]:02d}" data-mundo="{m["n"]}" aria-labelledby="mt-{m["n"]}">
-            <p class="m-ato">{T(L(f"{ROT["pt"]} {m["ato"]} · {ato_de(m)["pt"]}", f"{ROT["en"]} {m["ato"]} · {ato_de(m)["en"]}"))}</p>
+            <p class="m-ato">{T(L(f"Ato {m['ato']} · {ato_de(m)['pt']}", f"Act {m['ato']} · {ato_de(m)['en']}"))}</p>
             <h3 id="mt-{m["n"]}"><span class="m-num">{T(L(f"Mundo {m['n']:02d}", f"World {m['n']:02d}"))}</span> <span lang="en">{e(m["nome"])}</span></h3>
             {T(m["comp"], "p", "m-comp")}
             <p class="m-bloco"><b>{T(L("Missão prática", "Hands-on mission"))}</b>{T(m["missao"])}</p>
             <p class="m-bloco"><b>{T(L("Você sai sabendo", "You leave able to"))}</b>{T(m["sabe"])}</p>
           </article>''' for m in S["mundos"])
-
-GUIA = C.get("guia", S["personagens"][0]["arte"])
 mapa_html = f'''
-      <div class="mapa" data-mapa>
-        <div class="mapa-palco" style="--ar:{MW}/{MH}">
-          <div class="mapa-arte" aria-hidden="true">{arte("mapa")}</div>
-          {trilha_svg}
-          <ul class="atos-rot" aria-hidden="true">{atos_rot}</ul>
+      <div class="rede-rolagem" role="region" tabindex="0" aria-label="Rede de mundos (no celular, role para o lado)" data-aria-pt="Rede de mundos (no celular, role para o lado)" data-aria-en="Network of worlds (on a phone, scroll sideways)">
+        <div class="rede-palco">
+          <span class="rede-barra" aria-hidden="true"></span>
+          {rede_svg}
+          <ul class="placas-ato" aria-hidden="true">{placas_ato}</ul>
           <ol class="nos" aria-label="Mundos" data-aria-pt="Mundos" data-aria-en="Worlds">{nos_html}
           </ol>
         </div>
-        <div class="placa" id="placa" aria-live="polite">
-          <div class="placa-guia" aria-hidden="true"><div class="guia">{arte(GUIA)}</div><p class="balao"><span data-balao>01</span> / {n_mundos:02d}</p></div>
-          {det_html}
-          <div class="placa-nav">
-            <button type="button" class="btn" data-passo="-1">{T(L("← Anterior", "← Previous"))}</button>
-            <button type="button" class="btn primario" data-passo="1">{T(L("Próximo →", "Next →"))}</button>
-          </div>
+      </div>
+      <div class="placa-chao">
+      <img class="placa-ax" src="../img/axolotl.webp" alt="" width="585" height="297" loading="lazy">
+      <div class="placa vidro pendurada" id="placa" aria-live="polite">
+        {det_html}
+        <div class="placa-nav">
+          <button type="button" class="btn claro" data-passo="-1">{T(L("← Anterior", "← Previous"))}</button>
+          <button type="button" class="btn" data-passo="1">{T(L("Próximo →", "Next →"))}</button>
         </div>
+      </div>
       </div>'''
 
-# ---------- ciclo de uma missão: passos sobre uma linha ondulada ----------
-nc = len(S["ciclo"])
-pts = [((k + .5) * 100 / nc, 30 if k % 2 == 0 else 70) for k in range(nc)]
-onda = "M" + " ".join(f"{x:.1f} {y}" for x, y in pts)
-ciclo_svg = f'<svg class="ciclo-linha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="{onda}"/></svg>'
+# ---------- ciclo de uma missão: contas de vidro num fio ----------
+contas = ["ciano", "uv", "rosa", "uv", "ciano"]
 ciclo_html = "".join(
-    f'<li class="revela"><span class="c-n">{k:02d}</span>{T(c["nome"], "b")}{T(c["desc"], "span")}</li>'
+    f'<li class="revela"><span class="conta" aria-hidden="true"><img src="../img/conta-{contas[(k - 1) % 5]}.webp" alt="" width="80" height="72" loading="lazy"><b>{k}</b></span>{T(c["nome"], "b", "c-nome")}{T(c["desc"])}</li>'
     for k, c in enumerate(S["ciclo"], 1))
-
 md = S["missao_demo"]
 missao_html = f'''
       <div class="demo revela">
-        <div class="demo-arte">{arte("demo")}</div>
-        <div class="demo-txt">
-          <p class="demo-tag">{T(L("Missão de exemplo", "Sample mission"))}</p>
-          {T(md["titulo"], "h3")}
-          <ol class="demo-linha">
-            <li>{T(L("A situação", "The situation"), "h4")}{T(md["cena"], "p")}</li>
-            <li>{T(L("O que você faz", "What you do"), "h4")}{T(md["acao"], "p")}</li>
-            <li class="ok">{T(L("Como sabe que acertou", "How you know you got it"), "h4")}{T(md["criterio"], "p")}</li>
-            <li>{T(L("E se mudar?", "What if it changes?"), "h4")}{T(md["transferencia"], "p")}</li>
-          </ol>
-        </div>
+        {T(L("Missão de exemplo", "Sample mission"), "p", "rotulo")}
+        {T(md["titulo"], "h3")}
+        <ol class="etiquetas">
+          <li>{T(L("A situação", "The situation"), "h4")}{T(md["cena"], "p")}</li>
+          <li>{T(L("O que você faz", "What you do"), "h4")}{T(md["acao"], "p")}</li>
+          <li class="ok">{T(L("Como sabe que acertou", "How you know you got it"), "h4")}{T(md["criterio"], "p")}</li>
+          <li>{T(L("E se mudar?", "What if it changes?"), "h4")}{T(md["transferencia"], "p")}</li>
+        </ol>
       </div>'''
 
+FIG = {"p-axolotl": ("axolotl.webp", 585, 297), "p-aprendiz": ("teo-corpo.webp", 250, 80), "p-mentora": ("hana-corpo.webp", 164, 240)}
 pers_html = "".join(
-    f'''<li class="revela" style="--c:{p["cor"]}">
-          <div class="p-rosto">{arte(p["arte"])}</div>
-          <h3>{e(p["nome"])}</h3>{T(p["papel"], "p", "p-papel")}{T(p["desc"], "p", "p-desc")}
+    f'''<li class="revela {p["arte"]}">
+          <div class="p-figura"><img src="../img/{FIG[p["arte"]][0]}" alt="" width="{FIG[p["arte"]][1]}" height="{FIG[p["arte"]][2]}" loading="lazy"></div>
+          <div class="p-etiqueta"><h3>{e(p["nome"])}</h3>{T(p["papel"], "p", "p-papel")}{T(p["desc"], "p", "p-desc")}</div>
         </li>''' for p in S["personagens"])
 
+rub_html = "".join(
+    f'<li class="revela rb-{k}">{T(r["nome"], "b")}<span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">{k}/{len(S["rubrica"])}</span>{T(r["ev"], "span", "r-ev")}</li>'
+    for k, r in enumerate(S["rubrica"], 1))
+princ_html = "".join(f'<li class="revela"><span class="conta" aria-hidden="true"><img src="../img/conta-{["ciano", "uv", "rosa"][(k - 1) % 3]}.webp" alt="" width="80" height="72" loading="lazy"><b>{k}</b></span><span class="pr-tx">{T(p["t"], "b")}{T(p["d"])}</span></li>' for k, p in enumerate(S["principios"], 1))
 
-def rub_li(k, r):
-    # com peso: barra em %; sem peso (GDDs por níveis): barra cresce por nível
-    if "peso" in r:
-        return f'<li class="revela" style="--peso:{r["peso"]}">{T(r["nome"], "b")}<span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">{r["peso"]}%</span>{T(r["ev"], "span", "r-ev")}</li>'
-    return f'<li class="revela" style="--peso:{k * 100 // len(S["rubrica"])}">{T(r["nome"], "b")}<span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">{k}/{len(S["rubrica"])}</span>{T(r["ev"], "span", "r-ev")}</li>'
-
-
-rub_html = "".join(rub_li(k, r) for k, r in enumerate(S["rubrica"], 1))
-NOTA = S.get("rubrica_nota", L("Domínio pede 80% ou mais na rubrica, com todos os critérios essenciais. XP não compensa erro crítico. Quem conclui recebe certificado de curso livre.", "Mastery takes 80% or more on the rubric, with every essential criterion met. XP never makes up for a critical mistake. Finishing earns a free-course certificate."))
-
-mvp_html = "".join(f'<li lang="en">{e(x)}</li>' for x in S["mvp"]["mundos"])
-princ_html = "".join(f'<li class="revela"><span class="pr-n" aria-hidden="true">{k:02d}</span>{T(p["t"], "b")}{T(p["d"], "span")}</li>' for k, p in enumerate(S["principios"], 1))
+# posições da rede e larguras da rubrica num CSS gerado (a página não usa estilo inline, por causa da CSP)
+css_rede = "/* Gerado por scripts/gerar.py: posições das esferas da rede de mundos e barras da rubrica. Não edite à mão. */\n"
+css_rede += "".join(f".placa-ato.pa-{k + 1} {{ left: {(125 + k * 250) / VW * 100:.2f}%; }}\n" for k in range(n_atos))
+css_rede += "".join(f".no-li.no-{n} {{ left: {x / VW * 100:.2f}%; top: {y / VH * 100:.2f}%; }}\n" for n, (x, y) in pos.items())
+# celular: a mesma rede em andares do jogo. Cada ato é um andar (nome, barra de vidro, duas colunas de esferas em
+# zigue-zague; um número ímpar deixa a última no meio). As posições viram linhas e colunas de grade.
+_cel, _lin, _antes = [], 1, 0
+for k in range(n_atos):
+    _cel.append(f"  .placa-ato.pa-{k + 1} {{ grid-row: {_lin}; left: auto; }}")
+    _lin += 1
+    nums = [m["n"] for m in colunas[k]]
+    lado0 = (_antes - k) % 2   # o ato seguinte começa do lado em que o anterior terminou
+    for i, n in enumerate(nums):
+        _cel.append(f"  .no-li.no-{n} {{ left: auto; top: auto; grid-row: {_lin + i}; grid-column: {(lado0 + i) % 2 + 1};{' margin-top: -46px;' if i else ' margin-top: 8px;'} }}")
+    _cel.append(f"  .no-li.no-{nums[0]}::before {{ content: \"\"; }}")
+    _lin += len(nums); _antes += len(nums)
+css_rede += "@media (max-width: 560px) {\n" + "\n".join(_cel) + "\n}\n"
+css_rede += "".join(f".rubrica .rb-{k} .r-barra i {{ width: {k * 100 // len(S['rubrica'])}%; }}\n" for k in range(1, len(S["rubrica"]) + 1))
 
 course = {
     "@context": "https://schema.org", "@type": "Course", "name": S["seo"]["titulo"]["pt"],
     "description": S["seo"]["desc"]["pt"], "url": URL, "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True,
-    "educationalLevel": "Iniciante", "teaches": S["seo"]["ensina"], "image": URL + "img/capa.png",
+    "educationalLevel": "Iniciante", "teaches": S["seo"]["ensina"], "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
     "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"},
     "author": {"@type": "Person", "name": "Yury Cavalcante", "url": "https://yucavalcante.com/"},
     "offers": {"@type": "Offer", "price": 0, "priceCurrency": "BRL", "category": "Free"},
     "syllabusSections": [{"@type": "Syllabus", "name": f"Mundo {m['n']}: {m['nome']}", "description": m["comp"]["pt"]} for m in S["mundos"]],
 }
+nav = [("jornada", L("Jornada", "Journey")), ("missao", L("Missão", "Mission")), ("personagens", L("Personagens", "Characters")), ("projeto", L("Projeto", "Project"))]
+nav_html = "".join(f'<a href="#{i}">{T(t)}</a>' for i, t in nav)
+alt_aquario = L("O laboratório Synapse: um aquário sob luz negra com uma rede neural de esferas de vidro penduradas por fios; o Axolotl, de vidro com brânquias cor-de-rosa, sorri no cascalho; o Téo, peixe-zebra, e a Profa. Hana, água-viva, nadam ao lado.",
+                "The Synapse lab: a tank under black light with a neural network of glass spheres hanging from threads; Axolotl, made of glass with pink gills, smiles on the gravel; Téo the zebrafish and Prof. Hana the jellyfish swim nearby.")
 
 pagina = f'''<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Gerado por scripts/gerar.py a partir de conteudo/. Não edite à mão. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- Gerado por scripts/gerar.py a partir de conteudo/site.json. Não edite à mão. -->
 <title>{e(S["seo"]["titulo"]["pt"])}</title>
 <meta name="description" content="{a(S["seo"]["desc"]["pt"])}">
-<meta name="theme-color" content="{S["cores"]["fundo"]}">
-<meta name="color-scheme" content="{S.get("esquema", "dark")}">
+<meta name="theme-color" content="#07060b">
+<meta name="color-scheme" content="dark">
 <link rel="canonical" href="{URL}">
 <link rel="alternate" hreflang="pt-BR" href="{URL}">
 <link rel="alternate" hreflang="en" href="{URL}?lang=en">
@@ -208,30 +184,29 @@ pagina = f'''<!doctype html>
 <meta property="og:title" content="{a(S["seo"]["titulo"]["pt"])}">
 <meta property="og:description" content="{a(S["seo"]["desc"]["pt"])}">
 <meta property="og:url" content="{URL}">
-<meta property="og:image" content="{URL}img/capa.png">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?{S["fontes"]["google"]}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v={S["versao_css"]}">
-<link rel="stylesheet" href="css/tema.css?v={S["versao_css"]}">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../fontes/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fontes/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/ementa.css?v={S["versao_css"]}">
+<link rel="stylesheet" href="../css/ementa-rede.css?v={S["versao_css"]}">
 <script type="application/ld+json">
 {json.dumps(course, ensure_ascii=False, indent=1)}
 </script>
 </head>
-<body data-titulo-pt="{a(S["seo"]["titulo"]["pt"])}" data-titulo-en="{a(S["seo"]["titulo"]["en"])}" class="lado-{C["hero"].get("lado", "esquerda")}">
+<body data-titulo-pt="{a(S["seo"]["titulo"]["pt"])}" data-titulo-en="{a(S["seo"]["titulo"]["en"])}">
 <a class="skip" href="#principal">{T(L("Pular para o conteúdo", "Skip to content"))}</a>
 
 <header class="topo">
   <div class="topo-in">
-    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-aria-pt="Voltar para a Code Fauna" data-aria-en="Back to Code Fauna"><span aria-hidden="true">&lt;</span><span class="voltar-tx" aria-hidden="true"> Code Fauna</span></a>
-    <a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="32" height="32"><span>{e(base)}<b>{e(suf)}</b></span></a>
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-aria-pt="Voltar para a Code Fauna" data-aria-en="Back to Code Fauna"><span aria-hidden="true">‹</span><span class="voltar-tx" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="#inicio">{e(base)}<b>{e(suf)}</b></a>
     <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections">{nav_html}</nav>
     <div class="ajustes">
       <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
@@ -241,85 +216,75 @@ pagina = f'''<!doctype html>
 </header>
 
 <main id="principal">
-  <section class="cena" id="inicio" aria-labelledby="titulo">
-    <div class="cena-arte">{arte("cena")}</div>
-    <div class="wrap cena-in">
-      <div class="hero-txt">
-        <p class="kicker"><a href="/code-fauna/">Code Fauna</a> / {T(S["hero"]["kicker"])}</p>
-        <h1 id="titulo" style="--letras:{len(base + suf)}">{e(base)}<span>{e(suf)}</span></h1>
-        <p class="slogan" lang="en">{e(S["slogan"])}</p>
+  <section class="abertura" id="inicio" aria-labelledby="titulo">
+    <div class="wrap">
+      <figure class="aquario">
+        <picture class="cena-quadro"><source media="(max-width: 560px)" srcset="../img/cena-fundo-cel.webp" width="860" height="860"><img class="aq-fundo" src="../img/cena-fundo.webp" width="1440" height="860" alt="{a(alt_aquario["pt"])}" data-aria-pt="{a(alt_aquario["pt"])}" data-aria-en="{a(alt_aquario["en"])}" fetchpriority="high"></picture>
+        <img class="aq-ax" src="../img/axolotl.webp" width="585" height="297" alt="">
+      </figure>
+      <div class="entrada vidro">
+        {T(L("Code Fauna · deep learning, do neurônio ao transformer", "Code Fauna · deep learning, from neuron to transformer"), "p", "kicker")}
+        <h1 id="titulo">{e(base)}<span>{e(suf)}</span></h1>
+        {T(L("Monte redes. Entenda o aprendizado.", S["slogan"]), "p", "slogan")}
         {T(S["hero"]["lead"], "p", "lead")}
-        <div class="hero-acoes">
-          <a class="btn primario" href="#jornada">{T(L("Ver a ementa", "See the syllabus"))}</a>
-          <span class="status"><i aria-hidden="true"></i>{T(L("Em desenho · jogo ainda não disponível", "In design · game not available yet"))}</span>
+        <div class="acoes">
+          <a class="btn" href="{JOGO}">{T(L("Jogar agora", "Play now"))}</a>
+          <a class="btn claro" href="#jornada">{T(L("Ver a ementa", "See the syllabus"))}</a>
         </div>
-        <ul class="stats">{stats_html}</ul>
       </div>
-      {widget_html}
     </div>
   </section>
 
-  <section id="sobre" class="faixa f1">
-    {divisor()}
+  <section id="sobre" class="faixa">
     <div class="wrap sobre">
       <div class="revela">{T(L("Sobre o curso", "About the course"), "p", "rotulo")}{T(S["sobre"]["texto"], "p", "sobre-txt")}</div>
-      <dl class="revela">
-        <div>{T(L("Para quem é", "Who it is for"), "dt")}{T(S["sobre"]["publico"], "dd")}</div>
-        <div>{T(L("Lugar na coleção", "Place in the collection"), "dt")}{T(S["sobre"]["lugar"], "dd")}</div>
-        <div>{T(L("Número no portfólio", "Portfolio number"), "dt")}<dd>Nº {S["num"]:02d} · {e(linha)}</dd></div>
+      <dl class="frascos revela">
+        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-ciano.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("Para quem é", "Who it is for"), "dt")}{T(S["sobre"]["publico"], "dd")}</div>
+        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-uv.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("Lugar na coleção", "Place in the collection"), "dt")}{T(S["sobre"]["lugar"], "dd")}</div>
+        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-rosa.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("No jogo", "In the game"), "dt")}{T(L(f"{n_mundos} mundos, 34 missões, um laboratório em que a rede treina de verdade e certificado. Nº {S['num']:02d} da coleção.", f"{n_mundos} worlds, 34 missions, a lab where the network really trains, and a certificate. No. {S['num']:02d} in the collection."), "dd")}</div>
       </dl>
     </div>
   </section>
 
-  <section id="jornada" class="faixa f0">
-    {divisor()}
+  <section id="jornada" class="faixa">
     <div class="wrap">
       <h2><small>{T(L("A jornada · ementa", "The journey · syllabus"))}</small>{T(S["jornada"]["titulo"])}</h2>
       {T(S["jornada"]["texto"], "p", "intro")}
-      {T(L(f"São {n_mundos} mundos em {n_atos} atos. Toque num mundo do mapa para ver a missão e o que você sai sabendo.", f"{n_mundos} worlds in {n_atos} acts. Tap a world on the map to see its mission and what you leave able to do."), "p", "intro dica")}
+      {T(L(f"Cada mundo é uma esfera de vidro da rede: {n_mundos} mundos em {n_atos} camadas. Toque numa esfera para ver a missão e o que você sai sabendo.", f"Each world is a glass sphere in the network: {n_mundos} worlds in {n_atos} layers. Tap a sphere to see its mission and what you leave able to do."), "p", "intro dica")}
 {mapa_html}
     </div>
   </section>
 
-  <section id="missao" class="faixa f2">
-    {divisor()}
+  <section id="missao" class="faixa">
     <div class="wrap">
       <h2><small>{T(L("Ciclo de jogo", "Game loop"))}</small>{T(L("Como funciona uma missão", "How a mission works"))}</h2>
-      <div class="ciclo-wrap">{ciclo_svg}<ol class="ciclo" style="--passos:{nc}">{ciclo_html}</ol></div>
+      <ol class="ciclo">{ciclo_html}</ol>
 {missao_html}
     </div>
   </section>
 
-  <section id="personagens" class="faixa f0">
-    {divisor()}
+  <section id="personagens" class="faixa">
     <div class="wrap">
       <h2><small>{T(L("Personagens", "Characters"))}</small>{T(S["personagens_titulo"])}</h2>
-      <div class="palco">
-        <div class="palco-arte" aria-hidden="true">{arte("palco")}</div>
-        <ul class="pers">{"".join(pers_html)}</ul>
-      </div>
+      <ul class="pers">{pers_html}</ul>
     </div>
   </section>
 
-  <section id="projeto" class="faixa f1">
-    {divisor()}
+  <section id="projeto" class="faixa">
     <div class="wrap final">
       <div class="revela">
         <h2><small>{T(L("Projeto final", "Final project"))}</small>{T(S["projeto"]["titulo"])}</h2>
         {T(S["projeto"]["texto"], "p")}
-        <ul class="rubrica">{rub_html}</ul>
-        {T(NOTA, "p", "nota")}
       </div>
-      <div class="revela mvp">
-        <h2><small>{T(L("Primeira versão", "First version"))}</small>{T(L("Por onde o jogo começa", "Where the game starts"))}</h2>
-        {T(S["mvp"]["texto"], "p")}
-        <ul class="chips">{mvp_html}</ul>
+      <div class="vidro revela">
+        {T(L("Como o domínio é medido", "How mastery is measured"), "p", "rotulo")}
+        <ul class="rubrica">{rub_html}</ul>
+        {T(S["rubrica_nota"], "p", "nota")}
       </div>
     </div>
   </section>
 
-  <section id="principios" class="faixa f0">
-    {divisor()}
+  <section id="principios" class="faixa">
     <div class="wrap">
       <h2><small>{T(L("Princípios", "Principles"))}</small>{T(S["principios_titulo"])}</h2>
       <ul class="princ">{princ_html}</ul>
@@ -328,27 +293,26 @@ pagina = f'''<!doctype html>
 </main>
 
 <footer class="rodape">
-  {divisor()}
   <div class="wrap rodape-in">
-    <div class="rodape-guia" aria-hidden="true">{arte(GUIA)}</div>
-    <div>
-    <p><a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="28" height="28"><span>{e(base)}<b>{e(suf)}</b></span></a></p>
-    {T(L(f"{nome} faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho: esta ementa vem do documento de design e pode mudar.", f"{nome} is part of Code Fauna, a free and open source collection of games to learn technology. The game is still being designed: this syllabus comes from the design document and may change."), "p")}
-    <p class="links"><a href="/code-fauna/">{T(L("Todos os jogos da Code Fauna", "All Code Fauna games"))}</a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/{S["slug"]}.md">{T(L("Documento de design (GDD)", "Design document (GDD)"))}</a><a href="/code-fauna/privacidade/">{T(L("Privacidade", "Privacy"))}</a><a href="/code-fauna/termos/">{T(L("Termos de uso", "Terms of use"))}</a></p>
+    <p><a class="marca" href="{JOGO}">{e(base)}<b>{e(suf)}</b></a></p>
+    {T(L(f"{nome} faz parte da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia.", f"{nome} is part of Code Fauna, a free and open source collection of games to learn technology."), "p")}
+    <p class="links"><a href="{JOGO}">{T(L("Jogar", "Play"))}</a><a href="../aulas/">{T(L("Aulas para ler", "Lessons to read"))}</a><a href="/code-fauna/">{T(L("Todos os jogos da Code Fauna", "All Code Fauna games"))}</a><a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/{S["slug"]}.md">{T(L("Documento de design (GDD)", "Design document (GDD)"))}</a><a href="/code-fauna/privacidade/">{T(L("Privacidade", "Privacy"))}</a><a href="/code-fauna/termos/">{T(L("Termos de uso", "Terms of use"))}</a></p>
     {T(L("Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.", "Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0."), "p", "licenca")}
-    </div>
   </div>
 </footer>
-<script src="js/site.js?v={S["versao_css"]}"></script>
+<script src="../js/site.js?v={S["versao_css"]}"></script>
 </body>
 </html>
 '''
 
-arq = RAIZ / "index.html"
+arq = RAIZ / "ementa" / "index.html"
+arq_css = RAIZ / "css" / "ementa-rede.css"
+arq.parent.mkdir(exist_ok=True)
 if "--conferir" in sys.argv:
-    if not arq.exists() or arq.read_text(encoding="utf-8") != pagina:
-        sys.exit("index.html desatualizado: rode python3 scripts/gerar.py")
-    print("index.html em dia com conteudo/.")
+    if not arq.exists() or arq.read_text(encoding="utf-8") != pagina or not arq_css.exists() or arq_css.read_text(encoding="utf-8") != css_rede:
+        sys.exit("ementa/index.html desatualizado: rode python3 scripts/gerar.py")
+    print("ementa/index.html em dia com conteudo/.")
 else:
     arq.write_text(pagina, encoding="utf-8")
-    print(f"index.html gerado: {n_mundos} mundos, {n_atos} atos.")
+    arq_css.write_text(css_rede, encoding="utf-8")
+    print(f"ementa/index.html gerado: {n_mundos} mundos, {n_atos} atos.")

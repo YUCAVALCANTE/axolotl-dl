@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Representações vetoriais: aula grátis de deep learning · Axolotl.dl</title>
+<meta name="description" content="Mundo 12 do Axolotl.dl: Criar e interpretar embeddings e medir semelhança entre vetores. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/aulas/12/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Representações vetoriais: aula grátis de deep learning · Axolotl.dl">
+<meta property="og:description" content="Mundo 12 do Axolotl.dl: Criar e interpretar embeddings e medir semelhança entre vetores. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/aulas/12/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Representações vetoriais",
+  "description": "Mundo 12 do Axolotl.dl: Criar e interpretar embeddings e medir semelhança entre vetores. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/axolotl-dl/aulas/12/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "One-hot",
+   "Embedding",
+   "Produto escalar",
+   "Similaridade do cosseno"
+  ],
+  "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Axolotl.dl · Curso de deep learning grátis",
+   "url": "https://yucavalcante.com/axolotl-dl/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Axolotl.dl",
+    "item": "https://yucavalcante.com/axolotl-dl/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Representações vetoriais",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/12/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Axolotl<b>.dl</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo 12</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 12 · <span lang="en">Embeddings</span></p>
+    <h1>Representações vetoriais</h1>
+    <p class="sub">Mapear palavras do laboratório num espaço onde parecidas ficam perto. Ao final, você vai saber: criar e interpretar embeddings e medir semelhança entre vetores.</p>
+    <p><a class="btn" href="../../#/mundo/12">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 12.1</p>
+      <h2 id="c0">Palavras viram pontos</h2>
+      <p class="caso">O Téo quer que a rede leia os relatórios do laboratório. Ele começou dando um número para cada palavra: “água” = 1, “aquário” = 2, “ração” = 3. A Profa. Hana avisa que isso engana a rede.</p>
+      <h3>A ideia</h3>
+      <p>Números soltos criam uma ordem falsa (ração seria “maior” que água). O <strong>one-hot</strong> evita isso, mas cada palavra vira um vetor enorme e todas ficam igualmente distantes. Um <strong>embedding</strong> dá a cada palavra um vetor <strong>curto e aprendido</strong>, e palavras usadas em contextos parecidos acabam <strong>perto</strong> umas das outras.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>One-hot</dt><dd>Vetor de zeros com um único 1 na posição da palavra.</dd></div>
+          <div><dt>Embedding</dt><dd>Vetor curto e aprendido que representa uma palavra ou item.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Um embedding troca cada item por um <strong>vetor curto e aprendido</strong>: parecidos ficam <strong>perto</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Words become points. An embedding replaces each item with a <strong>short, learned vector</strong>: similar ones sit <strong>close</strong>.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 12.2</p>
+      <h2 id="c1">Medir parecença com ângulos</h2>
+      <p class="caso">Com os embeddings prontos, a Profa. Hana quer uma busca: digitar “ração” e achar as palavras mais parecidas nos relatórios. Para isso, precisa de uma régua de <strong>parecença</strong> entre vetores.</p>
+      <h3>A ideia</h3>
+      <p>A <strong>similaridade do cosseno</strong> mede o ângulo entre dois vetores: 1 é mesma direção, 0 é perpendicular, −1 é oposto. Conta: produto escalar dividido pelo produto dos comprimentos. Ela ignora o tamanho dos vetores e olha só a <strong>direção</strong>, que é onde o significado mora.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Produto escalar</dt><dd>Soma dos produtos posição a posição de dois vetores.</dd></div>
+          <div><dt>Similaridade do cosseno</dt><dd>O cosseno do ângulo entre dois vetores, de −1 a 1.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Para comparar embeddings, use o <strong>cosseno</strong>: perto de 1 é parecido, perto de 0 é sem relação.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Measuring likeness with angles. To compare embeddings, use <strong>cosine</strong>: near 1 is similar, near 0 is unrelated.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../11/">‹ Mundo 11</a> <a href="../13/">Mundo 13 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

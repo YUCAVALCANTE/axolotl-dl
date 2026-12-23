@@ -1,0 +1,55 @@
+/* Gerado por scripts/gerar.py: posições das esferas da rede de mundos e barras da rubrica. Não edite à mão. */
+.placa-ato.pa-1 { left: 12.50%; }
+.placa-ato.pa-2 { left: 37.50%; }
+.placa-ato.pa-3 { left: 62.50%; }
+.placa-ato.pa-4 { left: 87.50%; }
+.no-li.no-1 { left: 12.50%; top: 28.03%; }
+.no-li.no-2 { left: 12.50%; top: 47.73%; }
+.no-li.no-3 { left: 12.50%; top: 67.42%; }
+.no-li.no-4 { left: 12.50%; top: 87.12%; }
+.no-li.no-5 { left: 37.50%; top: 28.03%; }
+.no-li.no-6 { left: 37.50%; top: 47.73%; }
+.no-li.no-7 { left: 37.50%; top: 67.42%; }
+.no-li.no-8 { left: 37.50%; top: 87.12%; }
+.no-li.no-9 { left: 62.50%; top: 26.06%; }
+.no-li.no-10 { left: 62.50%; top: 41.82%; }
+.no-li.no-11 { left: 62.50%; top: 57.58%; }
+.no-li.no-12 { left: 62.50%; top: 73.33%; }
+.no-li.no-13 { left: 62.50%; top: 89.09%; }
+.no-li.no-14 { left: 87.50%; top: 26.06%; }
+.no-li.no-15 { left: 87.50%; top: 41.82%; }
+.no-li.no-16 { left: 87.50%; top: 57.58%; }
+.no-li.no-17 { left: 87.50%; top: 73.33%; }
+.no-li.no-18 { left: 87.50%; top: 89.09%; }
+@media (max-width: 560px) {
+  .placa-ato.pa-1 { grid-row: 1; left: auto; }
+  .no-li.no-1 { left: auto; top: auto; grid-row: 2; grid-column: 1; margin-top: 8px; }
+  .no-li.no-2 { left: auto; top: auto; grid-row: 3; grid-column: 2; margin-top: -46px; }
+  .no-li.no-3 { left: auto; top: auto; grid-row: 4; grid-column: 1; margin-top: -46px; }
+  .no-li.no-4 { left: auto; top: auto; grid-row: 5; grid-column: 2; margin-top: -46px; }
+  .no-li.no-1::before { content: ""; }
+  .placa-ato.pa-2 { grid-row: 6; left: auto; }
+  .no-li.no-5 { left: auto; top: auto; grid-row: 7; grid-column: 2; margin-top: 8px; }
+  .no-li.no-6 { left: auto; top: auto; grid-row: 8; grid-column: 1; margin-top: -46px; }
+  .no-li.no-7 { left: auto; top: auto; grid-row: 9; grid-column: 2; margin-top: -46px; }
+  .no-li.no-8 { left: auto; top: auto; grid-row: 10; grid-column: 1; margin-top: -46px; }
+  .no-li.no-5::before { content: ""; }
+  .placa-ato.pa-3 { grid-row: 11; left: auto; }
+  .no-li.no-9 { left: auto; top: auto; grid-row: 12; grid-column: 1; margin-top: 8px; }
+  .no-li.no-10 { left: auto; top: auto; grid-row: 13; grid-column: 2; margin-top: -46px; }
+  .no-li.no-11 { left: auto; top: auto; grid-row: 14; grid-column: 1; margin-top: -46px; }
+  .no-li.no-12 { left: auto; top: auto; grid-row: 15; grid-column: 2; margin-top: -46px; }
+  .no-li.no-13 { left: auto; top: auto; grid-row: 16; grid-column: 1; margin-top: -46px; }
+  .no-li.no-9::before { content: ""; }
+  .placa-ato.pa-4 { grid-row: 17; left: auto; }
+  .no-li.no-14 { left: auto; top: auto; grid-row: 18; grid-column: 1; margin-top: 8px; }
+  .no-li.no-15 { left: auto; top: auto; grid-row: 19; grid-column: 2; margin-top: -46px; }
+  .no-li.no-16 { left: auto; top: auto; grid-row: 20; grid-column: 1; margin-top: -46px; }
+  .no-li.no-17 { left: auto; top: auto; grid-row: 21; grid-column: 2; margin-top: -46px; }
+  .no-li.no-18 { left: auto; top: auto; grid-row: 22; grid-column: 1; margin-top: -46px; }
+  .no-li.no-14::before { content: ""; }
+}
+.rubrica .rb-1 .r-barra i { width: 25%; }
+.rubrica .rb-2 .r-barra i { width: 50%; }
+.rubrica .rb-3 .r-barra i { width: 75%; }
+.rubrica .rb-4 .r-barra i { width: 100%; }

@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Página não encontrada · Axolotl.dl</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/axolotl-dl/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/axolotl-dl/css/estilo.css">
-<link rel="stylesheet" href="/axolotl-dl/css/tema.css">
+<link rel="stylesheet" href="/axolotl-dl/css/jogo.css?v=1">
+<link rel="stylesheet" href="/axolotl-dl/css/aula.css?v=1">
 </head>
-<body>
-<main class="wrap" style="min-height:100vh;display:grid;place-content:center;gap:12px;max-width:40rem">
-  <p class="kicker">404 · Deep learning</p>
-  <h1 style="font-size:clamp(2.2rem,7vw,3.4rem)">Este caminho não existe.</h1>
-  <p class="lead">O endereço não leva a lugar nenhum. Volte para a ementa do Axolotl.dl.<br><span lang="en">This address leads nowhere. Go back to the Axolotl.dl syllabus.</span></p>
-  <p><a class="btn primario" href="/axolotl-dl/">Voltar ao Axolotl.dl</a></p>
+<body class="aula">
+<main id="aula" class="aula-in nao-achou">
+  <img src="/axolotl-dl/img/axolotl.webp" alt="" width="293" height="138">
+  <p class="kicker-claro">404 · Laboratório Synapse</p>
+  <h1>Este neurônio não existe na rede.</h1>
+  <p class="sub">O endereço não leva a nenhum lugar do aquário. Volte para a rede e escolha outro mundo.<br><span lang="en">This address leads nowhere in the tank. Go back to the network and pick another world.</span></p>
+  <p><a class="btn ouro" href="/axolotl-dl/">Voltar ao Axolotl.dl</a> <a class="btn couro" href="/axolotl-dl/aulas/">Ler as aulas</a></p>
 </main>
 </body>
 </html>

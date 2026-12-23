@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Autoencoders e noções de difusão: aula grátis de deep learning · Axolotl.dl</title>
+<meta name="description" content="Mundo 15 do Axolotl.dl: Explicar autoencoders e a ideia por trás dos modelos de difusão. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/aulas/15/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Autoencoders e noções de difusão: aula grátis de deep learning · Axolotl.dl">
+<meta property="og:description" content="Mundo 15 do Axolotl.dl: Explicar autoencoders e a ideia por trás dos modelos de difusão. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/aulas/15/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Autoencoders e noções de difusão",
+  "description": "Mundo 15 do Axolotl.dl: Explicar autoencoders e a ideia por trás dos modelos de difusão. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/axolotl-dl/aulas/15/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Espaço latente",
+   "Reconstrução",
+   "Difusão",
+   "Passo de remoção de ruído"
+  ],
+  "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Axolotl.dl · Curso de deep learning grátis",
+   "url": "https://yucavalcante.com/axolotl-dl/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Axolotl.dl",
+    "item": "https://yucavalcante.com/axolotl-dl/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Autoencoders e noções de difusão",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/15/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Axolotl<b>.dl</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo 15</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 15 · <span lang="en">Generative</span></p>
+    <h1>Autoencoders e noções de difusão</h1>
+    <p class="sub">Comprimir e reconstruir imagens e gerar variações. Ao final, você vai saber: explicar autoencoders e a ideia por trás dos modelos de difusão.</p>
+    <p><a class="btn" href="../../#/mundo/15">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 15.1</p>
+      <h2 id="c0">Espremer e reconstruir</h2>
+      <p class="caso">As câmeras gravam milhares de fotos por dia e o disco do laboratório está lotando. A Profa. Hana propõe uma rede que <strong>espreme</strong> cada foto num punhado de números e depois a <strong>reconstrói</strong>.</p>
+      <h3>A ideia</h3>
+      <p>Um <strong>autoencoder</strong> tem duas metades: o <strong>codificador</strong> leva a entrada a um <strong>gargalo</strong> pequeno (o espaço latente), e o <strong>decodificador</strong> tenta reconstruir a entrada a partir dali. A perda é a diferença entre original e reconstrução. Como o gargalo é estreito, a rede é obrigada a guardar só o <strong>essencial</strong>.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Espaço latente</dt><dd>O código pequeno do gargalo, que resume a entrada.</dd></div>
+          <div><dt>Reconstrução</dt><dd>A saída do decodificador, que tenta copiar a entrada.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Autoencoder: <strong>codifica</strong> num gargalo, <strong>decodifica</strong> de volta. Erro alto = entrada estranha.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Squeeze and rebuild. Autoencoder: <strong>encode</strong> into a bottleneck, <strong>decode</strong> back. High error = strange input.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 15.2</p>
+      <h2 id="c1">Gerar a partir do ruído</h2>
+      <p class="caso">O Axolotl mostra um truque: pegar uma foto, cobri-la de ruído aos pouquinhos até virar chuvisco, e treinar uma rede para <strong>desfazer</strong> cada passinho. Depois é só começar do chuvisco puro e ir limpando.</p>
+      <h3>A ideia</h3>
+      <p>Num <strong>modelo de difusão</strong>, o processo <strong>para a frente</strong> soma ruído em muitos passos até sobrar ruído puro. A rede aprende o caminho <strong>de volta</strong>: em cada passo, prevê o ruído que foi somado e o remove. Para gerar, começa-se de ruído novo e repete-se a limpeza dezenas de vezes. Cada ponto de partida dá uma imagem diferente.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Difusão</dt><dd>Gerar imagens removendo ruído passo a passo.</dd></div>
+          <div><dt>Passo de remoção de ruído</dt><dd>A rede prevê o ruído e tira um pouco dele.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Difusão gera <strong>tirando ruído aos poucos</strong>; cada passo custa uma passada da rede. Avalie sempre em <strong>dados reais</strong>.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> Generating from noise. Diffusion generates by <strong>removing noise gradually</strong>; each step costs one network pass. Always evaluate on <strong>real data</strong>.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../14/">‹ Mundo 14</a> <a href="../16/">Mundo 16 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

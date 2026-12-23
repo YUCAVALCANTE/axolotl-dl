@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Regra da cadeia e backpropagation: aula grátis de deep learning · Axolotl.dl</title>
+<meta name="description" content="Mundo 5 do Axolotl.dl: Aplicar a regra da cadeia e entender o que o backprop calcula. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<link rel="canonical" href="https://yucavalcante.com/axolotl-dl/aulas/05/">
+<meta name="theme-color" content="#0f241c">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Regra da cadeia e backpropagation: aula grátis de deep learning · Axolotl.dl">
+<meta property="og:description" content="Mundo 5 do Axolotl.dl: Aplicar a regra da cadeia e entender o que o backprop calcula. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.">
+<meta property="og:url" content="https://yucavalcante.com/axolotl-dl/aulas/05/">
+<meta property="og:image" content="https://yucavalcante.com/axolotl-dl/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Regra da cadeia e backpropagation",
+  "description": "Mundo 5 do Axolotl.dl: Aplicar a regra da cadeia e entender o que o backprop calcula. Dois casos do laboratório Synapse, com a ideia, as palavras novas e a regra de cada um.",
+  "url": "https://yucavalcante.com/axolotl-dl/aulas/05/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Regra da cadeia",
+   "Backpropagation",
+   "Gradiente que some",
+   "Gradiente que explode"
+  ],
+  "image": "https://yucavalcante.com/axolotl-dl/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Axolotl.dl · Curso de deep learning grátis",
+   "url": "https://yucavalcante.com/axolotl-dl/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Axolotl.dl",
+    "item": "https://yucavalcante.com/axolotl-dl/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Regra da cadeia e backpropagation",
+    "item": "https://yucavalcante.com/axolotl-dl/aulas/05/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Axolotl<b>.dl</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Axolotl.dl</a> › <a href="../">Aulas</a> › Mundo 5</nav>
+  <header class="aula-topo">
+    <p class="kicker-claro">Aula grátis · Mundo 5 · <span lang="en">Backprop</span></p>
+    <h1>Regra da cadeia e backpropagation</h1>
+    <p class="sub">Levar o erro de volta pela rede, camada por camada. Ao final, você vai saber: aplicar a regra da cadeia e entender o que o backprop calcula.</p>
+    <p><a class="btn" href="../../#/mundo/5">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 5.1</p>
+      <h2 id="c0">A culpa volta pela corrente</h2>
+      <p class="caso">A rede errou, e a Profa. Hana quer saber <strong>quanto</strong> cada peso contribuiu para o erro. O truque é andar de trás para a frente, multiplicando as pequenas culpas de cada elo. Isso tem nome: <strong>regra da cadeia</strong>.</p>
+      <h3>A ideia</h3>
+      <p>Se y depende de h, e h depende de w, então a influência de w em y é o produto das influências: <strong>dy/dw = dy/dh · dh/dw</strong>. O <strong>backpropagation</strong> aplica essa regra da perda para trás, camada por camada, e reaproveita cada conta já feita.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Regra da cadeia</dt><dd>A derivada de uma função composta é o produto das derivadas de cada etapa.</dd></div>
+          <div><dt>Backpropagation</dt><dd>Calcular os gradientes de todos os pesos andando da perda para a entrada.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> O gradiente de um peso é o <strong>produto</strong> das derivadas locais no caminho entre ele e a perda.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The blame travels back down the chain. A weight&#x27;s gradient is the <strong>product</strong> of the local derivatives on the path between it and the loss.</p>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 5.2</p>
+      <h2 id="c1">O sinal que some no caminho</h2>
+      <p class="caso">Numa rede funda do laboratório, as primeiras camadas não aprendem nada: os pesos delas quase não se mexem. O Axolotl suspeita que o gradiente está sumindo antes de chegar lá.</p>
+      <h3>A ideia</h3>
+      <p>Como o backprop <strong>multiplica</strong> derivadas, muitos fatores menores que 1 levam o produto quase a zero: é o <strong>gradiente que some</strong> (vanishing gradient). A sigmoide tem derivada máxima de 0,25, então dez camadas dela encolhem o sinal brutalmente. A ReLU tem derivada 1 na parte positiva e sofre muito menos. Fatores maiores que 1 fazem o contrário: o gradiente <strong>explode</strong>.</p>
+      <h3>Palavras novas</h3>
+        <dl class="termos">
+          <div><dt>Gradiente que some</dt><dd>Quando o produto de muitas derivadas pequenas fica perto de zero.</dd></div>
+          <div><dt>Gradiente que explode</dt><dd>Quando o produto de muitas derivadas grandes cresce sem controle.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o diário:</span> Derivadas <strong>pequenas multiplicadas</strong> somem; <strong>grandes multiplicadas</strong> explodem. ReLU ajuda a manter o meio-termo.</p>
+      <p lang="en" class="em-ingles"><span>In English:</span> The signal that fades on the way. <strong>Small derivatives multiplied</strong> vanish; <strong>large ones multiplied</strong> explode. ReLU helps keep the middle ground.</p>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../04/">‹ Mundo 4</a> <a href="../06/">Mundo 6 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Axolotl.dl faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0. O laboratório Synapse e seus casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>
