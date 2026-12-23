@@ -346,7 +346,7 @@ async function iniciar() {
   aplicarAjustes();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', aplicarAjustes);
   try {
-    const r = await fetch('conteudo/jogo.json?v=1');
+    const r = await fetch('conteudo/jogo.json?v=2');
     C = await r.json();
   } catch {
     limpar(raiz).append(h('p', { class: 'erro-carga' }, t('erroCarregar')));
