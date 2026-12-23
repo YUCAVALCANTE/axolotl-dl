@@ -974,7 +974,7 @@ a.peca-in:hover img, a.peca-in:focus-visible img { transform: translateY(-5px) r
 .roteiro .feita { color: var(--texto); } .roteiro .feita::marker { color: var(--ciano); }
 .guia { margin-top: 24px; } .guia h2, .fontes h2, .termos h2 { margin-top: 0; }
 .fontes { margin-top: 24px; } .fontes li { overflow-wrap: anywhere; margin-bottom: 6px; } .fontes ul { padding-left: 20px; }
-.fontes a { display: inline-block; padding: 3px 0; }
+.fontes a { display: inline-block; vertical-align: top; padding: 3px 0; }
 .sozinho { margin: 0 0 18px; padding: 12px 18px; border-left: 3px solid var(--rosa); background: rgba(255, 95, 176, .08); border-radius: 0 14px 14px 0; }
 .foco-corpo code:not(pre code), .balao code, .tab-papel code, .saida-erro code { font: 400 .92em var(--mono); color: #cdeffd; background: rgba(159, 233, 255, .1); padding: .08em .32em; border-radius: 5px; overflow-wrap: anywhere; }
 .exemplo { margin: 0 0 20px; } .exemplo figcaption { margin-top: 8px; font-size: .93rem; color: var(--texto-s); }
@@ -1007,6 +1007,7 @@ a.peca-in:hover img, a.peca-in:focus-visible img { transform: translateY(-5px) r
 .forno-rot { margin: 0 0 8px; font: 600 .78rem var(--mono); text-transform: uppercase; letter-spacing: .05em; color: #ffb36b; }
 .saida { padding: 14px 16px; border-radius: 14px 17px 13px 16px; border: 1.5px solid rgba(255, 154, 60, .45); background: #100a12; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .2), inset 0 -14px 26px rgba(255, 122, 40, .1); max-height: 340px; overflow: auto; }
 .saida pre { margin: 0; font: 400 .8rem/1.6 var(--mono); color: #f2efff; white-space: pre; }
+.saida pre.texto { white-space: pre-wrap; overflow-wrap: anywhere; }
 .saida p { margin: 0; } .saida-vazia { color: var(--texto-s); font-size: .95rem; }
 .saida-erro { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255, 138, 158, .5); } .saida-erro:first-child { margin: 0; padding: 0; border: 0; }
 .erro-cru { margin: 8px 0 0 !important; font: 400 .82rem/1.5 var(--mono) !important; color: var(--erro) !important; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -1061,6 +1062,6 @@ a.peca-in:hover img, a.peca-in:focus-visible img { transform: translateY(-5px) r
 }
 @media (max-width: 760px) {
   /* no celular a fala flutua: o fim do forno (gráfico e números) precisa rolar até ficar acima dela */
-  .palco.palco-oficina { padding-bottom: 240px; }
+  .palco.palco-oficina.com-forno { padding-bottom: 240px; }
   .visor-numeros summary, .saida { scroll-margin-bottom: 250px; }
 }

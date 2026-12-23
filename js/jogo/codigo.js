@@ -74,7 +74,8 @@ export function etapaCodigo(ex, chave) {
     } catch { r = { semPython: 'rede' }; }
     pararRelogio(); estado.textContent = '';
     if (r.semPython) return { semPython: true };
-    limpar(saida).append(r.saida ? h('pre', {}, r.saida.replace(/\n$/, '')) : r.erro ? null : h('p', { class: 'saida-vazia' }, L('O código rodou e não escreveu nada.', 'The code ran and printed nothing.')),
+    // texto corrido quebra a linha; matriz e tabela mantêm as colunas e rolam para o lado
+    limpar(saida).append(r.saida ? h('pre', { class: /\]\s*$|^ *\[| {4}/m.test(r.saida) ? '' : 'texto' }, r.saida.replace(/\n$/, '')) : r.erro ? null : h('p', { class: 'saida-vazia' }, L('O código rodou e não escreveu nada.', 'The code ran and printed nothing.')),
       r.erro ? h('div', { class: 'saida-erro' }, cru(r.erro) || h('p', {}, r.erro.tipo === 'Parado' ? L('Interrompido por você.', 'Stopped by you.') : L(`Interrompido aos ${TEMPO / 1000} s.`, `Stopped at ${TEMPO / 1000} s.`))) : null);
     visor.desenhar(r.camadas || []);
     if (!r.ok) return { ok: false, detalhe: r.erro.tipo, titulo: r.erro.linha ? L(`Parou na linha ${r.erro.linha}`, `Stopped at line ${r.erro.linha}`) : L('O código parou', 'The code stopped'), fb: traduzErro(r.erro) };
