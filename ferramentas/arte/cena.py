@@ -46,7 +46,8 @@ def rede(k, refr, x0=650, dx=225, ys=((230,350,470),(190,300,410,520),(290,440))
             s += esfera(k, x, y, r, (CIANO, "#a58bff", ROSA)[i], (i, j) == morto, refr)
     return s
 
-def cena(k="c", w=1440, h=860, com_axolote=True):
+def cena(k="c", w=1440, h=860, com_axolote=True, dx=0):
+    """dx desloca o conteúdo (rede, bichos, pedra) para a esquerda: a versão quadrada do celular usa w=860, dx=540."""
     rnd = random.Random(8)
     s = defs(k)
     s += f'<rect width="{w}" height="{h}" fill="{PRETO}"/>'
@@ -55,7 +56,7 @@ def cena(k="c", w=1440, h=860, com_axolote=True):
     s += f'<clipPath id="{k}-tq"><rect x="44" y="100" width="{w-88}" height="{h-150}"/></clipPath>'
     fundo_tq = (f'<rect x="44" y="100" width="{w-88}" height="{h-150}" fill="url(#{k}-luz)"/>' +
                 particulas(w, h-50, 11, 900, 100))
-    for x in (260, 560, 900, 1160):
+    for x in [x for x in (260, 560, 900, 1160) if x < w - 200] or (120, 420):
         fundo_tq += f'<path d="M{x},100 L{x+90},100 L{x+170},{h-50} L{x+20},{h-50}Z" fill="{UV}" fill-opacity=".06"/>'
     s += f'<g id="{k}-fd" clip-path="url(#{k}-tq)">{fundo_tq}</g>'
     refr = f'<use href="#{k}-fd"/>'
@@ -69,6 +70,7 @@ def cena(k="c", w=1440, h=860, com_axolote=True):
                 f'<circle cx="{x-r*.35:.0f}" cy="{y-r*.4:.0f}" r="{r*.2:.1f}" fill="#fff" fill-opacity=".75"/>')
     s += f'<g clip-path="url(#{k}-tq)"><rect x="44" y="720" width="{w-88}" height="{h-770}" fill="#120d22"/>{cas}</g>'
     # pedra porosa e a coluna de bolhas que sai dela
+    s += f'<g transform="translate({-dx},0)">'
     s += f'<rect x="1290" y="702" width="34" height="22" rx="6" fill="#4a4258"/><rect x="1290" y="702" width="34" height="22" rx="6" fill="none" stroke="#000" stroke-opacity=".5"/>'
     s += f'<path d="M1307,702 C1307,600 1330,300 1330,104" stroke="#cfd6ff" stroke-opacity=".18" stroke-width="5" fill="none"/>'
     s += bolhas([(1304 + 12*math.sin(i*.8) + rnd.uniform(-4, 4), 692 - i*14.5, rnd.uniform(2.2, 5.5)) for i in range(40)])
@@ -77,15 +79,17 @@ def cena(k="c", w=1440, h=860, com_axolote=True):
     s += g(1180, 600, 1.15, peixe_zebra(k), fx=True)
     if com_axolote:
         s += g(390, 690, 1.08, axolote(k, refr=f'<g transform="scale({1/1.08:.4f}) translate(-390,-690)">{refr}</g>'))
+    s += '</g>'
     # cáusticas de luz que o vidro concentra no cascalho (sinal de vidro maciço)
     # água: linha d'água e menisco
     s += f'<rect x="44" y="96" width="{w-88}" height="6" fill="{CIANO}" fill-opacity=".12"/><path d="M44,99 H{w-44}" stroke="#e3ebff" stroke-opacity=".55" stroke-width="1.5"/>'
     # lâmpada de luz negra presa na tampa
     s += f'<path d="M24,18 H{w-24} V60 H24Z" fill="#17131d"/><path d="M24,18 H{w-24}" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>'
     s += f'<rect x="24" y="60" width="{w-48}" height="34" fill="#0c0a11"/>'
-    s += fluor(k, f'<rect x="300" y="70" width="840" height="13" rx="6.5" fill="#9a7dff"/>')
-    s += f'<rect x="300" y="70" width="840" height="13" rx="6.5" fill="none" stroke="#fff" stroke-opacity=".4"/>'
-    s += f'<rect x="284" y="66" width="16" height="21" rx="3" fill="#2a2433"/><rect x="1140" y="66" width="16" height="21" rx="3" fill="#2a2433"/>'
+    lx = round(w * 300 / 1440); lw = w - 2 * lx
+    s += fluor(k, f'<rect x="{lx}" y="70" width="{lw}" height="13" rx="6.5" fill="#9a7dff"/>')
+    s += f'<rect x="{lx}" y="70" width="{lw}" height="13" rx="6.5" fill="none" stroke="#fff" stroke-opacity=".4"/>'
+    s += f'<rect x="{lx-16}" y="66" width="16" height="21" rx="3" fill="#2a2433"/><rect x="{lx+lw}" y="66" width="16" height="21" rx="3" fill="#2a2433"/>'
     s += vidro(k, f"M44,88 H{w-44} V96 H44Z", "#e3ebff", esp=1.5, fundo_op=.14, borda_op=.6)
     # o tanque: vidro grosso, quinas de silicone com bolhas presas
     s += f'<rect x="38" y="58" width="{w-76}" height="{h-100}" rx="4" fill="none" stroke="#e3ebff" stroke-opacity=".35" stroke-width="6"/>'

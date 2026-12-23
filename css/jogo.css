@@ -220,7 +220,7 @@ main:focus { outline: none; }
 .rodape .links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- o Axolotl vivo, em camadas ---------- */
-.axolotl-vivo { position: relative; aspect-ratio: 585 / 287; pointer-events: none; }
+.axolotl-vivo { position: relative; aspect-ratio: 585 / 297; pointer-events: none; }
 .ax-flutua { position: absolute; inset: 0; animation: flutua 6s ease-in-out infinite; }
 .axolotl-vivo img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ax-branquias, .ax-branquias-murcha, .ax-longe, .ax-longe-murcha { transform-origin: 75.2% 42.9%; }
@@ -240,7 +240,7 @@ main:focus { outline: none; }
 @keyframes piscar { 0%, 93% { opacity: 0; } 94%, 97% { opacity: 1; } 98% { opacity: 0; } }
 @keyframes pulo { 0% { transform: translateY(0); } 40% { transform: translateY(-6%) rotate(-2deg); } 100% { transform: translateY(0); } }
 @keyframes inclina { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-3deg) translateY(-1%); } }
-.axolotl-vivo.na-cena { position: absolute; left: 3.683%; top: 52.856%; width: 43.875%; }
+.axolotl-vivo.na-cena { position: absolute; left: 3.683%; top: 51.6%; width: 43.875%; }
 .sem-movimento *, .sem-movimento *::before, .sem-movimento *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 
 /* ---------- tela focada (missão, revisão, teste, projeto) ---------- */
@@ -677,7 +677,7 @@ html.contraste body { background: #000; }
 @keyframes afunda { to { transform: translateY(2.5%); } }
 .axolotl-vivo.feliz .ax-branquias, .axolotl-vivo.feliz .ax-longe { filter: brightness(1.35) drop-shadow(0 0 8px rgba(255, 95, 176, .9)); }
 .axolotl-vivo.feliz .ax-corpo { animation: pulsa-uv 1.1s ease-in-out 3; }
-@keyframes pulsa-uv { 50% { filter: brightness(1.25) drop-shadow(0 0 10px rgba(255, 95, 176, .55)); } }
+@keyframes pulsa-uv { 50% { filter: brightness(1.3) saturate(1.2); } }
 .axolotl-vivo.feliz .ax-longe { animation: branquias-feliz .5s ease-in-out 3, branquias 3.2s ease-in-out 1.5s infinite; }
 .ax-longe { animation: branquias 3.2s ease-in-out -.8s infinite; }
 
@@ -706,6 +706,7 @@ html.contraste body { background: #000; }
   .axolotl-vivo.no-piso { display: block; position: absolute; left: -104px; bottom: 8px; width: 236px; pointer-events: none; }
   .piso-dentro { padding-left: 138px; overflow: visible; }
   .piso-botoes .btn { padding: 0 10px; font-size: .95rem; }
+  .piso-dentro { padding-left: 14px; }
 }
 @media (max-width: 400px) {
   .axolotl-vivo.no-piso { left: -86px; width: 186px; }
@@ -715,3 +716,116 @@ html.contraste body { background: #000; }
   .bancada ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .tab-papel th, .tab-papel td { white-space: nowrap; }
+
+/* =====================================================================================================
+   Rodada 3 do crítico
+   ===================================================================================================== */
+/* a missão acontece dentro de um tanque: parede de vidro, luz negra por dentro e cascalho no fundo */
+.palco { margin: 18px auto 120px; padding: 28px 34px 120px; max-width: calc(var(--largura) - 20px); width: calc(100% - 40px); border-radius: 30px; position: relative;
+  border: 6px solid rgba(234, 242, 255, .18); border-top-color: rgba(234, 242, 255, .3);
+  background: url(../img/cascalho.webp) 0 100% / 1080px 72px repeat-x, linear-gradient(180deg, rgba(123, 92, 255, .2), rgba(123, 92, 255, .05) 60%, rgba(18, 13, 34, .6));
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .5), inset 10px 0 0 rgba(234, 242, 255, .04), inset -10px 0 0 rgba(234, 242, 255, .04), 0 30px 60px rgba(0, 0, 0, .55), 0 0 80px rgba(123, 92, 255, .14); }
+.palco::before { content: ""; position: absolute; left: 8%; right: 8%; top: -3px; height: 6px; border-radius: 4px; background: #b9a6ff; box-shadow: 0 0 10px #9a7dff, 0 0 30px rgba(123, 92, 255, .8); }
+.foco-lado { position: sticky; top: 16px; align-self: start; height: calc(100dvh - 205px); min-height: 520px; max-height: 760px; display: flex; flex-direction: column; gap: 8px; }
+.figura { flex: none; }
+.figura-hana img { width: 78px; }
+.foco-lado .figura { margin: 0; }
+.foco-lado .lado-base .axolotl-vivo.no-palco { max-width: 300px; align-self: center; }
+.etiquetas { flex: 0 1 auto; min-height: 0; overflow: auto; padding: 18px 4px 22px; mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent); scrollbar-width: thin; }
+.lado-base { position: relative; bottom: auto; margin-top: auto; flex: none; }
+.axolotl-vivo.no-palco { width: 104%; margin-left: -4%; }
+.fala { align-items: center; }
+.fala-corpo { flex: none; width: 74px; height: auto; animation: deriva 7s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(123, 92, 255, .35)); }
+.fala-teo .fala-corpo { width: 96px; }
+.fala-axolotl .fala-corpo { width: 110px; }
+.piso-botoes .btn.couro { background: linear-gradient(180deg, #2a2340, #17122a); }
+.retorno { scroll-margin-bottom: 250px; }
+
+/* a rede no celular: um ato por andar, pendurado numa barra e preso ao andar de baixo */
+@media (max-width: 760px) {
+  .rede-palco { overflow: visible; }
+  .rede-trilho { min-width: 0; padding: 0; }
+  .rede-trilho > .rede-barra { display: none; }
+  .rede-trilho { position: relative; }
+  .camadas { grid-template-columns: 1fr; gap: 30px; }
+  .camada { position: relative; padding-top: 0; }
+  /* o nome do ato fica ACIMA da barra de vidro: nenhum fio passa por ele */
+  .placa-ato { position: relative; z-index: 1; margin: 0 auto 8px; min-height: 0; text-align: center; }
+  /* cada ato: barra de vidro e duas colunas de esferas penduradas em zigue-zague */
+  .neuronios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; padding-top: 24px;
+    background: linear-gradient(180deg, rgba(234, 242, 255, .42), rgba(234, 242, 255, .08)) top / 100% 10px no-repeat; border-radius: 6px; }
+  .neuronio { position: relative; width: auto; padding-top: 18px; }
+  .neuronios > li:nth-child(even) { margin-top: 44px; }
+  .neuronios > li:last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; justify-self: center; width: 50%; }
+  .neuronio::before { content: ""; position: absolute; left: 50%; top: -14px; height: 32px; border-left: 1px solid rgba(207, 214, 255, .28); }
+  .neuronios > li:nth-child(1)::before { top: -24px; height: 42px; }
+  .neuronios > li:nth-child(2)::before { top: -68px; height: 86px; }
+  .neuronio a, .neuronio-in { flex-direction: column; text-align: center; gap: 2px; padding: 2px; }
+  .nr-esfera { width: 66px; height: 66px; }
+  .nr-tx { align-items: center; }
+  .nr-nome { font-size: .84rem; }
+  .nr-tema { font-size: .76rem; max-width: 14ch; }
+  .neuronio.saida .nr-esfera { width: 76px; height: 76px; }
+
+  /* cena do topo: quadro quadrado que mostra a rede inteira, a água-viva e o peixe; o Axolotl menor, no cascalho */
+  .cena-in { aspect-ratio: 1 / 1; }
+  .cena-fundo { object-position: 50% 50%; }
+  .axolotl-vivo.na-cena { left: 3%; top: 66.5%; width: 52%; }
+
+  /* missão: tanque sem margem; o Axolotl inteiro com o balão preso a ele, logo acima dos botões */
+  .palco { width: 100%; margin: 0 0 0; border-radius: 0; border-left: 0; border-right: 0; padding: 14px 12px 230px; }
+  .foco-lado { position: static; height: auto; max-height: none; }
+  .etiquetas { overflow: visible; mask-image: none; }
+  .lado-base { position: fixed; left: 0; right: 0; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 19; display: flex; flex-direction: row; align-items: flex-end; gap: 4px; padding: 10px 10px 4px;
+    background: linear-gradient(180deg, rgba(7, 6, 11, 0), #07060b 34%); margin: 0; }
+  .lado-base .axolotl-vivo.no-palco { display: block; flex: none; width: 128px; margin: 0; order: -1; }
+  .lado-base .balao { flex: 1; min-width: 0; margin: 0 0 22px; padding: 10px 14px; font-size: .92rem; line-height: 1.45; max-height: 8.6em; overflow: auto; }
+  .lado-base .balao::after { left: -8px; right: auto; bottom: 14px; width: 16px; height: 16px; transform: rotate(45deg); border: 1.5px solid rgba(234, 242, 255, .45); border-top: 0; border-right: 0; }
+  .piso::before { display: none; }
+  .fala-corpo { width: 54px; }
+  .fala-teo .fala-corpo { width: 70px; }
+  .fala-axolotl .fala-corpo { width: 80px; }
+  .tab-papel { font-size: .84rem; }
+  .tab-papel th, .tab-papel td { padding: 6px 7px; }
+  .tab-papel th:first-child { white-space: normal; min-width: 4.5em; }
+}
+@media (max-width: 400px) {
+  .lado-base .axolotl-vivo.no-palco { width: 104px; }
+  .piso-dentro { padding-left: 12px; }
+}
+
+/* diário: um fio central que desce de uma barra de vidro; cada mundo é uma esfera no fio e a placa pende dela,
+   alternando de lado na ordem de leitura (01 à esquerda, 02 à direita...). As alturas variam com o texto. */
+.placas { position: relative; display: flex; flex-direction: column; padding: 34px 0 20px; }
+.placas::before { content: ""; position: absolute; left: calc(50% - 70px); width: 140px; top: 0; height: 10px; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(234, 242, 255, .42), rgba(234, 242, 255, .08)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .8), 0 6px 14px rgba(0, 0, 0, .5); }
+.placas::after { content: ""; position: absolute; left: 50%; top: 10px; bottom: 40px; border-left: 1.5px solid rgba(207, 214, 255, .32); }
+.placas .placa { width: calc(50% - 46px); margin: 0; columns: auto; transform-origin: 50% 0; }
+.placas .placa + .placa { margin-top: -84px; }
+.placas .placa:nth-child(odd) { align-self: flex-start; transform: rotate(-.6deg); }
+.placas .placa:nth-child(even) { align-self: flex-end; transform: rotate(.6deg); }
+.placas .placa:nth-child(4n+3) { transform: rotate(.4deg); }
+.placas .placa:nth-child(4n) { transform: rotate(-.4deg); }
+.placas .placa::after { display: none; }
+.placas .placa::before { top: 46px; bottom: auto; height: 0; width: 18px; border-left: 0; border-top: 1.5px solid rgba(207, 214, 255, .4); }
+.placas .placa:nth-child(odd)::before { left: auto; right: -18px; }
+.placas .placa:nth-child(even)::before { left: -18px; }
+.placas .placa-esfera { top: 18px; z-index: 1; }
+.placas .placa:nth-child(odd) .placa-esfera { right: -74px; }
+.placas .placa:nth-child(even) .placa-esfera { right: auto; left: -74px; }
+.placas .placa h2 { padding-right: 0; }
+@media (max-width: 760px) {
+  .placas::before { left: 0; width: 72px; }
+  .placas::after { left: 18px; }
+  .placas .placa + .placa { margin-top: 26px; }
+  .placas .placa:nth-child(odd) { margin-left: 34px; width: calc(100% - 100px); }
+  .placas .placa:nth-child(even) { margin-left: 72px; width: calc(100% - 72px); }
+  .placas .placa-esfera { width: 40px; height: 40px; top: 24px; }
+  .placas .placa:nth-child(odd) .placa-esfera { right: auto; left: -36px; }
+  .placas .placa:nth-child(even) .placa-esfera { left: -74px; }
+  .placas .placa:nth-child(odd)::before { right: auto; left: -16px; width: 16px; top: 44px; }
+  .placas .placa:nth-child(even)::before { left: -34px; width: 34px; top: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .placas .placa { transform: none !important; } }
+
+.cena-quadro { display: contents; }

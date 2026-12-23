@@ -21,6 +21,30 @@
 .no-li.no-16 { left: 87.50%; top: 57.58%; }
 .no-li.no-17 { left: 87.50%; top: 73.33%; }
 .no-li.no-18 { left: 87.50%; top: 89.09%; }
+@media (max-width: 560px) {
+  .placa-ato.pa-1 { grid-row: 1; left: auto; }
+  .no-li.no-1 { left: auto; top: auto; grid-row: 2; grid-column: 1; }
+  .no-li.no-2 { left: auto; top: auto; grid-row: 2; grid-column: 2; margin-top: 44px; }
+  .no-li.no-3 { left: auto; top: auto; grid-row: 3; grid-column: 1; }
+  .no-li.no-4 { left: auto; top: auto; grid-row: 3; grid-column: 2; margin-top: 44px; }
+  .placa-ato.pa-2 { grid-row: 4; left: auto; }
+  .no-li.no-5 { left: auto; top: auto; grid-row: 5; grid-column: 1; }
+  .no-li.no-6 { left: auto; top: auto; grid-row: 5; grid-column: 2; margin-top: 44px; }
+  .no-li.no-7 { left: auto; top: auto; grid-row: 6; grid-column: 1; }
+  .no-li.no-8 { left: auto; top: auto; grid-row: 6; grid-column: 2; margin-top: 44px; }
+  .placa-ato.pa-3 { grid-row: 7; left: auto; }
+  .no-li.no-9 { left: auto; top: auto; grid-row: 8; grid-column: 1; }
+  .no-li.no-10 { left: auto; top: auto; grid-row: 8; grid-column: 2; margin-top: 44px; }
+  .no-li.no-11 { left: auto; top: auto; grid-row: 9; grid-column: 1; }
+  .no-li.no-12 { left: auto; top: auto; grid-row: 9; grid-column: 2; margin-top: 44px; }
+  .no-li.no-13 { left: auto; top: auto; grid-row: 10; grid-column: 1 / -1; }
+  .placa-ato.pa-4 { grid-row: 11; left: auto; }
+  .no-li.no-14 { left: auto; top: auto; grid-row: 12; grid-column: 1; }
+  .no-li.no-15 { left: auto; top: auto; grid-row: 12; grid-column: 2; margin-top: 44px; }
+  .no-li.no-16 { left: auto; top: auto; grid-row: 13; grid-column: 1; }
+  .no-li.no-17 { left: auto; top: auto; grid-row: 13; grid-column: 2; margin-top: 44px; }
+  .no-li.no-18 { left: auto; top: auto; grid-row: 14; grid-column: 1 / -1; }
+}
 .rubrica .rb-1 .r-barra i { width: 25%; }
 .rubrica .rb-2 .r-barra i { width: 50%; }
 .rubrica .rb-3 .r-barra i { width: 75%; }

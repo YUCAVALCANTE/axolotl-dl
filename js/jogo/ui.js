@@ -47,9 +47,11 @@ const QUEM = { axolotl: 'quemAxolotl', teo: 'quemTeo', hana: 'quemHana' };
 export const nomeQuem = q => t(QUEM[q] || 'quemAxolotl');
 export const retrato = (quem, classe = '') => h('img', { class: `retrato ${classe}`, src: `img/retrato-${quem}.webp`, alt: '', width: 72, height: 72 });
 
-// Fala de um personagem: medalhão de vidro com o retrato e uma lâmina de vidro ao lado
+// Fala de um personagem: o bicho de vidro de corpo inteiro, flutuando, e uma lâmina de vidro ao lado
+const CORPO = { axolotl: ['axolotl.webp', 585, 297], teo: ['teo-corpo.webp', 250, 80], hana: ['hana-corpo.webp', 164, 240] };
 export function fala(quem, ...conteudo) {
-  return h('div', { class: `fala fala-${quem}` }, retrato(quem), h('div', { class: 'fala-lamina' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo));
+  const [src, w, ht] = CORPO[quem] || CORPO.axolotl;
+  return h('div', { class: `fala fala-${quem}` }, h('img', { class: 'fala-corpo', src: `img/${src}`, alt: '', width: w, height: ht }), h('div', { class: 'fala-lamina' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo));
 }
 
 export const numeroBR = n => String(n).replace('.', L(',', '.'));

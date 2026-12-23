@@ -40,9 +40,10 @@ def svg(vb, w, h, corpo):
 
 # ---------- cena da tela inicial (o Axolotl vivo entra por cima, em camadas) ----------
 foto("cena-fundo", cena("cv", com_axolote=False), 1440, 860, 1, False, 80)
+foto("cena-fundo-cel", cena("cq", w=860, com_axolote=False, dx=540), 860, 860, 1, False, 80)
 
 # ---------- Axolotl em camadas: mesmo quadro, então elas se encaixam ----------
-VB_A, W_A, H_A = "-312 -218 585 287", 585, 287
+VB_A, W_A, H_A = "-312 -228 585 297", 585, 297
 for nome, parte, pose in (("longe", "longe", "normal"), ("longe-murcha", "longe", "murcha"), ("corpo", "corpo", "normal"), ("branquias", "branquias", "normal"), ("rosto", "rosto", "normal"),
                           ("rosto-alegre", "rosto", "alegre"), ("rosto-pensa", "rosto", "pensa"), ("branquias-murcha", "branquias", "murcha"), ("rosto-murcha", "rosto", "murcha"), ("piscar", "piscar", "normal")):
     k = "a" + nome.replace("-", "")[:9]
@@ -61,6 +62,14 @@ retrato("axolotl", "30 -200 235 235", axolote("rq", pose="normal"), "rq")
 retrato("teo", "0 -70 130 130", peixe_zebra("rt"), "rt")
 retrato("hana", "-110 -110 220 220", agua_viva("rh"), "rh")
 
+
+def vidro_limpo(d, bol, arco):
+    """vidro apagado: miolo vazio (o fundo aparece através), borda clara e grossa, reflexo duro em arco e bolhas"""
+    return (f'<path d="{d}" fill="none" stroke="#e3ebff" stroke-opacity=".22" stroke-width="7"/>'
+            f'<path d="{d}" fill="none" stroke="#eef3ff" stroke-opacity=".9" stroke-width="2.6"/>'
+            f'<path d="{d}" transform="translate(1.6,2)" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2"/>'
+            + brilho(arco, 3.2, .95) + bolhas(bol))
+
 # ---------- esferas do mapa (cada mundo é um neurônio de vidro) ----------
 for nome, cor, morto in (("ciano", CIANO, False), ("uv", "#a58bff", False), ("rosa", ROSA, False), ("ambar", AMBAR, False), ("morta", CIANO, True)):
     k = "e" + nome[:3]
@@ -68,7 +77,7 @@ for nome, cor, morto in (("ciano", CIANO, False), ("uv", "#a58bff", False), ("ro
 # esfera apagada (mundo travado): vidro limpo, sem miolo aceso
 k = "eap"
 d = "M-40,0 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0Z"
-apagada = vidro(k, d, "#e3ebff", '<circle cx="0" cy="0" r="16" fill="#e3ebff" fill-opacity=".07"/><circle cx="0" cy="0" r="16" fill="none" stroke="#e3ebff" stroke-opacity=".25"/>' + bolhas([(12, 18, 2), (-20, 8, 1.3)]), esp=5, fundo_op=.05, borda_op=.4) + brilho("M-25,-15 A29,29 0 0 1 -2,-29", 3, .7)
+apagada = vidro_limpo(d, [(14, 18, 2.4), (-18, 10, 1.5)], "M-26,-16 A30,30 0 0 1 -2,-30") + '<ellipse cx="17" cy="23" rx="7" ry="2.6" fill="#fff" fill-opacity=".55" transform="rotate(-30 17 23)"/>'
 foto("esfera-apagada", svg("-48 -48 96 96", 96, 96, defs(k) + apagada), 96, 96, 2.5)
 
 # ---------- imagem de compartilhamento e ícones ----------
@@ -108,6 +117,9 @@ foto("teo-corpo", svg("-146 -40 250 80", 250, 80, defs("tc") + peixe_zebra("tc")
 # contas de vidro (as conquistas), enfiadas num fio: furo no meio por onde passa o fio
 def conta(k, cor, acesa):
     d = "M-34,0 C-34,-24 -18,-30 0,-30 C18,-30 34,-24 34,0 C34,24 18,30 0,30 C-18,30 -34,24 -34,0Z"
+    if not acesa:
+        return (vidro_limpo(d, [(14, 16, 2.2), (-18, -14, 1.4)], "M-24,-14 C-18,-24 -6,-27 6,-27")
+                + '<path d="M-36,-3.5 H36 M-36,3.5 H36" stroke="#fff" stroke-opacity=".32" stroke-width="1"/>')
     miolo = (fluor(k, f'<ellipse cx="0" cy="0" rx="22" ry="19" fill="{cor}" fill-opacity=".85"/>'
                       f'<path d="M-20,6 C-10,-14 10,-14 20,4" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" fill="none"/>') if acesa
              else '<ellipse cx="0" cy="0" rx="20" ry="17" fill="#e3ebff" fill-opacity=".05"/>')

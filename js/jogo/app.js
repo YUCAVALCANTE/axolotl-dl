@@ -86,7 +86,7 @@ function telaInicio() {
   const vivo = axolotlVivo({ classe: 'na-cena' });
   setTimeout(() => vivo.reagir('feliz'), 900);
   const cena = h('figure', { class: 'cena' }, h('div', { class: 'cena-in' },
-    h('img', { class: 'cena-fundo', src: 'img/cena-fundo.webp', width: 1440, height: 860, alt: L('O laboratório Synapse: um aquário sob luz negra com uma rede neural de esferas de vidro penduradas por fios, uma delas rachada; o Téo, peixe-zebra de listras acesas, nada à direita; a Profa. Hana, uma água-viva de água doce, flutua no alto; e o Axolotl, de vidro com brânquias cor-de-rosa, sorri no fundo.', 'The Synapse lab: a tank under black light with a neural network of glass spheres hanging from threads, one of them cracked; Téo, a zebrafish with glowing stripes, swims on the right; Prof. Hana, a freshwater jellyfish, floats at the top; and Axolotl, made of glass with pink gills, smiles at the bottom.') }),
+    h('picture', { class: 'cena-quadro' }, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel.webp', width: 860, height: 860 }), h('img', { class: 'cena-fundo', src: 'img/cena-fundo.webp', width: 1440, height: 860, alt: L('O laboratório Synapse: um aquário sob luz negra com uma rede neural de esferas de vidro penduradas por fios, uma delas rachada; o Téo, peixe-zebra de listras acesas, nada à direita; a Profa. Hana, uma água-viva de água doce, flutua no alto; e o Axolotl, de vidro com brânquias cor-de-rosa, sorri no fundo.', 'The Synapse lab: a tank under black light with a neural network of glass spheres hanging from threads, one of them cracked; Téo, a zebrafish with glowing stripes, swims on the right; Prof. Hana, a freshwater jellyfish, floats at the top; and Axolotl, made of glass with pink gills, smiles at the bottom.') })),
     vivo.el));
   const proxDef = prox && C.missoes[prox];
   const entrada = h('section', { class: 'entrada lamina', 'aria-labelledby': 'titulo' },
@@ -171,8 +171,9 @@ function ligarFios() {
     svg.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
     svg.replaceChildren();
     if (getComputedStyle(svg).display === 'none') return;
+    if (matchMedia('(max-width: 760px)').matches) { fiosCelular(svg, palco, base); return; }
     // o fio de nylon de cada esfera sobe até a barra de vidro do alto
-    for (const e of palco.querySelectorAll('.nr-esfera')) {
+    for (const e of palco.querySelectorAll('.neuronios > li:first-child .nr-esfera')) {
       const r = e.getBoundingClientRect();
       const x = r.left - base.left + r.width / 2;
       svg.append(s('path', { d: `M${x},8 V${r.top - base.top + 4}`, class: 'nylon' }));
@@ -190,6 +191,33 @@ function ligarFios() {
   desenhar();
   if (!ligarFios.ouvindo) { ligarFios.ouvindo = true; addEventListener('resize', () => requestAnimationFrame(() => { if (raiz.querySelector('.rede-fios')) ligarFios(); })); }
   raiz.querySelectorAll('.nr-esfera img').forEach(img => { if (!img.complete) img.addEventListener('load', desenhar, { once: true }); });
+}
+
+// no celular cada ato é um andar com duas colunas: liga as esferas da mesma fileira e cada coluna ao andar de baixo,
+// por fora dos nomes, com curvas; acende quando as duas pontas estão concluídas
+function fiosCelular(svg, palco, base) {
+  const pos = e => { const r = e.getBoundingClientRect(), li = e.closest('.neuronio');
+    return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2, r: r.width / 2, aceso: li.classList.contains('completo') }; };
+  const andares = [...palco.querySelectorAll('.camada')].map(c => [...c.querySelectorAll('.nr-esfera')].map(pos));
+  const fio = (d, a, b) => svg.append(s('path', { d, class: a.aceso && b.aceso ? 'fio aceso' : 'fio' }));
+  const lado = (a, b) => { const dx = (b.x - a.x) / 2; fio(`M${a.x + a.r},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x - b.r},${b.y}`, a, b); };
+  const desce = (a, b, fora) => { const dy = (b.y - a.y) / 2;
+    fio(`M${a.x + fora * a.r},${a.y} C${a.x + fora * (a.r + 34)},${a.y + dy} ${b.x + fora * (b.r + 34)},${b.y - dy} ${b.x + fora * b.r},${b.y}`, a, b); };
+  andares.forEach((esf, k) => {
+    for (let i = 0; i + 1 < esf.length; i += 2) lado(esf[i], esf[i + 1]);
+    // número ímpar: a última esfera fica no meio, presa às duas da fileira de cima
+    const n = esf.length, so = esf[n - 1];
+    if (n % 2 && n > 2) for (const a of [esf[n - 3], esf[n - 2]]) {
+      // sai pelo lado da esfera que dá para o meio e desce até o alto da esfera do meio, sem passar pelos nomes
+      const ld = a.x < so.x ? 1 : -1;
+      fio(`M${a.x + ld * a.r},${a.y} C${so.x},${a.y} ${so.x},${a.y} ${so.x},${so.y - so.r}`, a, so);
+    }
+    const prox = andares[k + 1];
+    if (!prox) return;
+    const fimE = esf.filter((_, i) => i % 2 === 0).pop(), fimD = esf.filter((_, i) => i % 2 === 1).pop();
+    if (fimE && prox[0]) desce(fimE, prox[0], -1);
+    if (fimD && prox[1]) desce(fimD, prox[1], 1);
+  });
 }
 
 // ---------- um mundo: a esfera aberta, pendurada no alto, com as missões penduradas nela como contas ----------

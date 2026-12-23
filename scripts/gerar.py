@@ -91,13 +91,15 @@ mapa_html = f'''
           </ol>
         </div>
       </div>
-      <div class="placa vidro" id="placa" aria-live="polite">
-        <img class="placa-ax" src="../img/axolotl.webp" alt="" width="585" height="287" loading="lazy">
+      <div class="placa-chao">
+      <img class="placa-ax" src="../img/axolotl.webp" alt="" width="585" height="297" loading="lazy">
+      <div class="placa vidro pendurada" id="placa" aria-live="polite">
         {det_html}
         <div class="placa-nav">
           <button type="button" class="btn claro" data-passo="-1">{T(L("← Anterior", "← Previous"))}</button>
           <button type="button" class="btn" data-passo="1">{T(L("Próximo →", "Next →"))}</button>
         </div>
+      </div>
       </div>'''
 
 # ---------- ciclo de uma missão: contas de vidro num fio ----------
@@ -107,7 +109,7 @@ ciclo_html = "".join(
     for k, c in enumerate(S["ciclo"], 1))
 md = S["missao_demo"]
 missao_html = f'''
-      <div class="demo vidro revela">
+      <div class="demo revela">
         {T(L("Missão de exemplo", "Sample mission"), "p", "rotulo")}
         {T(md["titulo"], "h3")}
         <ol class="etiquetas">
@@ -118,7 +120,7 @@ missao_html = f'''
         </ol>
       </div>'''
 
-FIG = {"p-axolotl": ("axolotl.webp", 585, 287), "p-aprendiz": ("teo-corpo.webp", 250, 80), "p-mentora": ("hana-corpo.webp", 164, 240)}
+FIG = {"p-axolotl": ("axolotl.webp", 585, 297), "p-aprendiz": ("teo-corpo.webp", 250, 80), "p-mentora": ("hana-corpo.webp", 164, 240)}
 pers_html = "".join(
     f'''<li class="revela {p["arte"]}">
           <div class="p-figura"><img src="../img/{FIG[p["arte"]][0]}" alt="" width="{FIG[p["arte"]][1]}" height="{FIG[p["arte"]][2]}" loading="lazy"></div>
@@ -128,12 +130,25 @@ pers_html = "".join(
 rub_html = "".join(
     f'<li class="revela rb-{k}">{T(r["nome"], "b")}<span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">{k}/{len(S["rubrica"])}</span>{T(r["ev"], "span", "r-ev")}</li>'
     for k, r in enumerate(S["rubrica"], 1))
-princ_html = "".join(f'<li class="vidro pendurada revela"><span class="pr-n" aria-hidden="true">{k:02d}</span>{T(p["t"], "b")}{T(p["d"])}</li>' for k, p in enumerate(S["principios"], 1))
+princ_html = "".join(f'<li class="revela"><span class="conta" aria-hidden="true"><img src="../img/conta-{["ciano", "uv", "rosa"][(k - 1) % 3]}.webp" alt="" width="80" height="72" loading="lazy"><b>{k}</b></span><span class="pr-tx">{T(p["t"], "b")}{T(p["d"])}</span></li>' for k, p in enumerate(S["principios"], 1))
 
 # posições da rede e larguras da rubrica num CSS gerado (a página não usa estilo inline, por causa da CSP)
 css_rede = "/* Gerado por scripts/gerar.py: posições das esferas da rede de mundos e barras da rubrica. Não edite à mão. */\n"
 css_rede += "".join(f".placa-ato.pa-{k + 1} {{ left: {(125 + k * 250) / VW * 100:.2f}%; }}\n" for k in range(n_atos))
 css_rede += "".join(f".no-li.no-{n} {{ left: {x / VW * 100:.2f}%; top: {y / VH * 100:.2f}%; }}\n" for n, (x, y) in pos.items())
+# celular: a mesma rede em andares do jogo. Cada ato é um andar (nome, barra de vidro, duas colunas de esferas em
+# zigue-zague; um número ímpar deixa a última no meio). As posições viram linhas e colunas de grade.
+_cel, _lin = [], 1
+for k in range(n_atos):
+    _cel.append(f"  .placa-ato.pa-{k + 1} {{ grid-row: {_lin}; left: auto; }}")
+    _lin += 1
+    nums = [m["n"] for m in colunas[k]]
+    for i, n in enumerate(nums):
+        so = len(nums) % 2 and i == len(nums) - 1 and i > 0
+        col = "1 / -1" if so else str(i % 2 + 1)
+        _cel.append(f"  .no-li.no-{n} {{ left: auto; top: auto; grid-row: {_lin + i // 2}; grid-column: {col};{' margin-top: 44px;' if i % 2 else ''} }}")
+    _lin += (len(nums) + 1) // 2
+css_rede += "@media (max-width: 560px) {\n" + "\n".join(_cel) + "\n}\n"
 css_rede += "".join(f".rubrica .rb-{k} .r-barra i {{ width: {k * 100 // len(S['rubrica'])}%; }}\n" for k in range(1, len(S["rubrica"]) + 1))
 
 course = {
@@ -205,7 +220,7 @@ pagina = f'''<!doctype html>
     <div class="wrap">
       <figure class="aquario">
         <img class="aq-fundo" src="../img/cena-fundo.webp" width="1440" height="860" alt="{a(alt_aquario["pt"])}" data-aria-pt="{a(alt_aquario["pt"])}" data-aria-en="{a(alt_aquario["en"])}" fetchpriority="high">
-        <img class="aq-ax" src="../img/axolotl.webp" width="585" height="287" alt="">
+        <img class="aq-ax" src="../img/axolotl.webp" width="585" height="297" alt="">
       </figure>
       <div class="entrada vidro">
         {T(L("Code Fauna · deep learning, do neurônio ao transformer", "Code Fauna · deep learning, from neuron to transformer"), "p", "kicker")}
@@ -222,11 +237,11 @@ pagina = f'''<!doctype html>
 
   <section id="sobre" class="faixa">
     <div class="wrap sobre">
-      <div class="vidro pendurada revela">{T(L("Sobre o curso", "About the course"), "p", "rotulo")}{T(S["sobre"]["texto"], "p", "sobre-txt")}</div>
-      <dl class="revela">
-        <div class="vidro pendurada">{T(L("Para quem é", "Who it is for"), "dt")}{T(S["sobre"]["publico"], "dd")}</div>
-        <div class="vidro pendurada">{T(L("Lugar na coleção", "Place in the collection"), "dt")}{T(S["sobre"]["lugar"], "dd")}</div>
-        <div class="vidro pendurada">{T(L("No jogo", "In the game"), "dt")}{T(L(f"{n_mundos} mundos, 34 missões, um laboratório em que a rede treina de verdade e certificado. Nº {S['num']:02d} da coleção.", f"{n_mundos} worlds, 34 missions, a lab where the network really trains, and a certificate. No. {S['num']:02d} in the collection."), "dd")}</div>
+      <div class="revela">{T(L("Sobre o curso", "About the course"), "p", "rotulo")}{T(S["sobre"]["texto"], "p", "sobre-txt")}</div>
+      <dl class="frascos revela">
+        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-ciano.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("Para quem é", "Who it is for"), "dt")}{T(S["sobre"]["publico"], "dd")}</div>
+        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-uv.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("Lugar na coleção", "Place in the collection"), "dt")}{T(S["sobre"]["lugar"], "dd")}</div>
+        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-rosa.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("No jogo", "In the game"), "dt")}{T(L(f"{n_mundos} mundos, 34 missões, um laboratório em que a rede treina de verdade e certificado. Nº {S['num']:02d} da coleção.", f"{n_mundos} worlds, 34 missions, a lab where the network really trains, and a certificate. No. {S['num']:02d} in the collection."), "dd")}</div>
       </dl>
     </div>
   </section>

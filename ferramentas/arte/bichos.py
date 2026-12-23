@@ -17,13 +17,15 @@ def _ramo(x0, y0, x1, y1, cx, cy, n, lado, comp, cor, w, seed):
     return s
 
 # cabeça larga e achatada (maior que o corpo), tronco curto, cauda comprida com nadadeira que nasce no meio do dorso
-AX_SIL = ("M254,-60 C254,-112 222,-134 180,-134 C148,-134 124,-122 112,-104 C96,-95 70,-93 30,-93 "
-          "C4,-97 -40,-112 -100,-116 C-170,-120 -252,-102 -298,-58 C-308,-42 -300,-24 -278,-16 "
-          "C-242,-2 -192,20 -150,21 C-128,21 -118,13 -112,5 C-70,11 -20,12 30,10 C70,9 100,6 116,2 "
-          "C142,-2 178,8 214,0 C244,-8 254,-32 254,-60Z")
-AX_NUCLEO = ("M252,-60 C252,-110 220,-132 180,-132 C148,-132 124,-120 112,-103 C96,-93 70,-90 30,-90 "
-             "C-20,-90 -70,-86 -112,-76 C-160,-66 -220,-56 -268,-47 C-282,-44 -282,-37 -268,-34 "
-             "C-220,-26 -160,-16 -112,-4 C-70,8 -20,10 30,8 C70,7 100,4 116,0 C142,-4 178,6 212,-2 C242,-10 252,-32 252,-60Z")
+# cabeça larga e achatada, bem mais alta que o pescoço; tronco; cauda comprida com nadadeira que nasce no meio das costas
+# cabeça larga e achatada, bem mais alta que o pescoço; tronco; cauda comprida com nadadeira que nasce no meio das costas
+AX_SIL = ("M260,-62 C260,-122 226,-152 180,-152 C144,-152 120,-136 110,-114 C102,-96 94,-84 80,-80 "
+          "C56,-88 20,-93 -30,-93 C-60,-97 -90,-112 -130,-116 C-190,-120 -258,-100 -300,-58 C-310,-42 -302,-24 -280,-16 "
+          "C-244,-2 -194,20 -152,21 C-130,21 -120,13 -114,5 C-70,11 -20,12 30,10 C56,9 76,4 88,-4 "
+          "C100,4 112,16 134,17 C178,21 216,13 240,-4 C256,-18 260,-40 260,-62Z")
+AX_NUCLEO = ("M256,-62 C256,-118 224,-148 180,-148 C146,-148 122,-133 112,-112 C104,-95 96,-82 80,-77 "
+             "C40,-86 -20,-88 -70,-84 C-112,-76 -160,-66 -220,-56 C-250,-51 -270,-47 -276,-44 C-282,-41 -280,-37 -270,-35 "
+             "C-220,-26 -160,-16 -112,-4 C-70,8 -20,10 30,8 C56,7 76,2 88,-6 C100,2 112,13 134,14 C178,18 214,10 236,-6 C252,-20 256,-40 256,-62Z")
 
 def _membro(p, w, cor, dedos):
     """perna macia: ombro grosso afinando até o punho; dedos separados com ponta redonda"""
@@ -43,12 +45,12 @@ def _branquias(ang, murcha=False):
         longe = (_ramo(146,-114, 80,-170, 120,-160, 9, 0, 7, ROSA, 2.2, 4)
                  + _ramo(144,-110, 40,-140, 96,-136, 9, 0, 7, ROSA, 2.2, 5))
         return perto, longe
-    perto = (_ramo(130,-102, 118,-204+ang, 136,-160, 11, 0, 11, ROSA, 3.2, 1)
-             + _ramo(127,-92, 36,-178+ang, 92,-146, 11, 0, 11, ROSA, 3.2, 2)
-             + _ramo(124,-82, -4,-124+ang/2, 62,-108, 10, 0, 10, ROSA, 3.0, 3))
-    longe = (_ramo(150,-116, 176,-208+ang, 166,-168, 9, 0, 8, ROSA, 2.4, 4)
-             + _ramo(146,-112, 92,-204+ang, 130,-170, 9, 0, 8, ROSA, 2.4, 5)
-             + _ramo(142,-108, 52,-166+ang, 100,-142, 9, 0, 8, ROSA, 2.4, 6))
+    perto = (_ramo(134,-112, 120,-212+ang, 138,-168, 11, 0, 11, ROSA, 3.2, 1)
+             + _ramo(128,-98, 34,-176+ang, 90,-146, 11, 0, 11, ROSA, 3.2, 2)
+             + _ramo(124,-80, 4,-96+ang/3, 64,-96, 10, 0, 10, ROSA, 3.0, 3))
+    longe = (_ramo(152,-126, 180,-214+ang, 170,-176, 9, 0, 8, ROSA, 2.4, 4)
+             + _ramo(148,-122, 96,-210+ang, 132,-178, 9, 0, 8, ROSA, 2.4, 5)
+             + _ramo(144,-118, 58,-176+ang, 104,-152, 9, 0, 8, ROSA, 2.4, 6))
     return perto, longe
 
 def axolote(k, pose="normal", refr="", parte=None):
@@ -67,20 +69,21 @@ def axolote(k, pose="normal", refr="", parte=None):
     if parte == "longe":
         return longe_s
     # vidro incolor por fora (a nadadeira é só vidro), refrata o que está atrás; borda grossa e clara
-    s += vidro(k, AX_SIL, "#ffe8f4", bolhas([(-160,-100,2.2),(-240,-70,1.6),(-60,-104,1.4),(-210,4,1.8)]), refr, (0, -50), esp=6, fundo_op=.06, borda_op=.72)
+    s += vidro(k, AX_SIL, "#ffe8f4", bolhas([(-160,-100,2.6),(-240,-70,1.8),(-60,-104,1.6),(-210,4,2.2),(-120,-108,1.4),(-280,-40,1.6)]), refr, (0, -50), esp=9, fundo_op=.05, borda_op=.9)
     # núcleo opalino rosa preso dentro do vidro, com a cana torcida (rosa e branca) pelo meio
     cana = ""
     for i, (c, o) in enumerate(((ROSA, .75), ("#fff", .5))):
         pts = " ".join(f"{x},{-44 + 5*math.sin(x*.06 + i*3.14):.1f}" for x in range(100, -250, -6))
         cana += f'<polyline points="{pts}" stroke="{c}" stroke-opacity="{o}" stroke-width="{3.2 if i == 0 else 2}" fill="none" stroke-linecap="round"/>'
     sulcos = "".join(f'<path d="M{x},{-78+abs(x)*.02:.0f} C{x-6},-52 {x-6},-26 {x},-2" stroke="#fff" stroke-opacity=".4" stroke-width="1.8" fill="none"/>' for x in range(96, -110, -17))
-    nucleo = f'<path d="{AX_NUCLEO}" fill="url(#{k}-opal)" fill-opacity=".5"/>' + sulcos + fluor(k, cana)
+    nucleo = f'<path d="{AX_NUCLEO}" fill="url(#{k}-opal)" fill-opacity=".3"/>' + sulcos + fluor(k, cana)
     s += vidro(k, AX_NUCLEO, "#ffd2e8", nucleo + bolhas([(30,-30,3.4),(-60,-22,2.4),(150,-50,1.8),(-30,-62,1.6),(186,-110,2.6),(-200,-40,2),(-150,-58,1.5),(70,-70,2.2),(120,-20,1.4),(-100,-40,2.8),(0,-12,1.6)]),
-               refr, (0, -50), esp=10, fundo_op=0, borda_op=.78)
-    s += (brilho("M232,-112 C214,-126 192,-130 166,-126") + brilho("M70,-86 C20,-86 -40,-82 -100,-74", 2.4, .5)
+               refr, (0, -50), esp=10, fundo_op=0, borda_op=.62)
+    s += (brilho("M236,-118 C218,-134 192,-138 164,-134", 3.6) + brilho("M60,-82 L-60,-82", 3, .8) + brilho("M244,-40 C240,-22 228,-10 212,-4", 2.2, .6)
+          + brilho("M232,-112 C214,-126 192,-130 166,-126", 1.4, .5) + brilho("M70,-86 C20,-86 -40,-82 -100,-74", 2.4, .5)
           + brilho("M-190,-110 C-232,-104 -266,-86 -286,-62", 2.2, .5) + brilho("M246,-48 C248,-62 246,-78 240,-90", 2, .45))
     # pernas do lado de cá: mão com 4 dedos logo atrás da cabeça, pé com 5 na base da cauda
-    perto = (_membro(((106,-4),(100,26),(122,42)), 13, "#f6b9d6", ((19,-3),(20,6),(15,14),(6,18)))
+    perto = (_membro(((100,-2),(96,26),(118,42)), 13, "#f6b9d6", ((19,-3),(20,6),(15,14),(6,18)))
              + _membro(((-96,-2),(-116,26),(-100,44)), 14, "#f6b9d6", ((21,-5),(22,4),(18,13),(10,19),(0,21))))
     s += perto + f'<g filter="url(#{k}-sp)" opacity=".8">{perto}</g>'
     if parte == "corpo":
@@ -96,7 +99,7 @@ def axolote(k, pose="normal", refr="", parte=None):
     return longe_s + s + br_s + rosto
 
 # rosto: olho grande e boca bem marcada (o crítico pediu um rosto que reage)
-OLHO = (206, -86)
+OLHO = (208, -92)
 def _olho_aberto(dx=0, dy=0):
     x, y = OLHO
     return (f'<circle cx="{x}" cy="{y}" r="12.5" fill="#140a1c"/>'

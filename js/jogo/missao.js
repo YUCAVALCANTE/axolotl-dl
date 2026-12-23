@@ -27,8 +27,7 @@ export function telaMissao(C, raiz, id) {
   let xpGanho = 0;
   const F = abrirFoco(raiz, {});
   const vivo = axolotlVivo({ classe: 'no-palco' });
-  const vivoPiso = axolotlVivo({ classe: 'no-piso' }); // no celular, a cabeça do Axolotl espia por cima da barra de botões
-  const reagir = tipo => { vivo.reagir(tipo); vivoPiso.reagir(tipo); };
+  const reagir = tipo => vivo.reagir(tipo);
   const balao = h('div', { class: 'balao', role: 'status' });
   // ao lado: quem apresenta o caso, de corpo inteiro, flutuando; nas perguntas, as palavras do caso em etiquetas de vidro
   const quem = mi.quem === 'hana' ? 'hana' : 'teo';
@@ -42,7 +41,6 @@ export function telaMissao(C, raiz, id) {
       h('dl', { class: 'nota-termos' }, mi.termos.map(tm => h('div', { class: 'etiqueta' }, h('dt', {}, tx(tm.t)), h('dd', {}, rico(tm.d, 'span'))))));
   };
   F.lado.append(figura, etiquetas, h('div', { class: 'lado-base' }, balao, vivo.el));
-  F.piso.prepend(vivoPiso.el);
   // o laboratório avisa quando a rede termina de treinar: o Axolotl comemora ou pensa junto
   F.corpo.addEventListener('lab-treinou', e => {
     if (e.detail.ok) { dizer(L('A rede separou! Meta cumprida: aperte Verificar.', 'The network got it! Goal met: press Check.')); reagir('feliz'); }
@@ -160,8 +158,7 @@ export function telaMissao(C, raiz, id) {
   // no celular, o retorno e o Axolotl ficam abaixo da pergunta: rola até eles, acima do piso de botões
   function mostrarRetorno(el) {
     if (!matchMedia('(max-width: 760px)').matches) return;
-    const alvo = F.lado.querySelector('.lado-base') || el;
-    alvo.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   function regra() {
