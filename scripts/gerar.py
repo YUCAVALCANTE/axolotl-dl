@@ -165,6 +165,9 @@ nav_html = "".join(f'<a href="#{i}">{T(t)}</a>' for i, t in nav)
 alt_aquario = L("O laboratório Synapse: um aquário sob luz negra com uma rede neural de esferas de vidro penduradas por fios; o Axolotl, de vidro com brânquias cor-de-rosa, sorri no cascalho; o Téo, peixe-zebra, e a Profa. Hana, água-viva, nadam ao lado.",
                 "The Synapse lab: a tank under black light with a neural network of glass spheres hanging from threads; Axolotl, made of glass with pink gills, smiles on the gravel; Téo the zebrafish and Prof. Hana the jellyfish swim nearby.")
 
+OFICINAS = json.loads((RAIZ / "conteudo/oficinas/indice.json").read_text(encoding="utf-8"))
+oficinas_html = "".join(f'<li><img src="../img/pecas/{o["peca"]}-acesa.webp" alt="" width="160" height="160" loading="lazy"><h3>{T(o["titulo"])}</h3>{T(o["resumo"], "p")}</li>' for o in OFICINAS)
+
 pagina = f'''<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -249,7 +252,7 @@ pagina = f'''<!doctype html>
       <dl class="frascos revela">
         <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-ciano.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("Para quem é", "Who it is for"), "dt")}{T(S["sobre"]["publico"], "dd")}</div>
         <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-uv.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("Lugar na coleção", "Place in the collection"), "dt")}{T(S["sobre"]["lugar"], "dd")}</div>
-        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-rosa.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("No jogo", "In the game"), "dt")}{T(L(f"{n_mundos} mundos, 34 missões, um laboratório em que a rede treina de verdade e certificado. Nº {S['num']:02d} da coleção.", f"{n_mundos} worlds, 34 missions, a lab where the network really trains, and a certificate. No. {S['num']:02d} in the collection."), "dd")}</div>
+        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-rosa.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("No jogo", "In the game"), "dt")}{T(L(f"{n_mundos} mundos, 34 missões, um laboratório em que a rede treina de verdade, 14 oficinas de código e certificado. Nº {S['num']:02d} da coleção.", f"{n_mundos} worlds, 34 missions, a lab where the network really trains, 14 code workshops and a certificate. No. {S['num']:02d} in the collection."), "dd")}</div>
       </dl>
     </div>
   </section>
@@ -289,6 +292,14 @@ pagina = f'''<!doctype html>
         <ul class="rubrica">{rub_html}</ul>
         {T(S["rubrica_nota"], "p", "nota")}
       </div>
+    </div>
+  </section>
+
+  <section id="avancado" class="faixa">
+    <div class="wrap">
+      <h2><small>{T(L("Nível avançado", "Advanced level"))}</small>{T(S["avancado"]["titulo"])}</h2>
+      {T(S["avancado"]["texto"], "p", "intro")}
+      <ol class="pecas-em">{oficinas_html}</ol>
     </div>
   </section>
 

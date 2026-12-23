@@ -24,7 +24,7 @@ export function contexto(c) {
   return null;
 }
 
-function tabela(colunas, linhas, legenda, marcar) {
+export function tabela(colunas, linhas, legenda, marcar) {
   return h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': tx(legenda) || L('Tabela', 'Table') },
     h('table', { class: 'tab-papel' },
       legenda ? h('caption', {}, tx(legenda)) : null,

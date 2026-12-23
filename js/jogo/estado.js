@@ -5,7 +5,7 @@ const VERSAO = 1;
 const novo = () => ({
   v: VERSAO,
   ajustes: { textoMaior: false, contraste: false, animacoes: null, sons: true, metricas: true },
-  missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, diagnostico: false, xp: 0,
+  missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, diagnostico: false, xp: 0, avancado: {},
 });
 
 let E = novo(), disponivel = true, aoSalvar = () => {};
@@ -34,8 +34,8 @@ export const hoje = () => Math.floor((Date.now() - new Date().getTimezoneOffset(
 
 // Só o que vai para a nuvem (ajustes ficam no aparelho)
 export function progresso() {
-  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp } = E;
-  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp };
+  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp, avancado } = E;
+  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp, avancado };
 }
 
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados.
@@ -65,10 +65,55 @@ export function juntarProgresso(nuvem) {
   E.antesVisto = E.antesVisto || nuvem.antesVisto;
   E.diagnostico = E.diagnostico || nuvem.diagnostico || false;
   E.xp = Math.max(E.xp || 0, nuvem.xp || 0);
+  juntarAvancado(nuvem.avancado);
   salvar();
 }
 
-export function limparProgresso() { const aj = E.ajustes; E = novo(); E.ajustes = aj; salvar(); }
+// Oficinas de código (nível avançado): um campo à parte. Não entra na ordem das missões, no "100%", no projeto nem no certificado.
+function juntarAvancado(nuvem) {
+  if (!E.avancado) E.avancado = {};
+  for (const [id, o] of Object.entries(nuvem || {})) {
+    const l = E.avancado[id];
+    if (!l) { E.avancado[id] = o; continue; }
+    // etapa feita sem ver a solução vale mais que a feita com ela
+    for (const [k, a] of Object.entries(o.etapas || {})) if (!l.etapas?.[k] || (l.etapas[k].demo && !a.demo)) (l.etapas = l.etapas || {})[k] = a;
+    l.passo = Math.max(l.passo || 0, o.passo || 0);
+    l.concluida = l.concluida || o.concluida || false;
+    const quando = Math.min(l.concluidaEm || Infinity, o.concluidaEm || Infinity);
+    if (isFinite(quando)) l.concluidaEm = quando;
+  }
+}
+export const oficina = id => { if (!E.avancado) E.avancado = {}; return E.avancado[id] || (E.avancado[id] = { etapas: {}, passo: 0, concluida: false }); };
+export const verOficina = id => E.avancado?.[id] || null;
+export function registrarOficina(id, k, { pista = 0, demo = false } = {}) {
+  const o = oficina(id), a = o.etapas[k];
+  const primeira = !a;
+  if (!a || (a.demo && !demo)) o.etapas[k] = { pista, demo, em: Date.now() };
+  registrarAtividade();
+  salvar();
+  return primeira;
+}
+export function passoOficina(id, passo) { oficina(id).passo = passo; salvar(); }
+export function concluirOficina(id) {
+  const o = oficina(id), primeira = !o.concluida;
+  o.concluida = true; o.passo = 0;
+  if (!o.concluidaEm) o.concluidaEm = Date.now();
+  registrarAtividade();
+  salvar();
+  return primeira;
+}
+
+// Rascunhos de código: ficam só neste aparelho, nunca vão para a nuvem nem para as métricas.
+const CHAVE_RASCUNHO = 'axolotl-dl:rascunhos';
+const lerRascunhos = () => { try { return JSON.parse(localStorage.getItem(CHAVE_RASCUNHO)) || {}; } catch { return {}; } };
+export const rascunho = chave => lerRascunhos()[chave] ?? null;
+export function guardarRascunho(chave, codigo) {
+  const r = lerRascunhos();
+  if (codigo == null) delete r[chave]; else r[chave] = String(codigo).slice(0, 20000);
+  try { localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(r)); } catch { /* sem espaço: o código continua na tela */ }
+}
+
+export function limparProgresso() { const aj = E.ajustes; E = novo(); E.ajustes = aj; try { localStorage.removeItem(CHAVE_RASCUNHO); } catch { /* nada */ } salvar(); }
 
 export function missao(id) {
   return E.missoes[id] || (E.missoes[id] = { etapas: {}, transf: null, concluida: false, passo: 0, previsoes: {}, erros: [] });

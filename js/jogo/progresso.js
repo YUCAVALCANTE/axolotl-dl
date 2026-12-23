@@ -15,6 +15,8 @@ export function situacao(C, id) {
   if (m?.pulada) return 'pulada';
   return liberada(C, id) ? 'nova' : 'travada';
 }
+// Mundo já visto: as missões concluídas (ou puladas pelo teste "Já sei um pouco"). Abre a oficina de código daquele mundo.
+export const mundoVisto = (C, mundo) => mundo.missoes.every(passou);
 export const mundoLiberado = (C, mundo) => liberada(C, mundo.missoes[0]);
 export const feitasNoMundo = mundo => mundo.missoes.filter(feita).length;
 export function proximaMissao(C) {

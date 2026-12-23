@@ -1,5 +1,5 @@
 // Axolotl.dl: abertura do jogo, rotas e telas do laboratório (início, mapa da rede, mundo, diário, contas de vidro).
-// Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
+// Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/oficina[/ID]  #/diario  #/conquistas  #/certificado
 import { t, tx, L, getLang, setLang, idiomaInicial } from './i18n.js';
 import { h, s, rico, anunciar, limpar, retrato } from './ui.js';
 import * as E from './estado.js';
@@ -10,7 +10,8 @@ import { telaRevisao, itensDevidos } from './revisao.js';
 import { telaDiagnostico } from './diagnostico.js';
 import { telaProjeto } from './projeto.js';
 import { telaCertificado } from './certificado.js';
-import { calcularConquistas, selo } from './conquistas.js';
+import { telaOficinas, telaOficina, aberta, prontas, situacaoPeca, imagemPeca } from './oficina.js';
+import { calcularConquistas, contasAvancadas, selo } from './conquistas.js';
 import { fecharFoco } from './foco.js';
 import { situacao, mundoLiberado, feitasNoMundo, proximaMissao, totalFeitas, dominio } from './progresso.js';
 import { iniciarMetricas } from './metricas.js';
@@ -123,8 +124,32 @@ function telaInicio() {
     frasco('#/conquistas', 'rosa', 'bolha', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
     frasco('#/diagnostico', 'uv', 'alvo', t('jaSei'), t('jaSeiTx')),
     frasco('#/certificado', 'ciano', 'frasco', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
-  limpar(raiz).append(h('div', { class: 'casa' }, cena, h('div', { class: 'casa-faixa' }, entrada, placar), bancada, mapaRede(), rodape()));
+  limpar(raiz).append(h('div', { class: 'casa' }, cena, h('div', { class: 'casa-faixa' }, entrada, placar), bancada, mapaRede(), entradaOficina(), rodape()));
   requestAnimationFrame(ligarFios);
+}
+
+// ---------- a entrada da bancada do maçarico: aparece para todo mundo, dizendo o que falta para abrir ----------
+function entradaOficina() {
+  if (!C.oficinas.length) return null;
+  const n = prontas(C), abertas = C.oficinas.filter(o => aberta(C, o)), prox = abertas.find(o => situacaoPeca(C, o) === 'brasa') || abertas.find(o => situacaoPeca(C, o) !== 'pronta');
+  const primeira = C.oficinas[0];
+  return h('section', { class: 'porta-oficina', 'aria-labelledby': 'of-t' },
+    h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/macarico-cel.webp', width: 780, height: 760 }), h('img', { src: 'img/macarico.webp', alt: '', width: 1240, height: 520, loading: 'lazy' })),
+    h('div', { class: 'porta-tx' }, h('p', { class: 'kicker' }, L('Nível avançado', 'Advanced level')), h('h2', { id: 'of-t' }, L('A bancada do maçarico', 'The torch bench')),
+      h('p', {}, L('14 oficinas de código em Python, no navegador: você escreve o autograd, a CNN, a atenção, um mini-GPT, a difusão e a LoRA, e treina cada um.', '14 Python code workshops, in the browser: you write autograd, the CNN, attention, a mini-GPT, diffusion and LoRA, and train each one.')),
+      h('p', { class: 'conta-pecas' }, h('b', {}, L(`${n} de ${C.oficinas.length} peças prontas`, `${n} of ${C.oficinas.length} pieces finished`)), abertas.length ? L(` · ${abertas.length} abertas para você`, ` · ${abertas.length} open for you`) : L(` · A primeira abre quando você concluir o mundo ${primeira.mundo}`, ` · The first opens when you finish world ${primeira.mundo}`)),
+      h('div', { class: 'porta-acoes' }, prox && n + abertas.length ? h('a', { class: 'btn ouro', href: `#/oficina/${prox.id}` }, tx(prox.titulo)) : null, h('a', { class: 'btn couro', href: '#/oficina' }, L('Ver a bancada', 'See the bench')))));
+}
+// no mundo aberto: a peça daquele mundo, em cima do cascalho
+function pecasDoMundo(m) {
+  const ps = C.oficinas.filter(o => o.mundo === m.numero);
+  if (!ps.length) return null;
+  return h('section', { class: 'mundo-pecas', 'aria-labelledby': 'mp-t' }, h('h2', { id: 'mp-t' }, L('Na bancada do maçarico', 'At the torch bench')),
+    h('ul', {}, ps.map(o => { const ab = aberta(C, o), sit = situacaoPeca(C, o);
+      return h('li', { class: sit }, h('img', { src: imagemPeca(C, o, sit), alt: '', width: 150, height: 150, loading: 'lazy' }),
+        h('div', {}, h('p', { class: 'cap-tit' }, tx(o.titulo)), h('p', { class: 'small' }, tx(o.resumo)),
+          ab ? h('a', { class: `btn ${sit === 'pronta' ? 'couro' : 'ouro'} mini`, href: `#/oficina/${o.id}` }, sit === 'pronta' ? L('Refazer em código', 'Redo in code') : sit === 'brasa' ? t('retomar') : L('Construir em código', 'Build it in code'), h('span', { class: 'visualmente-oculto' }, `: ${tx(o.titulo)}`))
+            : h('p', { class: 'small falta' }, L('Abre quando você concluir as missões deste mundo.', 'Opens when you finish the missions in this world.')))); })));
 }
 
 // ---------- o mapa: cada mundo é um neurônio de vidro; cada ato, uma camada da rede ----------
@@ -256,6 +281,7 @@ function telaMundo(n) {
               : h('a', { class: `btn ${sit === 'concluida' ? 'couro' : 'ouro'} mini`, href: `#/missao/${id}`, 'aria-label': `${t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')}: ${tx(mi.titulo)}` },
                 t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')));
         }))),
+      pecasDoMundo(m),
       h('div', { class: 'mundo-chao' },
         h('section', { class: 'mundo-sabe placa' }, h('h2', {}, t('vaiSaber')), rico(m.sabe)),
         vivo.el)),
@@ -314,7 +340,10 @@ function telaConquistas() {
       h('p', { class: 'sub' }, L(`Contas de vidro por coisas que o jogo consegue ver você fazer. Não liberam nada: só acendem no fio. ${n} de ${lista.length} acesas.`, `Glass beads for things the game can see you do. They unlock nothing: they just light up on the thread. ${n} of ${lista.length} lit.`)),
       h('ul', { class: 'selos' }, lista.map(c => h('li', { class: c.ganha ? 'ganho' : '' }, selo(c, c.ganha),
         h('p', { class: 'selo-nome' }, L(c.nome.pt, c.nome.en)), h('p', { class: 'small' }, L(c.desc.pt, c.desc.en)),
-        h('p', { class: 'selo-prog' }, c.ganha ? L('Acesa', 'Lit') : `${c.a}/${c.b}`))))),
+        h('p', { class: 'selo-prog' }, c.ganha ? L('Acesa', 'Lit') : `${c.a}/${c.b}`)))),
+      C.oficinas.length ? [h('h2', { class: 'selos-tit' }, L('Do maçarico: nível avançado', 'From the torch: advanced level')), h('p', { class: 'sub' }, L('Um fio à parte. Não entra na conta de cima nem no certificado.', 'A separate thread. It does not count above or towards the certificate.')),
+        h('ul', { class: 'selos' }, contasAvancadas(C, E.estado()).map(c => h('li', { class: c.ganha ? 'ganho' : '' }, selo(c, c.ganha),
+          h('p', { class: 'selo-nome' }, L(c.nome.pt, c.nome.en)), h('p', { class: 'small' }, L(c.desc.pt, c.desc.en)), h('p', { class: 'selo-prog' }, c.ganha ? L('Acesa', 'Lit') : `${c.a}/${c.b}`))))] : null),
     chaoComAxolote(n ? 'feliz' : null),
     rodape()));
   raiz.querySelector('h1').focus();
@@ -333,6 +362,7 @@ function rota() {
   else if (tela === 'revisao') telaRevisao(C, raiz);
   else if (tela === 'diagnostico') telaDiagnostico(C, raiz, arg ? +arg : null);
   else if (tela === 'projeto') telaProjeto(C, raiz);
+  else if (tela === 'oficina' && C.oficinas.length) arg ? telaOficina(C, raiz, arg) : telaOficinas(C, raiz, rodape);
   else if (tela === 'diario') telaDiario();
   else if (tela === 'conquistas') telaConquistas();
   else if (tela === 'certificado') { limpar(raiz); telaCertificado(C, raiz); raiz.querySelector('h1')?.focus(); }
@@ -346,8 +376,12 @@ async function iniciar() {
   aplicarAjustes();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', aplicarAjustes);
   try {
+    const oficinas = fetch('conteudo/oficinas/indice.json?v=1').then(x => (x.ok ? x.json() : []));
+    oficinas.catch(() => {});
     const r = await fetch('conteudo/jogo.json?v=2');
     C = await r.json();
+    // a bancada do maçarico é um extra: se o índice não vier, o curso abre do mesmo jeito
+    C.oficinas = await oficinas.catch(() => []);
   } catch {
     limpar(raiz).append(h('p', { class: 'erro-carga' }, t('erroCarregar')));
     return;

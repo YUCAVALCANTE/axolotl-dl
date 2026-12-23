@@ -29,6 +29,18 @@ export const CONQUISTAS = [
     medir: (C, st) => [st.missoes['projeto-final']?.concluida ? 1 : 0, 1] },
 ];
 
+// Contas do nível avançado: num fio à parte, para não mexer na conta das que já existiam.
+export const AVANCADAS = [
+  { id: 'primeira-peca', icone: 'fogo', nome: { pt: 'Primeira peça', en: 'First piece' }, desc: { pt: 'Terminar uma peça na bancada do maçarico.', en: 'Finish a piece at the torch bench.' },
+    medir: (C, st) => [Math.min(1, pecas(C, st).length), 1] },
+  { id: 'mao-livre', icone: 'pena', nome: { pt: 'Mão livre', en: 'Freehand' }, desc: { pt: 'Escrever 5 funções finais sem ver a solução.', en: 'Write 5 final functions without seeing the solution.' },
+    medir: (C, st) => [Math.min(5, C.oficinas.filter(o => { const u = st.avancado?.[o.id]?.etapas?.[o.etapas - 1]; return u && !u.demo; }).length), 5] },
+  { id: 'avancado', icone: 'coroa', nome: { pt: 'Nível avançado', en: 'Advanced level' }, desc: { pt: 'Terminar as 14 peças da bancada.', en: 'Finish all 14 pieces on the bench.' },
+    medir: (C, st) => [pecas(C, st).length, C.oficinas.length] },
+];
+const pecas = (C, st) => C.oficinas.filter(o => st.avancado?.[o.id]?.concluida);
+export const contasAvancadas = (C, st) => AVANCADAS.map(c => { const [a, b] = c.medir(C, st); return { ...c, a, b, ganha: b > 0 && a >= b }; });
+
 export function calcularConquistas(C, st) {
   return CONQUISTAS.map(c => { const [a, b] = c.medir(C, st); return { ...c, a, b, ganha: b > 0 && a >= b }; });
 }
