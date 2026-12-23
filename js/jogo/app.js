@@ -94,7 +94,8 @@ function telaInicio() {
     h('h1', { id: 'titulo', tabindex: '-1' }, 'Axolotl', h('span', {}, '.dl')),
     h('p', { class: 'slogan' }, L('Monte redes. Entenda o aprendizado.', 'Build networks. Understand learning.')),
     h('p', { class: 'lead' }, t('lead')),
-    proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuarMissao', { m: tx(proxDef.titulo) }))
+    proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', {}, t('proximaMissao')), ' ', tx(proxDef.titulo)) : null,
+    proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuar'))
       : C.projeto && !st.missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro grande', href: '#/projeto' }, t('projeto'))
         : h('a', { class: 'btn ouro grande', href: '#/certificado' }, t('certificado')),
     novo ? h('p', { class: 'small' }, t('primeiraVez'), ' ', h('a', { href: '#/diagnostico' }, t('jaSei'))) : null);
@@ -209,8 +210,11 @@ function fiosCelular(svg, palco, base) {
   const fio = (d, a, b) => svg.append(s('path', { d, class: a.aceso && b.aceso ? 'fio aceso' : 'fio' }));
   const lado = (a, b) => { const sg = b.x > a.x ? 1 : -1, dx = (b.x - a.x) / 2;
     fio(`M${a.x + sg * a.r},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x - sg * b.r},${b.y}`, a, b); };
-  const desce = (a, b, fora) => { const dy = (b.y - a.y) / 2;
-    fio(`M${a.x + fora * a.r},${a.y} C${a.x + fora * (a.r + 34)},${a.y + dy} ${b.x + fora * (b.r + 34)},${b.y - dy} ${b.x + fora * b.r},${b.y}`, a, b); };
+  // entre atos: sai da parte de cima da esfera, pelo lado de fora (longe do selo de concluída e do nome),
+  // desce por fora de tudo e entra pela lateral da primeira esfera do ato seguinte; passa por trás da barra
+  const desce = (a, b, fora) => {
+    const sx = a.x + fora * a.r * .87, sy = a.y - a.r * .5, lx = Math.min(Math.max(a.x + fora * (a.r + 26), 30), base.width - 30);
+    fio(`M${sx},${sy} C${lx},${sy - 6} ${lx},${a.y + 40} ${lx},${(a.y + b.y) / 2} S${b.x + fora * (b.r + 30)},${b.y} ${b.x + fora * b.r},${b.y}`, a, b); };
   andares.forEach((esf, k) => {
     for (let i = 0; i + 1 < esf.length; i++) lado(esf[i], esf[i + 1]);
     const prox = andares[k + 1], fim = esf[esf.length - 1];
@@ -272,8 +276,32 @@ function telaDiario() {
         h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span')))))))
         : h('div', { class: 'vazio placa' }, h('img', { src: 'img/retrato-axolotl.webp', alt: '', width: 72, height: 72 }),
           h('p', {}, L('O diário ainda está vazio. Cada missão concluída deixa aqui a sua regra.', 'The journal is still empty. Each mission you complete leaves its rule here.')))),
+    chaoComAxolote(feitas.length ? 'feliz' : 'pensa'),
     rodape()));
+  requestAnimationFrame(ajustarFioDiario);
   raiz.querySelector('h1').focus();
+}
+
+// o Axolotl no cascalho do fim da página (diário e conquistas); reage ao que você já fez ali
+// o fio do diário termina na esfera da última placa, não no ar
+function ajustarFioDiario() {
+  const pl = document.querySelector('.placas');
+  const ult = pl && pl.querySelector('.placa:last-of-type');
+  if (!pl || !ult) return;
+  const esfera = ult.querySelector('.placa-esfera');
+  const alvo = ult.offsetTop + (esfera ? esfera.offsetTop + esfera.offsetHeight / 2 : 46);
+  pl.style.setProperty('--fim', Math.max(0, pl.offsetHeight - alvo) + 'px');
+}
+addEventListener('resize', ajustarFioDiario);
+
+function chaoComAxolote(estado) {
+  const vivo = axolotlVivo({ classe: 'no-chao' });
+  // reage quando você chega até ele, não antes (senão a festa acontece fora da tela)
+  if (estado && 'IntersectionObserver' in window) {
+    const ob = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); setTimeout(() => vivo.reagir(estado), 300); } }, { threshold: .6 });
+    ob.observe(vivo.el);
+  }
+  return h('div', { class: 'chao-axolote' }, vivo.el);
 }
 
 // ---------- conquistas: contas de vidro enfiadas num fio; acendem quando você ganha ----------
@@ -287,6 +315,7 @@ function telaConquistas() {
       h('ul', { class: 'selos' }, lista.map(c => h('li', { class: c.ganha ? 'ganho' : '' }, selo(c, c.ganha),
         h('p', { class: 'selo-nome' }, L(c.nome.pt, c.nome.en)), h('p', { class: 'small' }, L(c.desc.pt, c.desc.en)),
         h('p', { class: 'selo-prog' }, c.ganha ? L('Acesa', 'Lit') : `${c.a}/${c.b}`))))),
+    chaoComAxolote(n ? 'feliz' : null),
     rodape()));
   raiz.querySelector('h1').focus();
 }

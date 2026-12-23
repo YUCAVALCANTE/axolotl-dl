@@ -209,11 +209,19 @@ pagina = f'''<!doctype html>
     <a class="marca" href="#inicio">{e(base)}<b>{e(suf)}</b></a>
     <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections">{nav_html}</nav>
     <div class="ajustes">
-      <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
-      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="pt" aria-pressed="true">PT</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
+      <button type="button" class="ajuste idioma" data-alternar-lang aria-label="EN · mudar para inglês">EN</button>
+      <button type="button" class="ajuste" data-abrir-ajustes aria-haspopup="dialog" aria-label="Ajustes" data-aria-pt="Ajustes" data-aria-en="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" class="traco"><path d="M19.19 10.24 L21.89 10.51 L21.89 13.49 L19.19 13.76 L18.33 15.84 L20.05 17.93 L17.93 20.05 L15.84 18.33 L13.76 19.19 L13.49 21.89 L10.51 21.89 L10.24 19.19 L8.16 18.33 L6.07 20.05 L3.95 17.93 L5.67 15.84 L4.81 13.76 L2.11 13.49 L2.11 10.51 L4.81 10.24 L5.67 8.16 L3.95 6.07 L6.07 3.95 L8.16 5.67 L10.24 4.81 L10.51 2.11 L13.49 2.11 L13.76 4.81 L15.84 5.67 L17.93 3.95 L20.05 6.07 L18.33 8.16 Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg></button>
+      <a class="ajuste jogar-topo" href="../" data-pt="Jogar" data-en="Play">Jogar</a>
     </div>
   </div>
 </header>
+
+<dialog class="ajustes-dlg" aria-labelledby="aj-t">
+  <div class="aj-cab"><h2 id="aj-t" data-pt="Ajustes" data-en="Settings">Ajustes</h2><button type="button" class="ajuste" data-fechar-ajustes aria-label="Fechar" data-aria-pt="Fechar" data-aria-en="Close">✕</button></div>
+  <div class="aj-linha"><span data-pt="Pausar animações" data-en="Pause animations">Pausar animações</span>
+    <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  </div>
+</dialog>
 
 <main id="principal">
   <section class="abertura" id="inicio" aria-labelledby="titulo">
@@ -223,7 +231,7 @@ pagina = f'''<!doctype html>
         <img class="aq-ax" src="../img/axolotl.webp" width="585" height="297" alt="">
       </figure>
       <div class="entrada vidro">
-        {T(L("Code Fauna · deep learning, do neurônio ao transformer", "Code Fauna · deep learning, from neuron to transformer"), "p", "kicker")}
+        {T(L("Deep learning, do neurônio ao transformer", "Deep learning, from neuron to transformer"), "p", "kicker")}
         <h1 id="titulo">{e(base)}<span>{e(suf)}</span></h1>
         {T(L("Monte redes. Entenda o aprendizado.", S["slogan"]), "p", "slogan")}
         {T(S["hero"]["lead"], "p", "lead")}

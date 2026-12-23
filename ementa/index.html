@@ -27,8 +27,8 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="preload" href="../fontes/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fontes/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/ementa.css?v=1">
-<link rel="stylesheet" href="../css/ementa-rede.css?v=1">
+<link rel="stylesheet" href="../css/ementa.css?v=2">
+<link rel="stylesheet" href="../css/ementa-rede.css?v=2">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -173,11 +173,19 @@
     <a class="marca" href="#inicio">Axolotl<b>.dl</b></a>
     <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections"><a href="#jornada"><span data-pt="Jornada" data-en="Journey">Jornada</span></a><a href="#missao"><span data-pt="Missão" data-en="Mission">Missão</span></a><a href="#personagens"><span data-pt="Personagens" data-en="Characters">Personagens</span></a><a href="#projeto"><span data-pt="Projeto" data-en="Project">Projeto</span></a></nav>
     <div class="ajustes">
-      <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
-      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="pt" aria-pressed="true">PT</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
+      <button type="button" class="ajuste idioma" data-alternar-lang aria-label="EN · mudar para inglês">EN</button>
+      <button type="button" class="ajuste" data-abrir-ajustes aria-haspopup="dialog" aria-label="Ajustes" data-aria-pt="Ajustes" data-aria-en="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" class="traco"><path d="M19.19 10.24 L21.89 10.51 L21.89 13.49 L19.19 13.76 L18.33 15.84 L20.05 17.93 L17.93 20.05 L15.84 18.33 L13.76 19.19 L13.49 21.89 L10.51 21.89 L10.24 19.19 L8.16 18.33 L6.07 20.05 L3.95 17.93 L5.67 15.84 L4.81 13.76 L2.11 13.49 L2.11 10.51 L4.81 10.24 L5.67 8.16 L3.95 6.07 L6.07 3.95 L8.16 5.67 L10.24 4.81 L10.51 2.11 L13.49 2.11 L13.76 4.81 L15.84 5.67 L17.93 3.95 L20.05 6.07 L18.33 8.16 Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg></button>
+      <a class="ajuste jogar-topo" href="../" data-pt="Jogar" data-en="Play">Jogar</a>
     </div>
   </div>
 </header>
+
+<dialog class="ajustes-dlg" aria-labelledby="aj-t">
+  <div class="aj-cab"><h2 id="aj-t" data-pt="Ajustes" data-en="Settings">Ajustes</h2><button type="button" class="ajuste" data-fechar-ajustes aria-label="Fechar" data-aria-pt="Fechar" data-aria-en="Close">✕</button></div>
+  <div class="aj-linha"><span data-pt="Pausar animações" data-en="Pause animations">Pausar animações</span>
+    <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  </div>
+</dialog>
 
 <main id="principal">
   <section class="abertura" id="inicio" aria-labelledby="titulo">
@@ -187,10 +195,10 @@
         <img class="aq-ax" src="../img/axolotl.webp" width="585" height="297" alt="">
       </figure>
       <div class="entrada vidro">
-        <p class="kicker" data-pt="Code Fauna · deep learning, do neurônio ao transformer" data-en="Code Fauna · deep learning, from neuron to transformer">Code Fauna · deep learning, do neurônio ao transformer</p>
+        <p class="kicker" data-pt="Deep learning, do neurônio ao transformer" data-en="Deep learning, from neuron to transformer">Deep learning, do neurônio ao transformer</p>
         <h1 id="titulo">Axolotl<span>.dl</span></h1>
         <p class="slogan" data-pt="Monte redes. Entenda o aprendizado." data-en="Build networks. Understand learning.">Monte redes. Entenda o aprendizado.</p>
-        <p class="lead" data-pt="No laboratório Synapse, uma rede de módulos adaptativos parou de aprender. Com o axolote Axolotl, você religa neurônio por neurônio e vê, em cada missão, como pesos, ativações e gradientes transformam sinais em representações." data-en="In the Synapse lab, a network of adaptive modules has stopped learning. With Axolotl the axolotl, you rewire it neuron by neuron and see, in every mission, how weights, activations and gradients turn signals into representations.">No laboratório Synapse, uma rede de módulos adaptativos parou de aprender. Com o axolote Axolotl, você religa neurônio por neurônio e vê, em cada missão, como pesos, ativações e gradientes transformam sinais em representações.</p>
+        <p class="lead" data-pt="No laboratório Synapse, uma rede neural de vidro parou de aprender. Com o Axolotl, você conserta a rede peça por peça: tensores, neurônios, gradientes, convoluções, atenção e transformers, treinando redes de verdade no navegador." data-en="At the Synapse lab, a glass neural network has stopped learning. With Axolotl, you fix it piece by piece: tensors, neurons, gradients, convolutions, attention and transformers, training real networks in your browser.">No laboratório Synapse, uma rede neural de vidro parou de aprender. Com o Axolotl, você conserta a rede peça por peça: tensores, neurônios, gradientes, convoluções, atenção e transformers, treinando redes de verdade no navegador.</p>
         <div class="acoes">
           <a class="btn" href="/axolotl-dl/"><span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a>
           <a class="btn claro" href="#jornada"><span data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</span></a>
@@ -536,6 +544,6 @@
     <p class="licenca" data-pt="Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0." data-en="Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0.">Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.</p>
   </div>
 </footer>
-<script src="../js/site.js?v=1"></script>
+<script src="../js/site.js?v=2"></script>
 </body>
 </html>

@@ -12,6 +12,10 @@ export function axolotlVivo({ classe = '' } = {}) {
   const camada = n => h('img', { class: `ax-${n}`, src: `img/ax-${n}.webp`, alt: '', width: 585, height: 297, decoding: 'async' });
   const el = h('div', { class: `axolotl-vivo ${classe}`, 'aria-hidden': 'true' }, h('div', { class: 'ax-flutua' }, CAMADAS.map(camada)));
   let tempo = null, vez = 0;
+  // o Axolotl só aparece quando todas as camadas carregaram: nunca uma boca sem corpo
+  el.classList.add('ax-esperando');
+  const imgs = [...el.querySelectorAll('img')];
+  Promise.all(imgs.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))).then(() => el.classList.remove('ax-esperando'));
   return {
     el,
     reagir(tipo) {

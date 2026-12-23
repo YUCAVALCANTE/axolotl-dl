@@ -17,7 +17,15 @@
     raiz.lang = idioma === 'en' ? 'en' : 'pt-BR';
     document.querySelectorAll('[data-pt]').forEach(function (el) { el.textContent = el.getAttribute('data-' + idioma); });
     document.querySelectorAll('[data-aria-pt]').forEach(function (el) { el.setAttribute('aria-label', el.getAttribute('data-aria-' + idioma)); });
-    document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === idioma)); });
+    document.querySelectorAll('[data-alternar-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { definirIdioma(idioma === 'pt' ? 'en' : 'pt'); });
+  });
+  document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === idioma)); });
+    // botão único, como no jogo: mostra a outra língua
+    document.querySelectorAll('[data-alternar-lang]').forEach(function (b) {
+      b.textContent = idioma === 'pt' ? 'EN' : 'PT';
+      b.setAttribute('aria-label', idioma === 'pt' ? 'EN · mudar para inglês' : 'PT · switch to Portuguese');
+    });
     var t = document.body.getAttribute('data-titulo-' + idioma); if (t) document.title = t;
     gravar(CHAVE_IDIOMA, idioma);
   }
@@ -36,6 +44,15 @@
     var v = raiz.dataset.movimento === 'parado' ? 'normal' : 'parado';
     gravar(CHAVE_MOV, v); aplicarMov(v);
   });
+
+  /* ---------- Ajustes: o mesmo botão de engrenagem do jogo abre o painel ---------- */
+  var dlgAj = document.querySelector('.ajustes-dlg');
+  var bAj = document.querySelector('[data-abrir-ajustes]');
+  if (dlgAj && bAj && dlgAj.showModal) {
+    bAj.addEventListener('click', function () { dlgAj.showModal(); });
+    dlgAj.querySelector('[data-fechar-ajustes]').addEventListener('click', function () { dlgAj.close(); bAj.focus(); });
+    dlgAj.addEventListener('click', function (ev) { if (ev.target === dlgAj) dlgAj.close(); });
+  }
 
   /* ---------- Mapa da jornada: um mundo aberto por vez, o guia pula a cada troca ---------- */
   raiz.classList.add('js');
@@ -127,8 +144,11 @@
         var sg = b.x > a.x ? 1 : -1, dx = (b.x - a.x) / 2;
         fio('M' + (a.x + sg * a.r) + ',' + a.y + ' C' + (a.x + dx) + ',' + a.y + ' ' + (b.x - dx) + ',' + b.y + ' ' + (b.x - sg * b.r) + ',' + b.y, a.cor);
       } else {
-        var f = a.x < base.width / 2 ? -1 : 1, dy = (b.y - a.y) / 2;
-        fio('M' + (a.x + f * a.r) + ',' + a.y + ' C' + (a.x + f * (a.r + 30)) + ',' + (a.y + dy) + ' ' + (b.x + f * (b.r + 30)) + ',' + (b.y - dy) + ' ' + (b.x + f * b.r) + ',' + b.y, b.cor);
+        // entre atos: sai do alto da esfera pelo lado de fora, desce longe dos nomes e entra pela lateral da seguinte
+        var f = a.x < base.width / 2 ? -1 : 1, sx = a.x + f * a.r * 0.87, sy = a.y - a.r * 0.5;
+        var lx = Math.min(Math.max(a.x + f * (a.r + 26), 30), base.width - 30);
+        fio('M' + sx + ',' + sy + ' C' + lx + ',' + (sy - 6) + ' ' + lx + ',' + (a.y + 40) + ' ' + lx + ',' + ((a.y + b.y) / 2) +
+          ' S' + (b.x + f * (b.r + 30)) + ',' + b.y + ' ' + (b.x + f * b.r) + ',' + b.y, b.cor);
       }
     }
     palco.insertBefore(svg, palco.firstChild);

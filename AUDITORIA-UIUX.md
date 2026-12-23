@@ -11,7 +11,11 @@ Cada versão do jogo passou por um crítico de arte e UI/UX antes de ir ao ar, c
 | 3 | Reprovado (6 obrigatórios) | Rosto do axolote sumindo no início, tanque cortado no celular, rede do celular sem fios, mascote fixo cobrindo o texto, esferas apagadas opacas, diário ainda em grade. |
 | 4 | Reprovado (5 obrigatórios) | Atos de 5 esferas com esfera sobrando, rede da ementa sem fios, tanque e Princípios da ementa no celular, diário estreito no celular. |
 | 5 | Reprovado (1 obrigatório) | Etiqueta "Palavras do caso" cortada na missão do PC. |
-| 6 | **Aprovado com retoques** | |
+| 6 | **Aprovado com retoques** | Os retoques abaixo foram todos feitos nas rodadas 7 a 10. |
+| 7 | Reprovado | Axolote sem corpo no fim das páginas, legendas dos personagens presas ao bicho errado no celular, balão cobrindo conteúdo, topo da ementa diferente do jogo, cascalho com corte reto, fios começando no ar. |
+| 8 | Aprovado com retoques | Cauda fora do vidro na ementa, larguras, engrenagem reconhecível, bolhinha opaca, fio dos Princípios, frascos, rodapé, botão Continuar curto. |
+| 9 | Aprovado com retoques | Frascos de "Sobre o curso" estreitos, rodapé da tela inicial, espaço entre links do rodapé. |
+| 10 | **Aprovado** | Último retoque (fios presos ao gargalo dos frascos) conferido. |
 
 ## Decisões que saíram das rodadas
 
@@ -22,11 +26,15 @@ Cada versão do jogo passou por um crítico de arte e UI/UX antes de ir ao ar, c
 - Diário: um fio central com as placas alternando de lado em ordem de leitura.
 - Na missão do PC, a coluna de etiquetas rola (região focável por teclado) em vez de cortar cartões.
 
+## Decisões das rodadas 7 a 10
+
+- No celular, cada fala do Axolotl fica aberta o tempo de leitura (4,5 a 14 s) e recolhe sozinha; ao rolar ela também recolhe, e tocar no Axolotl traz a fala de volta. Recolhido, aparece uma bolhinha "…".
+- O Axolotl só aparece quando todas as camadas carregaram, e no fim do diário e das conquistas ele só reage quando entra na tela.
+- O Axolotl descansa no cascalho no fim do diário, das conquistas e da página do mundo; nessas páginas há um só leito de cascalho (o rodapé não repete a faixa).
+- Faixas de cascalho no meio da página sobem e somem em degradê, sem corte reto.
+- Topo da ementa igual ao do jogo: ‹ Code Fauna, marca, EN, engrenagem de ajustes (na ementa abre "Pausar animações") e a pílula ("Entrar" no jogo, "Jogar" na ementa, que não tem conta).
+- Nenhum fio começa ou termina no ar: frascos com uma barra por linha, cartão do ato apoiado no cascalho, fio do diário e dos Princípios terminando na última esfera, barra do ato do celular terminando antes dos fios laterais.
+
 ## Retoques que ficaram para depois
 
-- Celular: o conjunto fixo de axolote e balão ainda cobre conteúdo durante a rolagem; recolher o balão ao rolar ou levá-lo para o fluxo da página. A folga no fim pode encolher.
-- PC: ao mostrar "Ainda não", rolar até o retorno ficar inteiro acima da barra fixa.
-- Fios entre atos na rede do celular: ancorar na borda da esfera e passar por trás da barra do ato.
-- Ementa: "Missão de exemplo" com placas alternadas como o diário; personagens no mesmo trecho de aquário em vez de cartões; barra do topo igual à do jogo; fim orgânico das faixas de cascalho.
-- Página do mundo no celular: apoiar o axolote no cascalho.
-- Mascote também no diário e nas conquistas.
+Nenhum: o crítico aprovou sem pendências na rodada 10.
