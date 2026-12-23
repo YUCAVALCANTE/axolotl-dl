@@ -1,7 +1,7 @@
 name: Testes
 
 # Roda a cada envio e a cada pull request: confere se os arquivos gerados estão em dia com o conteúdo, a sintaxe do
-# JavaScript e testa o jogo no Chromium: joga as 36 missões, o projeto final e o certificado, a conta com o Supabase
+# JavaScript e testa o jogo no Chromium: joga as 34 missões (os laboratórios treinam a rede de verdade), o projeto final e o certificado, a conta com o Supabase
 # simulado e a auditoria de acessibilidade (axe, WCAG 2.2 AA) em todas as telas, no computador, no iPhone e em 320 px.
 on:
   push:
@@ -30,8 +30,10 @@ jobs:
       - name: Manifest, ruleset e conteúdo são JSON válido
         run: |
           python3 -m json.tool manifest.webmanifest > /dev/null
-          python3 -m json.tool docs/github/ruleset-elephant-gov.json > /dev/null
+          python3 -m json.tool docs/github/ruleset-axolotl-dl.json > /dev/null
           python3 -m json.tool conteudo/jogo.json > /dev/null
+      - name: Laboratórios (a configuração inicial falha e a solução cumpre a meta)
+        run: node testes/laboratorio.mjs
       - name: Contador comum da Code Fauna (cópia vazia para os testes locais)
         # As páginas carregam /code-fauna/js/medicao.js, servido pelo hub em produção.
         # Aqui o servidor local serve só este repositório, então criamos um arquivo vazio no mesmo caminho.

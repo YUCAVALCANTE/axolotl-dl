@@ -18,7 +18,7 @@ const SEMENTE = { v: 1, ajustes: { textoMaior: false, contraste: false, animacoe
 
 // uma missão por tipo de exercício, para auditar cada tela de pergunta
 const alvos = [];
-for (const tipo of ['escolha', 'multipla', 'classificar', 'ordenar', 'raci', 'regras', 'numero']) {
+for (const tipo of ['escolha', 'multipla', 'classificar', 'ordenar', 'lab', 'numero']) {
   for (const id of C.ordem) {
     const k = C.missoes[id].etapas.findIndex(e => e.tipo === tipo);
     if (k >= 0) { alvos.push({ tipo, id, k }); break; }
@@ -50,13 +50,13 @@ const telas = [['computador', { viewport: { width: 1280, height: 900 } }], ['iPh
 for (const [rot, disp] of telas) {
   for (const lang of ['pt', 'en']) {
     const ctx = await b.newContext({ ...disp, bypassCSP: true, locale: lang === 'pt' ? 'pt-BR' : 'en-GB', reducedMotion: lang === 'pt' ? 'reduce' : 'no-preference' });
-    // a 404 usa caminhos absolutos (/elephant-gov/...), como no GitHub Pages; aqui o servidor serve o repositório na raiz
-    await ctx.route(/\/elephant-gov\//, r => r.continue({ url: r.request().url().replace('/elephant-gov/', '/') }));
+    // a 404 usa caminhos absolutos (/axolotl-dl/...), como no GitHub Pages; aqui o servidor serve o repositório na raiz
+    await ctx.route(/\/axolotl-dl\//, r => r.continue({ url: r.request().url().replace('/axolotl-dl/', '/') }));
     const p = await ctx.newPage();
-    await p.addInitScript(([s, l]) => { if (!localStorage.getItem('elephant-gov:v1')) { localStorage.setItem('elephant-gov:v1', s); localStorage.setItem('code-fauna-idioma', l); } }, [JSON.stringify(SEMENTE), lang]);
+    await p.addInitScript(([s, l]) => { if (!localStorage.getItem('axolotl-dl:v1')) { localStorage.setItem('axolotl-dl:v1', s); localStorage.setItem('code-fauna-idioma', l); } }, [JSON.stringify(SEMENTE), lang]);
     const n = t => `${rot} ${lang} · ${t}`;
     let vez = 0;
-    const ir = async hash => { const m = hash.match(/missao\/(\w+)/); if (m) await p.evaluate(id => { const e = JSON.parse(localStorage.getItem('elephant-gov:v1')); if (e?.missoes?.[id]) { e.missoes[id].passo = 0; localStorage.setItem('elephant-gov:v1', JSON.stringify(e)); } }, m[1]).catch(() => {}); await p.goto(`${BASE}?a=${++vez}${hash}`); await p.locator('main h1, .foco-corpo h1').first().waitFor(); };
+    const ir = async hash => { const m = hash.match(/missao\/(\w+)/); if (m) await p.evaluate(id => { const e = JSON.parse(localStorage.getItem('axolotl-dl:v1')); if (e?.missoes?.[id]) { e.missoes[id].passo = 0; localStorage.setItem('axolotl-dl:v1', JSON.stringify(e)); } }, m[1]).catch(() => {}); await p.goto(`${BASE}?a=${++vez}${hash}`); await p.locator('main h1, .foco-corpo h1').first().waitFor(); };
     await ir('#/'); await auditar(p, n('início'));
     await p.locator('.topo-acoes .botao-icone').nth(1).click(); await p.locator('dialog.ajustes').waitFor(); await auditar(p, n('ajustes')); await p.keyboard.press('Escape');
     await ir('#/mundo/7'); await auditar(p, n('volume aberto'));
@@ -84,8 +84,8 @@ for (const [rot, disp] of telas) {
         await auditar(p, n(`acerto (${a.tipo})`));
       }
       // erro, regra para o diário e fim
-      await ir('#/missao/m02a'); await p.locator('.piso-botoes .btn').last().click();
-      await p.locator('.foco-corpo .fichas label').last().click(); await botao(p, 'Verificar').click(); await auditar(p, n('erro'));
+      await ir('#/missao/m01a'); await p.locator('.piso-botoes .btn').last().click();
+      await responder(p, C.missoes.m01a.etapas[0], false); await botao(p, 'Verificar').click(); await auditar(p, n('erro'));
     }
     await ctx.close();
   }

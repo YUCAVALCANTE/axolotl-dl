@@ -1,5 +1,5 @@
 // Axolotl.dl: certificado do curso (todas as missões jogáveis), com código de validação e QR pela base comum do hub
-// (docs/certificados.md da Code Fauna: sigla EGV, emissão só para quem entrou e concluiu, conferida no banco).
+// (docs/certificados.md da Code Fauna: sigla AXL, emissão só para quem entrou e concluiu, conferida no banco).
 // Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
 import { t, tx, L, getLang } from './i18n.js';
 import { h, anunciar, limpar } from './ui.js';
