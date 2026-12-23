@@ -38,7 +38,7 @@ export function telaProjeto(C, raiz) {
     const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
     limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${L('decisão', 'decision')} ${i + 1}/${P.decisoes.length} · ${tx(d.tema)}`),
       h('h1', { tabindex: '-1' }, tx(d.enunciado)), (d.contexto || []).map(contexto), x.el, aviso);
-    dizer(d.fala || L('Pense no que o comitê vai perguntar.', 'Think about what the council will ask.'));
+    dizer(d.fala || L('Pense no que o comitê vai perguntar.', 'Think about what the committee will ask.'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       const marcada = [...F.corpo.querySelectorAll('input[type=radio]')].findIndex(r => r.checked);
       if (marcada < 0) { aviso.hidden = false; aviso.textContent = t('escolhaUma'); return; }
@@ -66,7 +66,7 @@ export function telaProjeto(C, raiz) {
       avisoNovas(novas),
       h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => { const o = d.opcoes[escolhas[k]]; return h('li', { class: o.pontos === Math.max(...d.opcoes.map(x => x.pontos)) ? 'cheio' : 'parcial' },
         h('p', { class: 'par-tit' }, `${tx(d.tema)} · ${o.pontos}/${Math.max(...d.opcoes.map(x => x.pontos))}`), rico(o.porque)); })));
-    dizer(aprovado ? L('Plano com dono, regra, base legal, controle e evidência. É isso que o comitê queria ver.', 'A plan with owners, rules, legal basis, controls and evidence. That\'s what the council wanted to see.')
+    dizer(aprovado ? L('Comparação justa, sem vazamento, com variação entre sementes, custo e limites. É isso que o comitê queria ver.', 'A fair comparison, no leakage, with variation across seeds, cost and limits. That\'s what the committee wanted to see.')
       : L('Leia o parecer de cada decisão e tente de novo. A nota que vale é a melhor.', 'Read the feedback on each decision and try again. Your best score is the one that counts.'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn couro', onclick: () => { escolhas.length = 0; abertura(); } }, L('Refazer o relatório', 'Redo the report')),
       aprovado ? h('a', { class: 'btn ouro', href: '#/certificado' }, t('certificado')) : null);
