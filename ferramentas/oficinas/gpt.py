@@ -56,7 +56,7 @@ O = oficina("gpt", 14, "letras", L("Um mini-GPT inteiro", "A whole mini-GPT"),
     "\"You know what a GPT does. Do you know what is **inside** the file?\" Prof. Hana wants a complete language model on the bench: small enough to train in seconds, with the same parts as the large ones. In the end it must write sentences it has **never seen** without breaking the rule hidden in them."),
   [p("**O caminho inteiro.** Texto → **tokens** (números) → embeddings + posição → N blocos (atenção + MLP) → logits → softmax → próximo token. O treino mostra a frase e pede, em cada posição, o token seguinte.", "**The whole path.** Text → **tokens** (numbers) → embeddings + position → N blocks (attention + MLP) → logits → softmax → next token. Training shows the sentence and asks, at each position, for the next token."),
    ler('''
-   # «frase|sentence»:   [.]  [o polvo]  [viu]      [a carpa]   ...
+   # «frase|sentence»:   [.]  [«o polvo|the octopus»]  [«viu|saw»]  [«a carpa|the carp»]  ...
    # x = ids[:-1]        [.]  [«o polvo|the octopus»]  [«viu|saw»]
    # y = ids[1:]              [«o polvo|the octopus»]  [«viu|saw»]  [«a carpa|the carp»]
    # «cada posição de x prevê a posição seguinte: 3 exercícios numa frase só|each position in x predicts the next: 3 exercises in one sentence»
@@ -115,6 +115,7 @@ O = oficina("gpt", 14, "letras", L("Um mini-GPT inteiro", "A whole mini-GPT"),
      L("`lowest` nunca apareceu no treino e mesmo assim virou dois pedaços com sentido: `low` + `est`. O tokenizador explica esquisitices famosas: o modelo não vê letras, e por isso erra ao contar quantas há numa palavra; e um idioma pouco presente no corpus gasta mais tokens para dizer o mesmo.",
        "`lowest` never appeared in training and still became two meaningful pieces: `low` + `est`. The tokeniser explains famous oddities: the model does not see letters, which is why it miscounts them in a word; and a language that is rare in the corpus needs more tokens to say the same thing."),
      [L("O par conta tantas vezes quanto a palavra aparece: + freq.", "The pair counts as many times as the word appears: + freq."), L("Compare a fatia de dois símbolos, em tupla, com pair.", "Compare the two-symbol slice, as a tuple, with pair."), L("tuple(symbols[i:i + 2]) == pair, e o passo é 2.", "tuple(symbols[i:i + 2]) == pair, and the step is 2.")],
+     licao=[p("Complete as duas peças do BPE: contar pares vizinhos, com o peso da frequência da palavra, e juntar um par dentro de uma palavra. `learn` repete as duas; `encode` aplica as regras a uma palavra nova.", "Complete the two pieces of BPE: counting neighbouring pairs, weighted by the word's frequency, and merging a pair inside a word. `learn` repeats both; `encode` applies the rules to a new word.")],
      erradas=[("+ freq", "+ 1"), ("i += 2", "i += 1"), ("tuple(symbols[i:i + 2]) == pair", "symbols[i] == pair[0]")]),
    codigo(L("LayerNorm e o bloco", "LayerNorm and the block"), '''
      class LayerNorm:
@@ -148,9 +149,10 @@ O = oficina("gpt", 14, "letras", L("Um mini-GPT inteiro", "A whole mini-GPT"),
      [("_norma()", L("Cada token deveria sair com média 0 e desvio 1 nos seus D números. A conta é no **último** eixo; outro eixo misturaria palavras ou frases do lote.", "Each token should come out with mean 0 and deviation 1 over its D numbers. The computation is on the **last** axis; another axis would mix words or sentences in the batch.")),
       ("_atalho()", L("Com as saídas da atenção e da MLP zeradas, o bloco deveria devolver x intacto. Falta o atalho: x **+** parte(norma(x)).", "With the outputs of attention and MLP zeroed, the block should return x untouched. The shortcut is missing: x **+** part(norm(x)).")),
       ("_bloco()", L("A ordem não bate. Pre-norm: primeiro x + attention(norm1(x)); depois, com o x **novo**, x + mlp(norm2(x)).", "The order does not match. Pre-norm: first x + attention(norm1(x)); then, with the **new** x, x + mlp(norm2(x))."))],
-     L("Esse bloco, repetido 12 vezes com D = 768, é o GPT-2 pequeno (com GELU no lugar da ReLU e a MLP 4 × mais larga). Os modelos recentes trocam detalhes: RMSNorm, que não subtrai a média, SwiGLU na MLP e posição por rotação. A estrutura é a mesma.",
-       "This block, repeated 12 times with D = 768, is the small GPT-2 (with GELU instead of ReLU and an MLP 4 × wider). Recent models change details: RMSNorm, which does not subtract the mean, SwiGLU in the MLP and rotary positions. The structure is the same."),
+     L("Esse bloco, repetido 12 vezes com D = 768, é o GPT-2 pequeno (com GELU no lugar da ReLU e uma MLP de largura 4 · D; aqui ela tem 2 · D). Os modelos recentes trocam detalhes: RMSNorm, que não subtrai a média, SwiGLU na MLP e posição por rotação. A estrutura é a mesma.",
+       "This block, repeated 12 times with D = 768, is the small GPT-2 (with GELU instead of ReLU and an MLP of width 4 · D; here it is 2 · D). Recent models change details: RMSNorm, which does not subtract the mean, SwiGLU in the MLP and rotary positions. The structure is the same."),
      [L("O último eixo é −1.", "The last axis is −1."), L("Pre-norm: a norma entra na parte, e o x puro vai pelo atalho.", "Pre-norm: the norm goes into the part, and the raw x takes the shortcut."), L("x = x + self.attention(self.norm1(x))", "x = x + self.attention(self.norm1(x))")],
+     licao=[p("Complete a LayerNorm, que padroniza os D números de **cada token**, e o bloco pre-norm do guia, com os dois atalhos.", "Complete LayerNorm, which standardises the D numbers of **each token**, and the guide's pre-norm block, with its two shortcuts.")],
      pronto=L("`Attention(D, heads, rng)`, causal e com várias cabeças, como a da oficina de atenção, e `MLP(D, rng)`, feitas com `Tensor`: o backward sai de graça.", "`Attention(D, heads, rng)`, causal and multi-head, like the one in the attention workshop, and `MLP(D, rng)`, built with `Tensor`: backward comes for free."),
      antes=BLOCOS, prova='''
      def _norma(): n = LayerNorm(8)(Tensor(np.random.default_rng(1).normal(2, 5, (3, 4, 8)))).data; return np.allclose(n.mean(-1), 0, atol=1e-6) and np.allclose(n.std(-1), 1, atol=1e-3)
@@ -205,7 +207,8 @@ O = oficina("gpt", 14, "letras", L("Um mini-GPT inteiro", "A whole mini-GPT"),
      ''', erradas=[("y = chosen[:, 1:]", "y = chosen[:, :-1]"), ("x = chosen[:, :-1]", "x = chosen[:, 1:]"), ("y.reshape(-1)", "y.T.reshape(-1)")]),
    codigo(L("Escolher a próxima palavra", "Choosing the next word"), '''
      def sample(logits, temperature, top_k, rng):
-         """logits (V,) -> «o id sorteado. temperature = 0: sempre o mais provável; top_k = None: sem corte|the drawn id. temperature = 0: always the most likely; top_k = None: no cut-off»"""
+         """logits (V,) -> «o id sorteado|the drawn id»
+         temperature = 0: «sempre o mais provável|always the most likely»; top_k = None: «sem corte|no cut-off»"""
          if temperature == 0:
              return int(«=logits.argmax()=»)
          if top_k is not None:
@@ -229,6 +232,7 @@ O = oficina("gpt", 14, "letras", L("Um mini-GPT inteiro", "A whole mini-GPT"),
      L("Com T = 2, \"banana\" sai em cerca de 5% das vezes; com T = 0,5, quase nunca. O top-k corta a cauda de vez: em 50 mil tokens, a soma de milhares de opções absurdas não é pequena, e uma escolha ruim contamina todo o resto do texto. O primo dele, top-p, corta pela soma de probabilidade, e não pelo número de opções.",
        "At T = 2, \"banana\" comes out about 5% of the time; at T = 0.5, almost never. Top-k cuts the tail altogether: among 50 thousand tokens, thousands of absurd options do not add up to little, and one bad choice contaminates the rest of the text. Its cousin, top-p, cuts by total probability rather than by number of options."),
      [L("np.sort ordena do menor para o maior: o k-ésimo maior fica em [-top_k].", "np.sort goes from smallest to largest: the k-th largest is at [-top_k]."), L("Para dar probabilidade zero, o logit vira −np.inf.", "To give zero probability, the logit becomes −np.inf."), L("z = logits / temperature", "z = logits / temperature")],
+     licao=[p("O modelo devolve logits; alguém precisa escolher **uma** palavra. Dividir por T antes do softmax regula o risco: com logits 2 e 0, a segunda opção tem 12% com T = 1, 27% com T = 2 e 2% com T = 0,5. O top-k só deixa os k maiores no sorteio.", "The model returns logits; someone has to choose **one** word. Dividing by T before softmax sets the risk: with logits 2 and 0, the second option gets 12% at T = 1, 27% at T = 2 and 2% at T = 0.5. Top-k only leaves the k largest in the draw.")],
      prova='''
      def _dist(T, k):
          l = np.array([2., 1.5, 1., 0., -2.]); r = np.random.default_rng(9); f = np.bincount([sample(l.copy(), T, k, r) for _ in range(4000)], minlength=5) / 4000
@@ -252,7 +256,7 @@ O = oficina("gpt", 14, "letras", L("Um mini-GPT inteiro", "A whole mini-GPT"),
              ids.append(sample(logits, temperature, top_k, rng))  #!
          return ids  #!
 
-     # «escolha o tamanho (até 20 mil parâmetros), escreva o treino e deixe o modelo pronto em `model`|choose the size (up to 20 thousand parameters), write the training and leave the finished model in `model`»
+     # «escolha o tamanho (até 20 mil parâmetros), escreva o treino e deixe o modelo pronto em `model`|choose the size (up to 20,000 parameters), write the training, leave the result in `model`»
      #+ model = ___
      model = GPT(V, length=8, D=32, heads=2, blocks=1, seed=0)  #!
      rng, opt = np.random.default_rng(0), AdamW(model.params, lr=0.01)  #!
@@ -266,7 +270,8 @@ O = oficina("gpt", 14, "letras", L("Um mini-GPT inteiro", "A whole mini-GPT"),
 
      print("«parâmetros|parameters»:", sum(p.data.size for p in model.params))
      print("«perplexidade no treino|training perplexity»:", round(perplexity(model, train_ids), 3))
-     print("«perplexidade na validação|validation perplexity»:", round(perplexity(model, val_ids), 3), "  («o mínimo possível é|the lowest possible is» 2.303)")
+     print("«perplexidade na validação|validation perplexity»:", round(perplexity(model, val_ids), 3),
+           "  («o mínimo possível é|the lowest possible is» 2.303)")
      for seed in range(4):
          print(text(generate(model, [DOT], 8, seed=seed)))
      ''',
@@ -274,11 +279,12 @@ O = oficina("gpt", 14, "letras", L("Um mini-GPT inteiro", "A whole mini-GPT"),
       ("_gera()", L("`generate` precisa devolver o prompt mais new_tokens ids, usando só os logits da **última** posição, e o que ela gera entra na leitura seguinte.", "`generate` must return the prompt plus new_tokens ids, using only the logits at the **last** position, and what it generates goes into the next reading.")),
       ("_longo()", L("Com um texto maior que o contexto do modelo, `generate` quebrou. Passe só os últimos `model.length` tokens.", "With a text longer than the model's context, `generate` broke. Pass only the last `model.length` tokens.")),
       ("sum(q.data.size for q in model.params) <= 20000", L("O modelo passou de 20 mil parâmetros. Para esta regra, um bloco com D = 32 já sobra.", "The model exceeds 20 thousand parameters. For this rule, one block with D = 32 is plenty.")),
-      ("perplexity(model, _sec) <= 2.6", L("A perplexidade nas frases secretas passou de 2,6. Treine mais passos, com taxa perto de 0,01 que cai no fim (`rate`).", "Perplexity on the secret sentences is above 2.6. Train for more steps, with a rate near 0.01 that falls at the end (`rate`).")),
+      ("perplexity(model, _sec) <= 2.6", L("A perplexidade nas frases secretas passou de 2,6. Use taxa perto de 0,01 que cai no fim (`rate`). Se o laço já é o da etapa 4, foi azar da semente (acontece em cerca de 1 a cada 6): treine 400 passos ou troque a semente.", "Perplexity on the secret sentences is above 2.6. Use a rate near 0.01 that falls at the end (`rate`). If your loop is already the one from stage 4, it was an unlucky seed (it happens about 1 time in 6): train for 400 steps or change the seed.")),
       ("_regra() >= .9", L("Dei só a primeira metade de 100 frases **que o modelo nunca viu**, e ele errou a segunda em mais de 10%. A perda está boa, mas a regra ainda não foi aprendida: mais passos ou outra semente.", "I gave only the first half of 100 sentences **the model has never seen**, and it got the second half wrong in more than 10%. The loss is good, but the rule has not been learned yet: more steps or another seed."))],
      L("Você tem um modelo de linguagem completo. Ele acerta a segunda metade de frases que nunca leu, e só consegue isso porque a atenção volta às posições certas. As peças são as mesmas de um modelo de bilhões de parâmetros; o que muda é a escala, os dados e, depois, o ajuste para seguir instruções.",
        "You have a complete language model. It gets the second half right for sentences it has never read, and it can only do so because attention goes back to the right positions. The parts are the same as in a model with billions of parameters; what changes is the scale, the data and, later, the tuning to follow instructions."),
      [L("perplexity: a mesma conta do treino, sem backward, dentro de no_grad(), e np.exp no fim.", "perplexity: the same computation as in training, without backward, inside no_grad(), and np.exp at the end."), L("generate: laço; model(np.array([ids])) tem shape (1, T, V); interessa .data[0, -1].", "generate: a loop; model(np.array([ids])) has shape (1, T, V); you want .data[0, -1]."), L("Contexto: ids[-model.length:].", "Context: ids[-model.length:]."), L("O treino é o da etapa 4, com 250 passos, lote de 32 e lr 0,01.", "Training is the one from stage 4, with 250 steps, batch of 32 and lr 0.01.")],
+     licao=[p("Três entregas: `perplexity`, `generate` e um `model` treinado. O que se cobra: até **20 mil parâmetros**; perplexidade de no máximo **2,6** em 100 frases secretas; e, dada a primeira metade de cada uma, acertar a segunda em **90%** delas.", "Three deliverables: `perplexity`, `generate` and a trained `model`. What is required: up to **20 thousand parameters**; perplexity of at most **2.6** on 100 secret sentences; and, given the first half of each, getting the second half right in **90%** of them.")],
      pronto=L("`GPT`, `AdamW`, `cross_entropy`, `no_grad`, `rate(k, steps, top)`, `sample`, `text`; `train_ids` (592 frases), `val_ids` (100); `V` = 20; `DOT` = 19, o ponto, que também abre cada frase.", "`GPT`, `AdamW`, `cross_entropy`, `no_grad`, `rate(k, steps, top)`, `sample`, `text`; `train_ids` (592 sentences), `val_ids` (100); `V` = 20; `DOT` = 19, the full stop, which also opens each sentence."), sozinho=True, antes=MODELO,
      prova='''
      class _Fixo:

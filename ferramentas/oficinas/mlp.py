@@ -27,7 +27,8 @@ O = oficina("mlp", 7, "camadas", L("A MLP do zero", "The MLP from scratch"),
    termo(L("Cache", "Cache"), L("Os valores da ida que a volta vai precisar, como H e Z1.", "The values from the forward pass that the backward pass will need, such as H and Z1."))],
   [codigo(L("O sinal em dez camadas", "The signal through ten layers"), '''
      def init(n_in, n_out, rng, kind="he"):
-         std = {"one": 1.0, "small": 0.01, "xavier": «=np.sqrt(2 / (n_in + n_out))=», "he": «=np.sqrt(2 / n_in)=»}[kind]
+         std = {"one": 1.0, "small": 0.01,
+                "xavier": «=np.sqrt(2 / (n_in + n_out))=», "he": «=np.sqrt(2 / n_in)=»}[kind]
          return rng.normal(0, 1, (n_in, n_out)) * std
 
      def signal(kind, layers=10, width=256):
@@ -50,6 +51,7 @@ O = oficina("mlp", 7, "camadas", L("A MLP do zero", "The MLP from scratch"),
      L("Em log₁₀: com desvio 1 o sinal passa de 10¹⁰; com 0,01 some; Xavier perde um fator √2 por camada quando a ativação é ReLU; He fica no lugar. O gradiente faz o mesmo percurso ao contrário, com o mesmo problema.",
        "In log₁₀: with deviation 1 the signal goes past 10¹⁰; with 0.01 it vanishes; Xavier loses a factor of √2 per layer when the activation is ReLU; He stays put. The gradient makes the same trip in reverse, with the same problem."),
      [L("Variância 2/n_in significa desvio √(2/n_in).", "Variance 2/n_in means deviation √(2/n_in)."), L("Xavier: 2 dividido por (n_in + n_out), dentro da raiz.", "Xavier: 2 divided by (n_in + n_out), inside the root."), L("RMS: média de h ** 2, e a raiz já está lá.", "RMS: the mean of h ** 2, and the root is already there.")],
+     licao=[p("Complete as duas escalas do guia e a medida do sinal. Depois compare as quatro linhas do gráfico: qual delas ainda está perto de 0 na camada 10?", "Complete the two scales from the guide and the signal measurement. Then compare the four lines in the chart: which one is still near 0 at layer 10?")],
      visor={"eixos": {"x": L("camada", "layer"), "y": L("log₁₀ do sinal", "log₁₀ of the signal")}},
      prova='''
      def _std(k, a, b, v): return abs(init(a, b, np.random.default_rng(1), k).var() / v - 1) < .03
@@ -94,6 +96,7 @@ O = oficina("mlp", 7, "camadas", L("A MLP do zero", "The MLP from scratch"),
       ("_confere(0, 1)", L("A segunda camada está certa; o erro está no caminho até a primeira. dH usa W2 transposta, e a ReLU só deixa passar onde Z1 > 0.", "The second layer is right; the error is on the way to the first. dH uses W2 transposed, and ReLU only lets through where Z1 > 0."))],
      L("Seis linhas de conta e o gradiente de todos os pesos saiu numa passada. O custo da volta é parecido com o da ida; a diferença finita precisaria de duas idas **por peso**.", "Six lines of arithmetic and every weight's gradient came out in one pass. Going back costs about as much as going forwards; finite differences would need two forward passes **per weight**."),
      [L("O shape decide quase tudo: dW2 tem de ser (H, C).", "The shape decides almost everything: dW2 must be (H, C)."), L("dW2 = H.T @ dZ2; db2 soma o eixo do lote.", "dW2 = H.T @ dZ2; db2 sums over the batch axis."), L("dH = dZ2 @ W2.T; dZ1 = dH * (Z1 > 0).", "dH = dZ2 @ W2.T; dZ1 = dH * (Z1 > 0).")],
+     licao=[p("A ida está pronta e guarda no `cache` o que a volta precisa. Complete as quatro contas da tabela do guia. As provas conferem cada gradiente por diferença finita.", "The forward pass is ready and stores in `cache` what the way back needs. Complete the four computations from the guide's table. The checks verify every gradient by finite differences.")],
      pronto=L("`softmax`, a sua versão estável.", "`softmax`, your stable version."),
      antes='''
      def softmax(z):
@@ -168,8 +171,8 @@ O = oficina("mlp", 7, "camadas", L("A MLP do zero", "The MLP from scratch"),
      L("A solução tem duas camadas escondidas e Adam em cerca de 25 linhas, e chega perto de 100% na validação. Uma só camada escondida também serve, com mais neurônios ou mais épocas. O laboratório do mundo 7 fazia exatamente isso por trás dos botões.",
        "The solution has two hidden layers and Adam in about 25 lines, and gets close to 100% on validation. A single hidden layer also works, with more neurons or more epochs. The world 7 lab was doing exactly this behind the knobs."),
      [L("Monte por partes: sorteio dos pesos; laço de épocas e minilotes; ida; volta; passo. Rode a cada parte.", "Build it in parts: weight draw; loop over epochs and minibatches; forward; backward; step. Run after each part."), L("Reaproveite o backward da etapa 2; a segunda camada escondida repete o mesmo padrão.", "Reuse the backward pass from stage 2; the second hidden layer repeats the same pattern."), L("Ficou perto de 60%? SGD simples é lento na espiral: use o Adam da oficina de otimizadores.", "Stuck near 60%? Plain SGD is slow on the spiral: use the Adam from the optimisers workshop.")],
-     licao=[p("Você decide a arquitetura e o otimizador. O contrato é só este: `train` recebe os dados e devolve uma função `predict`. A conferência usa também um conjunto que não aparece na tela.",
-              "You decide the architecture and the optimiser. The only contract is this: `train` receives the data and returns a `predict` function. The check also uses a dataset that is not shown."),
+     licao=[p("Você decide a arquitetura e o otimizador. O contrato é só este: `train` recebe os dados e devolve uma função `predict`. O que se cobra: **95%** na validação das espirais e **95%** num conjunto que não aparece na tela, com 3 classes e 4 atributos.",
+              "You decide the architecture and the optimiser. The only contract is this: `train` receives the data and returns a `predict` function. What is required: **95%** on spiral validation and **95%** on a dataset that is not shown, with 3 classes and 4 features."),
             p("O treino tem de caber em 40 segundos no navegador. Se passar, diminua épocas ou neurônios.", "Training must fit within 40 seconds in the browser. If it goes over, reduce epochs or neurons.")],
      pronto=L("`softmax` e `spirals(n, seed)`, que devolve X e y.", "`softmax` and `spirals(n, seed)`, which returns X and y."), sozinho=True,
      visor={"eixos": {"x": "x₁", "y": "x₂"}},

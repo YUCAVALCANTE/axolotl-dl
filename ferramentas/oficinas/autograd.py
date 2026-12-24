@@ -90,6 +90,7 @@ O = oficina("autograd", 5, "corrente", L("Seu próprio autograd", "Your own auto
       ("_escala()", L("A regra local tem de ser multiplicada pela culpa que chegou em `out.grad`. Sem isso ela só funciona na última conta.", "The local rule must be multiplied by the blame that arrived in `out.grad`. Without it, it only works for the last operation."))],
      L("Repare que `_backward` é uma **clausura**: ela lembra de `self`, `other` e `out` mesmo depois que `__mul__` terminou. É essa memória que forma o grafo.", "Notice that `_backward` is a **closure**: it remembers `self`, `other` and `out` even after `__mul__` has finished. That memory is what forms the graph."),
      [L("Use a tabela de regras locais da abertura.", "Use the local-rules table from the introduction."), L("No produto: o dado do outro lado, vezes out.grad.", "For the product: the other side's data, times out.grad."), L("self.grad += other.data * out.grad", "self.grad += other.data * out.grad")],
+     licao=[p("A ida já está pronta. Escreva a volta: cada `_backward` soma, no `grad` dos dois lados, a regra local vezes a culpa que chegou em `out.grad`.", "The forward pass is ready. Write the way back: each `_backward` adds, to the `grad` of both sides, the local rule times the blame that arrived in `out.grad`.")],
      prova='''
      def _g(f, x, y, s=1.0): a, b = Value(x), Value(y); c = f(a, b); c.grad = s; c._backward(); return (a.grad, b.grad)
      def _dobro():
@@ -127,15 +128,17 @@ O = oficina("autograd", 5, "corrente", L("Seu próprio autograd", "Your own auto
      y = tanh(w1 * 2.0 + w2 * 1.0 + b)
      loss = y * y + y
      backward(loss)
-     print("«perda|loss»", round(loss.data, 4), " dL/dw1", round(w1.grad, 4), " dL/dw2", round(w2.grad, 4), " dL/db", round(b.grad, 4))
+     print("«perda|loss»", round(loss.data, 4), " dL/dw1", round(w1.grad, 4),
+           " dL/dw2", round(w2.grad, 4), " dL/db", round(b.grad, 4))
      ''',
      [("_confere(lambda a, b: tanh(a * b + a))", L("A derivada da tanh não bate com a diferença finita. Ela é (1 − saída²), vezes a culpa que chega.", "The derivative of tanh does not match the finite difference. It is (1 − output²), times the incoming blame.")),
       ("_confere(lambda a, b: (lambda m: m * m + m * a)(a * b))", L("Num grafo com ramificação os gradientes não batem. Um nó repassou a culpa antes de receber tudo: visite **todos** os pais antes de pôr o nó na lista e ande na ordem inversa.", "In a branching graph the gradients do not match. A node passed on the blame before receiving all of it: visit **all** the parents before adding the node to the list, and walk in reverse order.")),
       ("_confere(_losango)", L("O grafo em losango (um valor usado por dois caminhos de tamanhos diferentes) ainda falha. A ordem precisa ser topológica, e não a ordem de visita.", "The diamond graph (one value used along two paths of different lengths) still fails. The order must be topological, not the visiting order.")),
       ("_cadeia()", L("Numa cadeia de 200 contas o resultado se perdeu. Cada nó deve entrar na lista uma vez só.", "In a chain of 200 operations the result got lost. Each node must enter the list only once."))],
-     L("O nó entra na lista **depois** dos pais; por isso, ao contrário, a perda vem primeiro e cada nó só age quando já recebeu tudo. Você acabou de escrever o coração do `loss.backward()`. O resto do PyTorch é velocidade, placa de vídeo e mais 2 mil regras locais.",
-       "A node enters the list **after** its parents; so, in reverse, the loss comes first and each node acts only once it has received everything. You have just written the heart of `loss.backward()`. The rest of PyTorch is speed, GPUs and two thousand more local rules."),
+     L("O nó entra na lista **depois** dos pais; por isso, ao contrário, a perda vem primeiro e cada nó só age quando já recebeu tudo. Você acabou de escrever o coração do `loss.backward()`. O resto do PyTorch é velocidade, placa de vídeo e mais algumas centenas de regras locais.",
+       "A node enters the list **after** its parents; so, in reverse, the loss comes first and each node acts only once it has received everything. You have just written the heart of `loss.backward()`. The rest of PyTorch is speed, GPUs and a few hundred more local rules."),
      [L("`visit` precisa chamar a si mesma para cada pai.", "`visit` must call itself for every parent."), L("Só depois do laço dos pais o nó vai para `order`.", "Only after the loop over the parents does the node go into `order`."), L("A culpa da perda sobre ela mesma é 1. Depois, percorra `reversed(order)`.", "The loss's blame on itself is 1. Then walk `reversed(order)`.")],
+     licao=[p("Na etapa anterior você chamou `_backward()` na ordem certa, à mão. Faça a máquina achar essa ordem: `visit` percorre o grafo e põe cada nó em `order` **depois** dos pais.", "In the previous stage you called `_backward()` in the right order by hand. Make the machine find that order: `visit` walks the graph and puts each node into `order` **after** its parents.")],
      pronto=L("A sua classe `Value`, com soma e produto, e o módulo `math`.", "Your `Value` class, with addition and multiplication, and the `math` module."), antes="import math" + VALUE,
      prova='''
      def _confere(f, pts=((0.7, -0.4), (1.3, 0.6))):
@@ -162,7 +165,8 @@ O = oficina("autograd", 5, "corrente", L("Seu próprio autograd", "Your own auto
              a[i] += h  #!
              b[i] -= h  #!
              numeric[i] = (f(a) - f(b)) / (2 * h)  #!
-         return np.linalg.norm(analytic - numeric) / (np.linalg.norm(analytic) + np.linalg.norm(numeric) + 1e-12)
+         return np.linalg.norm(analytic - numeric) / (np.linalg.norm(analytic) +
+                                                      np.linalg.norm(numeric) + 1e-12)
 
      x = np.random.default_rng(0).normal(size=(3, 4))
      for name, (f, g) in layers.items():

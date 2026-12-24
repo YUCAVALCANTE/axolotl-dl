@@ -25,8 +25,8 @@ for epoch in range(10):
 '''
 
 O = oficina("pytorch", 7, "ponte", L("Do NumPy ao PyTorch", "From NumPy to PyTorch"),
-  L("O mesmo laço nas duas línguas, os três esquecimentos clássicos e um caderno pronto para o Colab.", "The same loop in both languages, the three classic slips and a notebook ready for Colab."),
-  "teo", 55,
+  L("O mesmo laço nas duas línguas, a camada que muda de conta na avaliação, os três esquecimentos clássicos e um caderno pronto para o Colab.", "The same loop in both languages, the layer that computes differently in evaluation, the three classic slips and a notebook ready for Colab."),
+  "teo", 70,
   L("O Téo conseguiu uma vaga numa equipe que usa PyTorch e entrou em pânico: \"é tudo diferente\". Não é. Cada linha do laço dele já saiu da sua mão em NumPy; mudou o nome. Nesta bancada você traduz, encontra os erros que só existem do lado de lá e leva um caderno que treina com placa de vídeo.",
     "Téo got a position on a team that uses PyTorch and panicked: \"everything is different\". It is not. You have already written every line of that loop by hand in NumPy; only the names changed. At this bench you translate, find the mistakes that only exist on the other side, and take home a notebook that trains on a GPU."),
   [p("O PyTorch não roda dentro do navegador, então aqui você **lê** PyTorch e **escreve** em NumPy com o módulo `synapse`, que imita os mesmos nomes. O caderno no fim da oficina roda o PyTorch de verdade.",
@@ -86,6 +86,7 @@ O = oficina("pytorch", 7, "ponte", L("Do NumPy ao PyTorch", "From NumPy to PyTor
      L("O contrato é pequeno: `__len__` e `__getitem__`. Por isso o mesmo DataLoader serve para um array, uma pasta com 1 milhão de fotos ou um banco de dados. O do PyTorch acrescenta processos em paralelo (`num_workers`) e `collate_fn`, que decide como empilhar exemplos de tamanhos diferentes.",
        "The contract is small: `__len__` and `__getitem__`. That is why the same DataLoader works for an array, a folder with 1 million photos or a database. PyTorch's version adds parallel processes (`num_workers`) and `collate_fn`, which decides how to stack examples of different sizes."),
      [L("Divisão com arredondamento para cima: -(-n // b).", "Division rounding up: -(-n // b)."), L("Pegue `order[b*size:(b+1)*size]` e peça `self.dataset[i]` para cada i.", "Take `order[b*size:(b+1)*size]` and ask for `self.dataset[i]` for each i."), L("zip(*items) separa os X dos y; np.stack empilha.", "zip(*items) separates the X from the y; np.stack stacks them.")],
+     licao=[p("Complete a parte que todo projeto usa sem olhar: o tamanho do conjunto, a quantidade de lotes e a montagem de cada lote, pedindo os exemplos um a um com `self.dataset[i]`. Com `drop_last=True`, o lote incompleto do fim é descartado.", "Complete the part every project uses without looking: the dataset's length, the number of batches and the assembly of each batch, asking for examples one by one with `self.dataset[i]`. With `drop_last=True`, the incomplete batch at the end is discarded.")],
      prova='''
      def _ds(n): return PairDataset(np.arange(n * 3).reshape(n, 3), np.arange(n) * 3)
      def _len(): return [len(DataLoader(_ds(n), 4, drop_last=d)) for n, d in ((10, 0), (10, 1), (8, 0), (8, 1), (3, 1))] == [3, 2, 2, 2, 0]
@@ -107,6 +108,57 @@ O = oficina("pytorch", 7, "ponte", L("Do NumPy ao PyTorch", "From NumPy to PyTor
      L("Mesma entrada com saída diferente = modo de treino ligado. Com BatchNorm o sintoma é outro e mais traiçoeiro: o resultado de uma foto depende de **quais outras** estão no lote.",
        "Same input with different output = training mode is on. With BatchNorm the symptom is different and sneakier: the result for one photo depends on **which others** are in the batch."),
      [L("O que, dentro do modelo, é sorteado?", "What, inside the model, is random?"), L("O dropout. Quem o desliga?", "Dropout. What turns it off?")]),
+   codigo(L("BatchNorm: uma camada, duas contas", "BatchNorm: one layer, two computations"), '''
+     class BatchNorm1d:
+         def __init__(self, features, eps=1e-5, momentum=0.1):
+             self.eps, self.momentum, self.training = eps, momentum, True
+             self.gain, self.bias = np.ones(features), np.zeros(features)       # «treinados|trained»
+             self.running_mean, self.running_var = np.zeros(features), np.ones(features)
+
+         def __call__(self, x):                    # x (B, D)
+             if self.training:
+                 mean, var = x.mean(axis=«=0=»), x.var(axis=«=0=»)
+                 unbiased = var * len(x) / (len(x) - 1)
+                 m = self.momentum
+                 self.running_mean = «=(1 - m) * self.running_mean + m * mean=»
+                 self.running_var = «=(1 - m) * self.running_var + m * unbiased=»
+             else:
+                 #+ mean, var = ___
+                 mean, var = self.running_mean, self.running_var  #!
+             return self.gain * (x - mean) / np.sqrt(var + self.eps) + self.bias
+
+     rng = np.random.default_rng(0)
+     bn = BatchNorm1d(3)
+     for _ in range(200):
+         bn(rng.normal([5.0, 0.0, -2.0], [3.0, 1.0, 0.1], (32, 3)))
+     print("«média guardada|stored mean»:", bn.running_mean.round(2), "  «desvio|deviation»:", np.sqrt(bn.running_var).round(2))
+     photo = np.array([[8.0, 1.0, -2.1]])
+     dark, bright = np.repeat(photo - 2, 7, axis=0), np.repeat(photo + 2, 7, axis=0)
+     for mode in (True, False):
+         bn.training = mode
+         a, b = bn(np.concatenate([photo, dark]))[0], bn(np.concatenate([photo, bright]))[0]
+         print("train()" if mode else "eval() ", "«a mesma foto em dois lotes|the same photo in two batches»:",
+               a.round(2), b.round(2))
+     ''',
+     [("_treino()", L("Em treino, cada **atributo** (coluna) sai do lote com média 0 e desvio 1. A conta percorre o lote, que é o eixo 0.", "In training, each **feature** (column) leaves the batch with mean 0 and deviation 1. The computation runs over the batch, which is axis 0.")),
+      ("_media()", L("A média guardada não bate. Com momento 0,1, ela fica com 90% do valor antigo e 10% do lote novo. (No otimizador, o momento 0,9 multiplica o valor **antigo**; aqui 0,1 multiplica o **novo**.)", "The stored mean does not match. With momentum 0.1, it keeps 90% of the old value and 10% of the new batch. (In the optimiser, momentum 0.9 multiplies the **old** value; here 0.1 multiplies the **new** one.)")),
+      ("_var()", L("A média guardada está certa; a variância não. A conta é a mesma, com `unbiased`, a versão que divide por B − 1.", "The stored mean is right; the variance is not. It is the same formula, with `unbiased`, the version that divides by B − 1.")),
+      ("_avalia()", L("Em avaliação, a saída de uma foto não pode depender das outras do lote. Use os valores guardados.", "In evaluation, one photo's output must not depend on the others in the batch. Use the stored values.")),
+      ("_nao_mexe()", L("A avaliação mudou os valores guardados. Eles só podem ser atualizados no treino; senão, avaliar altera o modelo.", "Evaluation changed the stored values. They may only be updated in training; otherwise evaluating alters the model."))],
+     L("Olhe as duas linhas do fim: com `train()` a mesma foto recebe números diferentes conforme a companhia; com `eval()`, sempre os mesmos. A média guardada não tem gradiente e não passa pelo otimizador: é atualizada na própria ida, e por isso rodar a validação sem `eval()` **estraga o modelo**, mesmo com `no_grad`. Com lotes muito pequenos a estatística vira ruído (com 1 exemplo, o PyTorch dá erro). É um dos motivos de os Transformers usarem LayerNorm, que olha um exemplo só e faz a mesma conta nos dois modos.",
+       "Look at the last two lines: with `train()` the same photo gets different numbers depending on its company; with `eval()`, always the same ones. The stored mean has no gradient and does not go through the optimiser: it is updated in the forward pass itself, which is why running validation without `eval()` **damages the model**, even with `no_grad`. With very small batches the statistics become noise (with 1 example, PyTorch raises an error). That is one reason Transformers use LayerNorm, which looks at a single example and does the same computation in both modes."),
+     [L("A média é por atributo: percorra o eixo do lote.", "The mean is per feature: run over the batch axis."), L("Guardado novo = (1 − m) · guardado antigo + m · valor do lote.", "New stored = (1 − m) · old stored + m · batch value."), L("No `else`: self.running_mean, self.running_var.", "In the `else`: self.running_mean, self.running_var.")],
+     licao=[p("O dropout é o caso fácil. O **BatchNorm** muda de conta: no treino, padroniza cada atributo com a média e a variância **do lote** e vai guardando uma média móvel delas; na avaliação, usa o que guardou. Complete a camada, igual à `nn.BatchNorm1d`.", "Dropout is the easy case. **BatchNorm** switches computation: in training, it standardises each feature with the mean and variance **of the batch** and keeps a moving average of them; in evaluation, it uses what it stored. Complete the layer, matching `nn.BatchNorm1d`."),
+            p("**Exemplo.** Média guardada 2,0, média do lote 5,0, momento 0,1: a nova é 0,9 · 2,0 + 0,1 · 5,0 = **2,3**. Por que serve? Com cada camada recebendo números de tamanho parecido, a rede tolera taxas maiores e inicializações piores.", "**Example.** Stored mean 2.0, batch mean 5.0, momentum 0.1: the new one is 0.9 · 2.0 + 0.1 · 5.0 = **2.3**. What is it for? With each layer receiving numbers of similar size, the network tolerates larger rates and worse initialisations.")],
+     prova='''
+     _x = np.random.default_rng(4).normal(3, 2, (16, 5)) * [1, 2, .1, 5, 1]
+     def _treino(): y = BatchNorm1d(5)(_x); return y.shape == _x.shape and np.allclose(y.mean(0), 0, atol=1e-6) and np.allclose(y.std(0), 1, atol=1e-2)
+     def _duas(): b = BatchNorm1d(5); b(_x); b(_x * 2 + 1); return b
+     def _media(): return np.allclose(_duas().running_mean, .9 * .1 * _x.mean(0) + .1 * (_x * 2 + 1).mean(0))
+     def _var(): return np.allclose(_duas().running_var, .9 * (.9 + .1 * _x.var(0, ddof=1)) + .1 * (_x * 2).var(0, ddof=1))
+     def _avalia(): b = _duas(); b.training = False; return np.allclose(b(_x)[:1], b(_x[:1])) and np.allclose(b(_x), (_x - b.running_mean) / np.sqrt(b.running_var + 1e-5))
+     def _nao_mexe(): b = _duas(); m, v = b.running_mean.copy(), b.running_var.copy(); b.training = False; b(_x * 9); return np.array_equal(m, b.running_mean) and np.array_equal(v, b.running_var)
+     ''', erradas=[("mean, var = self.running_mean, self.running_var", "mean, var = x.mean(axis=0), x.var(axis=0)"), ("(1 - m) * self.running_mean + m * mean", "m * self.running_mean + (1 - m) * mean"), ("m * unbiased", "m * var"), ("x.mean(axis=0), x.var(axis=0)", "x.mean(axis=1, keepdims=True), x.var(axis=1, keepdims=True)")]),
    codigo(L("O laço com três esquecimentos", "The loop with three slips"), '''
      def train(model, opt, train_loader, val_loader, epochs):
          history = []
@@ -127,8 +179,10 @@ O = oficina("pytorch", 7, "ponte", L("Do NumPy ao PyTorch", "From NumPy to PyTor
          return history
 
      model = Net(seed=0)
-     history = train(model, SGD(model.parameters(), lr=0.5), Loader(X[:300], y[:300], 32), Loader(X[300:], y[300:], 32), 30)
-     print("«acerto na validação|validation accuracy»:", [round(float(h), 3) for h in history[::5]], round(float(history[-1]), 3))
+     history = train(model, SGD(model.parameters(), lr=0.5), Loader(X[:300], y[:300], 32),
+                     Loader(X[300:], y[300:], 32), 30)
+     print("«acerto na validação|validation accuracy»:", [round(float(h), 3) for h in history[::5]],
+           round(float(history[-1]), 3))
      ''',
      [("_espia('zero')", L("O gradiente está se acumulando de um lote para o outro. Falta uma linha antes do `backward`.", "The gradient is piling up from one batch to the next. A line is missing before `backward`.")),
       ("_espia('eval')", L("A validação ainda roda com o dropout sorteando. Troque o modo antes de avaliar.", "Validation still runs with dropout drawing at random. Switch the mode before evaluating.")),
@@ -157,8 +211,10 @@ O = oficina("pytorch", 7, "ponte", L("Do NumPy ao PyTorch", "From NumPy to PyTor
          return history
 
      model = Net(seed=0)
-     history = train(model, SGD(model.parameters(), lr=0.5), Loader(X[:300], y[:300], 32), Loader(X[300:], y[300:], 32), 30)
-     print("«acerto na validação|validation accuracy»:", [round(float(h), 3) for h in history[::5]], round(float(history[-1]), 3))
+     history = train(model, SGD(model.parameters(), lr=0.5), Loader(X[:300], y[:300], 32),
+                     Loader(X[300:], y[300:], 32), 30)
+     print("«acerto na validação|validation accuracy»:", [round(float(h), 3) for h in history[::5]],
+           round(float(history[-1]), 3))
      ''',
      antes='''
      import synapse
@@ -208,7 +264,8 @@ O = oficina("pytorch", 7, "ponte", L("Do NumPy ao PyTorch", "From NumPy to PyTor
          return total / n  #!
 
      def fit(model, opt, train_loader, val_loader, max_epochs=60, patience=5):
-         """«para quando a validação fica `patience` épocas sem melhorar e devolve o modelo aos MELHORES pesos. Retorna a lista de perdas de validação|stops when validation goes `patience` epochs without improving and returns the model to its BEST weights. Returns the list of validation losses»"""
+         """«para quando a validação fica `patience` épocas sem melhorar|stops when validation goes `patience` epochs without improving»
+         «e devolve o modelo aos MELHORES pesos. Retorna as perdas de validação|and puts the BEST weights back in the model. Returns the validation losses»"""
          #+ ___
          history, best, best_weights, wait = [], float("inf"), None, 0  #!
          for epoch in range(max_epochs):  #!
@@ -231,8 +288,10 @@ O = oficina("pytorch", 7, "ponte", L("Do NumPy ao PyTorch", "From NumPy to PyTor
          return history  #!
 
      model = Net(seed=0, h=64)
-     history = fit(model, AdamW(model.parameters(), lr=0.03), Loader(X[:60], y[:60], 16), Loader(X[60:], y[60:], 50), 80, 8)
-     print(len(history), "«épocas; melhor|epochs; best»", round(min(history), 4), "«no fim|at the end»", round(evaluate(model, Loader(X[60:], y[60:], 50)), 4))
+     history = fit(model, AdamW(model.parameters(), lr=0.03), Loader(X[:60], y[:60], 16),
+                   Loader(X[60:], y[60:], 50), 80, 8)
+     print(len(history), "«épocas; melhor|epochs; best»", round(min(history), 4), "«no fim|at the end»",
+           round(evaluate(model, Loader(X[60:], y[60:], 50)), 4))
      plotar(history, nome="«perda de validação|validation loss»", tinta="rosa")
      ''',
      [("_media()", L("A média tem de ser por exemplo. O último lote é menor: média de médias dá peso demais a ele. Some perda × tamanho e divida pelo total.", "The mean must be per example. The last batch is smaller: a mean of means gives it too much weight. Add loss × size and divide by the total.")),

@@ -32,6 +32,7 @@ export function traduzErro(e) {
     RecursionError: () => L('Uma função chama a si mesma sem parar. Falta o caso em que ela devolve um valor direto.', 'A function calls itself without stopping. The case where it returns a value directly is missing.'),
     MemoryError: () => L('Faltou memória. Algum array ficou grande demais: confira os shapes.', 'Out of memory. Some array got too big: check the shapes.'),
     AssertionError: () => L('Uma conferência (`assert`) não passou.', 'A check (`assert`) did not pass.'),
+    MuitaSaida: () => L('O código escreveu texto demais e foi interrompido. Procure um `print` dentro de um laço que não termina.', 'The code printed too much text and was stopped. Look for a `print` inside a loop that never ends.'),
     Parado: () => L('Você parou o código. Diminua os passos ou procure um laço que não termina, e rode de novo.', 'You stopped the code. Use fewer steps or look for a loop that never ends, and run it again.'),
     Tempo: () => L(`O código passou de ${TEMPO / 1000} segundos e foi interrompido. Há um laço que não termina, ou um laço de Python onde caberia uma conta de matriz?`, `The code ran for over ${TEMPO / 1000} seconds and was stopped. Is there a loop that never ends, or a Python loop where a matrix operation would fit?`),
   };
@@ -46,7 +47,7 @@ export function etapaCodigo(ex, chave) {
   const base = tx(ex.base);
   let pronto = false, guardar = null;
   const refazer = h('button', { class: 'simb', type: 'button', onclick: () => { ed.valor = base; E.guardarRascunho(chave, null); ed.area.focus(); } }, L('recomeçar', 'reset'));
-  const ed = criarEditor({ codigo: E.rascunho(chave) ?? base, extra: refazer, aoMudar: v => { clearTimeout(guardar); guardar = setTimeout(() => E.guardarRascunho(chave, v === base ? null : v), 400); } });
+  const ed = criarEditor({ codigo: E.rascunho(chave) ?? base, extra: refazer, comLacuna: base.includes('___'), aoMudar: v => { clearTimeout(guardar); guardar = setTimeout(() => E.guardarRascunho(chave, v === base ? null : v), 400); } });
   const estado = h('p', { class: 'py-estado', role: 'status' });
   // o relógio e o botão de parar só aparecem quando a conta demora; o relógio fica fora do aviso falado
   const relogio = h('span', { class: 'py-relogio', 'aria-hidden': 'true' });
@@ -84,5 +85,5 @@ export function etapaCodigo(ex, chave) {
       extra: r.falha ? h('div', { class: 'na-prova' }, h('p', { class: 'small' }, L('Testei a sua função com outros valores e o Python parou:', 'I tested your function with other values and Python stopped:')), cru(r.falha)) : null };
   }
   const solucao = () => h('div', { class: 'solucao' }, h('p', { class: 'nota-tit' }, L('Solução comentada', 'Explained solution')), trecho(tx(ex.solucao), L('Solução comentada', 'Explained solution')));
-  return { el, lado, conferir, solucao, focar: () => ed.area, area: ed.area, get pronto() { return pronto; }, get codigo() { return ed.valor; }, travar() { clearTimeout(guardar); E.guardarRascunho(chave, ed.valor); ed.travar(); } };
+  return { el, lado, lacunas: base.includes('___'), conferir, solucao, focar: () => ed.area, area: ed.area, get pronto() { return pronto; }, get codigo() { return ed.valor; }, travar() { clearTimeout(guardar); E.guardarRascunho(chave, ed.valor); ed.travar(); } };
 }

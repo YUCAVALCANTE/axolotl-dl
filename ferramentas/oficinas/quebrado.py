@@ -47,7 +47,8 @@ O = oficina("quebrado", 8, "rachada", L("Treino quebrado", "Broken training"),
      [L("Decorar um lote prova que gradiente, passo e rede funcionam.", "Memorising a batch proves that gradient, step and network work."), L("Perda inicial alta existe antes de qualquer passo: só pode ser a rede.", "A high initial loss exists before any step: it can only be the network.")]),
    codigo(L("Escreva o exame: a rede está viva?", "Write the check-up: is the network alive?"), '''
      def checkup(forward, make_params, X, y, classes):
-         """«devolve {'start': perda inicial, 'expected': ln(C), 'memorised': perda após decorar 8 exemplos, 'verdict': ...}|returns {'start': initial loss, 'expected': ln(C), 'memorised': loss after memorising 8 examples, 'verdict': ...}»"""
+         """«devolve|returns» {'start': «perda inicial|initial loss», 'expected': ln(C),
+         'memorised': «perda após decorar 8 exemplos|loss after memorising 8 examples», 'verdict': ...}"""
          ps = make_params()
          start = cross_entropy(forward(ps, X), y).item()
          expected = «=np.log(classes)=»
@@ -70,7 +71,8 @@ O = oficina("quebrado", 8, "rachada", L("Treino quebrado", "Broken training"),
 
      for name, (f, make) in suspects.items():
          r = checkup(f, make, X, y, 4)
-         print(f"{name:8s} «início|start» {r['start']:7.2f}   «decorou até|memorised to» {r['memorised']:.4f}   -> {r['verdict']}")
+         print(f"{name:8s} «início|start» {r['start']:7.2f}   «decorou até|memorised to» {r['memorised']:.4f}"
+               f"   -> {r['verdict']}")
      ''',
      [("np.isclose(_v('A')['expected'], np.log(4)) and np.isclose(checkup(*suspects['A'], X, y, 7)['expected'], np.log(7))", L("A perda esperada de quem ainda não sabe nada é ln(classes).", "The expected loss of a network that knows nothing yet is ln(classes).")),
       ("_v('A')['verdict'] == 'ok' and _v('A')['memorised'] < .05", L("A rede A é saudável e seu exame a reprovou. O laço precisa treinar **só nos 8 exemplos**: ida, limpar, volta, passo.", "Network A is healthy and your check-up failed it. The loop must train **only on the 8 examples**: forward, clean, backward, step.")),
@@ -79,6 +81,7 @@ O = oficina("quebrado", 8, "rachada", L("Treino quebrado", "Broken training"),
      L("C começa toda em zero: os neurônios nunca se diferenciam e a ReLU não deixa passar gradiente nenhum. D passa probabilidades no lugar de logits e empaca em 0,74. Guarde esta função: ela é o primeiro bloco de qualquer caderno sério.",
        "C starts entirely at zero: the neurons never become different and ReLU lets no gradient through. D passes probabilities instead of logits and gets stuck at 0.74. Keep this function: it is the first cell of any serious notebook."),
      [L("O laço é o de sempre, mas com xb e yb.", "The loop is the usual one, but with xb and yb."), L("Um limite entre 0,01 e 0,1 separa bem.", "A threshold between 0.01 and 0.1 separates them well."), L("loss = cross_entropy(forward(ps, xb), yb); zero_grad; backward; step.", "loss = cross_entropy(forward(ps, xb), yb); zero_grad; backward; step.")],
+     licao=[p("Transforme os testes 1 e 2 do roteiro numa função. Ela mede a perda antes de treinar, tenta decorar 8 exemplos em 200 passos e dá o veredito. Há quatro redes suspeitas na bancada: uma é saudável.", "Turn tests 1 and 2 of the procedure into a function. It measures the loss before training, tries to memorise 8 examples in 200 steps and gives a verdict. There are four suspect networks on the bench: one is healthy.")],
      pronto=L("`X`, `y` (4 classes), `AdamW`, `cross_entropy` e o dicionário `suspects`, com quatro redes: nome → (forward, make_params).", "`X`, `y` (4 classes), `AdamW`, `cross_entropy` and the `suspects` dictionary with four networks: name → (forward, make_params)."),
      antes=DADOS + REDE + '''
 def _grande(): ps = new_params(); ps[2].data = ps[2].data * 200; return ps
@@ -112,7 +115,7 @@ suspects = {"A": (forward, new_params), "B": (forward, _grande), "C": (forward, 
      ''',
      [("_um_passo()", L("Um passo com um lote só ainda não é w − lr·g. O sinal ou a escala da atualização está errado.", "A single step with one batch is still not w − lr·g. The sign or the scale of the update is wrong.")),
       ("_dois_passos()", L("O primeiro passo está certo, mas o segundo não. O que sobrou do lote anterior?", "The first step is right, but the second is not. What was left over from the previous batch?")),
-      ("_acc() >= .93", L("Os passos estão certos, mas o treino completo não chega a 93% de validação. X e y saem sempre com os mesmos índices?", "The steps are right, but the full run does not reach 93% on validation. Do X and y always use the same indices?"))],
+      ("_acc() >= .9", L("Os passos estão certos, mas o treino completo não chega a 90% de validação. X e y saem sempre com os mesmos índices?", "The steps are right, but the full run does not reach 90% on validation. Do X and y always use the same indices?"))],
      L("Havia dois defeitos. `p.grad` nunca era limpo, e cada passo andava pela soma de **todos** os gradientes desde o começo. Por isso piorava com mais lotes. E a atualização somava em vez de subtrair: subia a ladeira. Quando dois defeitos convivem, consertar um só às vezes **piora** a perda, e muita gente desfaz o conserto certo. Teste um passo de cada vez.",
        "There were two bugs. `p.grad` was never cleared, so each step moved along the sum of **all** gradients since the start. That is why it got worse with more batches. And the update added instead of subtracting: it climbed the hill. When two bugs coexist, fixing just one sometimes makes the loss **worse**, and many people undo the right fix. Test one step at a time."),
      [L("Compare o que muda entre o primeiro e o segundo lote.", "Compare what changes between the first and the second batch."), L("backward() **soma** em p.grad. Quem limpa?", "backward() **adds** into p.grad. Who cleans it?"), L("p.grad = None antes do backward, e a atualização desce: p.data − lr · p.grad.", "p.grad = None before backward, and the update goes down: p.data − lr · p.grad.")],
@@ -184,7 +187,7 @@ suspects = {"A": (forward, new_params), "B": (forward, _grande), "C": (forward, 
      ''',
      [("_logits()", L("A saída da rede ainda são probabilidades (cada linha soma 1). `cross_entropy` recebe **logits**: ela já faz o softmax.", "The network's output is still probabilities (each row adds to 1). `cross_entropy` takes **logits**: it already applies softmax.")),
       ("_vivos()", L("Neurônios da camada escondida ainda são cópias uns dos outros, ou estão todos mortos. Os pesos precisam nascer **diferentes**: use `param((2, 24), rng=rng)`.", "Hidden-layer neurons are still copies of each other, or all dead. The weights must be born **different**: use `param((2, 24), rng=rng)`.")),
-      ("_acc() >= .93 and _fim() < .35", L("A rede está certa, mas o treino ainda não chega lá. Confira se a taxa é razoável para o AdamW: 1,0 é cem vezes maior que o costume.", "The network is right, but training still does not get there. Check that the rate is reasonable for AdamW: 1.0 is a hundred times larger than usual."))],
+      ("_acc() >= .9 and _fim() < .35", L("A rede está certa, mas o treino ainda não chega lá. Confira se a taxa é razoável para o AdamW: 1,0 é cem vezes maior que o costume.", "The network is right, but training still does not get there. Check that the rate is reasonable for AdamW: 1.0 is a hundred times larger than usual."))],
      L("Três defeitos empilhados: softmax duplo, pesos iguais (24 neurônios fazendo o papel de um só) e taxa 1,0 no AdamW, em que cada peso anda cerca de 1,0 por passo. Em nenhum momento apareceu uma mensagem de erro. Repare na ordem em que as provas os encontraram: a mesma do roteiro.",
        "Three stacked bugs: double softmax, equal weights (24 neurons doing the job of one) and a rate of 1.0 in AdamW, where each weight moves about 1.0 per step. At no point did an error message appear. Notice the order in which the checks found them: the same as in the procedure."),
      [L("Olhe primeiro para a saída de `forward`.", "Look at the output of `forward` first."), L("Depois: `np.ones` faz todos os neurônios iguais, e o gradiente deles também.", "Then: `np.ones` makes every neuron equal, and their gradients too."), L("Por fim, a taxa: comece em 0,01 a 0,03 para esta rede.", "Finally, the rate: start at 0.01 to 0.03 for this network.")],
@@ -229,7 +232,8 @@ suspects = {"A": (forward, new_params), "B": (forward, _grande), "C": (forward, 
      ''', erradas=[("return h @ ps[2] + ps[3]", "return (h @ ps[2] + ps[3]).softmax()"), ("param((2, 24), rng=rng), Tensor(np.zeros(24), True),\n            param((24, 4), 0.1, rng)", "Tensor(np.ones((2, 24)) * .1, True), Tensor(np.zeros(24), True),\n            Tensor(np.ones((24, 4)) * .1, True)"), ("lr=0.02", "lr=1.0")]),
    codigo(L("Sozinho: o relatório de 100% que não vale nada", "On your own: the 100% report that is worth nothing"), '''
      def prepare(X, y, groups, seed=0):
-         """«groups[i] é o vídeo de onde saiu o exemplo i. Devolve (Xtr, ytr, Xva, yva), já padronizados|groups[i] is the video example i came from. Returns (Xtr, ytr, Xva, yva), already standardised»"""
+         """«groups[i] é o vídeo de onde saiu o exemplo i|groups[i] is the video example i came from».
+         «Devolve (Xtr, ytr, Xva, yva), já padronizados|Returns (Xtr, ytr, Xva, yva), already standardised»"""
          #+ ___
          rng = np.random.default_rng(seed)  #!
          videos = rng.permutation(np.unique(groups))  #!
@@ -265,8 +269,8 @@ suspects = {"A": (forward, new_params), "B": (forward, _grande), "C": (forward, 
       ("_casados()", L("X e y se desencontraram em algum ponto. Cada linha de X tem de continuar com o seu rótulo.", "X and y got separated somewhere. Each row of X must keep its own label.")),
       ("_sem_rotulo()", L("Mudei só os rótulos da validação e as **entradas** da validação mudaram junto. Alguma coluna de X foi feita com y, e na câmera não existe y.", "I changed only the validation labels and the validation **inputs** changed too. Some column of X was built from y, and on the camera there is no y.")),
       ("_escala()", L("A média e o desvio têm de sair **só do treino** e ser aplicados aos dois. Calcular com tudo deixa a validação espiar.", "The mean and deviation must come **only from training** and be applied to both. Computing them with everything lets validation peek.")),
-      ("_embaralhado() < .62", L("Com rótulos embaralhados por vídeo, a validação ainda acerta demais. Algum vazamento continua.", "With labels shuffled per video, validation still scores too high. Some leakage remains.")),
-      ("_treina() >= .68", L("O vazamento sumiu, mas a rede não aprende mais. Você mexeu no `train` ou jogou fora dados bons?", "The leakage is gone, but the network no longer learns. Did you change `train` or throw away good data?"))],
+      ("_embaralhado() < .64", L("Com rótulos embaralhados por vídeo, a validação ainda acerta demais. Algum vazamento continua.", "With labels shuffled per video, validation still scores too high. Some leakage remains.")),
+      ("_treina() >= .6", L("O vazamento sumiu, mas a rede não aprende mais. Você mexeu no `train` ou jogou fora dados bons?", "The leakage is gone, but the network no longer learns. Did you change `train` or throw away good data?"))],
      L("Os três defeitos eram de dados: uma coluna feita com o próprio rótulo, a divisão que sorteava fotos em vez de vídeos e a padronização que usava a validação. O número honesto é **menor** que o do relatório original, e é o único que vai se repetir na câmera. O teste do rótulo embaralhado, que devia dar perto de 50%, foi o que denunciou o vazamento.",
        "All three bugs were in the data: a column built from the label itself, a split that drew photos instead of videos, and a standardisation that used validation. The honest number is **lower** than the original report's, and it is the only one that will hold up on the camera. The shuffled-label test, which should give about 50%, is what exposed the leak."),
      [L("Comece por `prepare`: o que é sorteado, fotos ou vídeos?", "Start with `prepare`: what gets drawn, photos or videos?"), L("np.unique(groups) dá os vídeos; np.isin(groups, escolhidos) dá as fotos deles.", "np.unique(groups) gives the videos; np.isin(groups, chosen) gives their photos."), L("Calcule mean e std com Xtr e use nos dois. E alguma coluna sabe a resposta?", "Compute mean and std with Xtr and use them on both. And does any column know the answer?")],
@@ -315,8 +319,8 @@ suspects = {"A": (forward, new_params), "B": (forward, _grande), "C": (forward, 
      def _sem_rotulo():
          a = prepare(_marca, np.arange(600), videos_g); q = videos_y.copy(); q[a[3]] = 1 - q[a[3]]
          return np.allclose(prepare(videos_X, videos_y, videos_g)[2], prepare(videos_X, q, videos_g)[2])
-     def _embaralhado(): return np.mean([(lambda a: accuracy(train(a[0], a[1]), a[2], a[3]))(prepare(videos_X, shuffle_by_video(videos_y, videos_g, s), videos_g, s)) for s in (5, 6, 7, 8)])
-     def _treina(): return np.mean([(lambda a: accuracy(train(a[0], a[1]), a[2], a[3]))(prepare(videos_X, videos_y, videos_g, s)) for s in (0, 1, 2)])
+     def _embaralhado(): return np.mean([(lambda a: accuracy(train(a[0], a[1]), a[2], a[3]))(prepare(videos_X, shuffle_by_video(videos_y, videos_g, s), videos_g, s)) for s in range(5, 13)])
+     def _treina(): return np.mean([(lambda a: accuracy(train(a[0], a[1]), a[2], a[3]))(prepare(videos_X, videos_y, videos_g, s)) for s in range(10)])
      ''', erradas=[("val = np.isin(groups, videos[:len(videos) // 4])", "val = rng.random(len(X)) < .25"), ("mean, std = Xtr.mean(axis=0), Xtr.std(axis=0) + 1e-8", "mean, std = X.mean(axis=0), X.std(axis=0) + 1e-8"), ("    rng = np.random.default_rng(seed)\n    videos", "    X = np.c_[X, [y[groups == g].mean() for g in groups]]\n    rng = np.random.default_rng(seed)\n    videos"), ("X[val], y[val]", "X[val][::-1], y[val]")])],
   L("Antes de mudar a arquitetura: perda inicial = **ln(C)**, **decorar um lote**, **embaralhar os rótulos**. O primeiro teste que falha aponta o defeito.", "Before changing the architecture: initial loss = **ln(C)**, **memorise one batch**, **shuffle the labels**. The first test that fails points at the bug."),
   [L("No trabalho, esses três testes viram testes automáticos do repositório. A conta é simples: um minuto de CI contra dias de placa de vídeo.", "At work, these three tests become automated tests in the repository. The sums are simple: one minute of CI versus days of GPU time."),

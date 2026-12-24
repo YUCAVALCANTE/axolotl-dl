@@ -145,6 +145,13 @@ if (tempos.length) {
   await q.locator('.py-espera button').click({ timeout: 60000 });
   await q.locator('.retorno:not([hidden])', { hasText: T('Você parou', 'You stopped') }).waitFor({ timeout: 5000 }).then(() => ok(true, ''), () => ok(false, 'o botão de parar interrompe o código'));
   ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'editor no celular sem rolagem lateral');
+  r = await rodarCodigo(q, 'while True:\n    print("oi")\n');
+  ok(!r.ok && r.txt.includes('print') && r.seg < 20, `print sem fim é interrompido logo, com mensagem própria (${r.seg.toFixed(1)} s): ${r.txt}`);
+  await q.locator('.ed-area').click();
+  ok(!(await q.locator('.lado-base').isVisible()), 'no celular, a fala do Axolotl sai da frente enquanto se escreve');
+  await botao(q, T('Pedir dica', 'Get a hint')).click();
+  ok(await q.locator('.lado-base .balao').isVisible(), 'pedir dica traz a fala de volta');
+  ok(await q.evaluate(() => { const y = s => document.querySelector(s).getBoundingClientRect(); return y('.editor').bottom <= y('.saida').top && y('.saida').bottom <= y('.retorno').top; }), 'no celular, a ordem é editor, saída e retorno');
   r = await rodarCodigo(q, sol);
   ok(r.ok, `depois do laço infinito o Python abre de novo e a solução passa: ${r.txt}`);
   // sair no meio e voltar: a etapa e o rascunho continuam
@@ -152,6 +159,21 @@ if (tempos.length) {
   await ir(q, '#/oficina/shape');
   ok((await q.locator('.foco-corpo .kicker').textContent()).includes(`${i + 2}`), 'voltar à peça retoma a etapa em que parou');
   ok((await ler(q)).avancado.shape.concluida === false, 'peça pela metade não conta como pronta');
+  await q.context().close();
+}
+
+// ---------- no computador: a saída fica ao lado do editor, à vista, e o código cabe na largura ----------
+for (const [w, alt] of [[1440, 900], [1280, 720]]) {
+  const O = OFICINAS.find(o => o.id === 'gpt'), st = antigo(34, true);
+  st.avancado = { gpt: { etapas: { 0: { pista: 0, demo: false }, 1: { pista: 0, demo: false }, 2: { pista: 0, demo: false } }, passo: 4, concluida: false } };
+  const q = await abrir(st);
+  await q.setViewportSize({ width: w, height: alt });
+  await ir(q, '#/oficina/gpt');
+  if (w === 1440) ok(!(await q.locator('.ed-pilha').evaluate(e => e.classList.contains('tem-mais'))), 'computador: o código cabe na largura do editor');
+  const r = await rodarCodigo(q, O.etapas[3].solucao[LG]);
+  await q.waitForTimeout(900);
+  const m = await q.evaluate(() => { const c = s => { const { left, right, top, bottom } = document.querySelector(s).getBoundingClientRect(); return { left, right, top, bottom }; }; return { ed: c('.editor'), sd: c('.saida'), alto: innerHeight, piso: c('.piso-botoes').top }; });
+  ok(r.ok && m.sd.left >= m.ed.right && m.sd.top >= 0 && m.sd.top < m.alto / 2, `computador ${w}: depois de rodar, a saída está à vista ao lado do editor (${JSON.stringify(m)})`);
   await q.context().close();
 }
 

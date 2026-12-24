@@ -54,6 +54,7 @@ O = oficina("shape", 1, "prisma", L("O erro de shape", "The shape error"),
      L("`axis` diz qual eixo **some**. Com `keepdims=True` ele fica como 1 e o broadcasting faz a coisa certa. E o `assert` na perda é o seguro mais barato que existe: transforma um erro silencioso num erro com linha e número.",
        "`axis` says which axis **vanishes**. With `keepdims=True` it stays as 1 and broadcasting does the right thing. And the `assert` in the loss is the cheapest insurance there is: it turns a silent error into one with a line number."),
      [L("Para cada sensor, a média percorre as linhas (os exemplos).", "For each sensor, the mean runs over the rows (the examples)."), L("As duas primeiras lacunas são 0; a terceira guarda o eixo.", "The first two blanks are 0; the third keeps the axis."), L("Para achatar um array num eixo só, use -1.", "To flatten an array into a single axis, use -1.")],
+     licao=[p("Três funções curtas, cada uma com um eixo a decidir: padronizar por **sensor** (coluna), calcular frações por **linha** e comparar previsão com resposta sem cair no defeito do Téo.", "Three short functions, each with an axis to decide: standardise per **sensor** (column), compute shares per **row** and compare prediction with answer without falling into Téo's bug.")],
      prova='''
      def _std():
          r = np.random.default_rng(1); X = r.normal(5, 3, (40, 6)) * np.arange(1, 7)
@@ -72,7 +73,7 @@ O = oficina("shape", 1, "prisma", L("O erro de shape", "The shape error"),
      L("O resultado é `(64, 64)`, com 4.096 diferenças. Uma rede treinada nessa perda aprende a prever a **média** de y para tudo, porque é isso que minimiza o erro contra todas as respostas ao mesmo tempo. Se a sua rede só prevê a média, confira o shape da perda primeiro.",
        "The result is `(64, 64)`, with 4,096 differences. A network trained on that loss learns to predict the **mean** of y for everything, because that minimises the error against all answers at once. If your network only predicts the mean, check the loss shape first."),
      [L("Alinhe (64, 1) com (1, 64).", "Line up (64, 1) with (1, 64)."), L("Os dois eixos de tamanho 1 são esticados.", "Both size-1 axes get stretched.")]),
-   codigo(L("Quatro defeitos numa rede só", "Four bugs in one network"), '''
+   codigo(L("Cinco defeitos numa rede só", "Five bugs in one network"), '''
      def predict(images, mean, std, W, b):
          """images: (B, 8, 8); mean, std: (64,); W: (64, K); b: (K,) -> «probabilidades|probabilities» (B, K)"""
          B = images.shape[0]
@@ -83,20 +84,21 @@ O = oficina("shape", 1, "prisma", L("O erro de shape", "The shape error"),
          return e / e.sum(axis=1, keepdims=True)         # (B, K)
 
      rng = np.random.default_rng(0)
-     P = predict(rng.random((5, 8, 8)), np.full(64, .5), np.full(64, .3), rng.normal(0, .1, (64, 3)), np.zeros(3))
+     P = predict(rng.random((5, 8, 8)), np.full(64, .5), np.full(64, .3),
+                 rng.normal(0, .1, (64, 3)), np.zeros(3))
      print(P.shape)
      print(P.sum(axis=1).round(3))
      ''',
      [("_pred(1, 3) is not None", L("Com uma imagem só, o resultado tem de ter shape `(1, K)`. Mantenha o eixo do lote em toda conta: `images.reshape(B, -1)`.", "With a single image, the result must have shape `(1, K)`. Keep the batch axis in every step: `images.reshape(B, -1)`.")),
       ("np.allclose(_pred(6, 3).sum(1), 1)", L("As probabilidades de **cada imagem** têm de somar 1. Olhe o eixo do máximo e o da soma.", "The probabilities of **each image** must add to 1. Look at the axis of the max and of the sum.")),
       ("_igual(6, 3) and _igual(3, 3) and _igual(64, 5)", L("Os shapes estão certos, mas os números não. Compare uma imagem sozinha com a mesma imagem dentro de um lote: tem de dar igual. O `reshape` precisa separar as imagens, e não os pixels.", "The shapes are right but the numbers are not. Compare an image on its own with the same image inside a batch: they must match. The `reshape` must separate images, not pixels."))],
-     L("Os quatro defeitos: o `reshape(64, -1).T` embaralhava pixels de imagens diferentes; a normalização tirava a média do lote em vez da média de treino recebida; `W @ x` estava na ordem errada; e a soma sem eixo dividia pelo total do lote. O teste que pega quase todos é simples: **o lote não pode mudar a resposta de uma imagem**.",
-       "The four bugs: `reshape(64, -1).T` scrambled pixels from different images; the normalisation used the batch mean instead of the training mean it received; `W @ x` was in the wrong order; and the sum without an axis divided by the batch total. The test that catches almost all of them is simple: **the batch must not change one image's answer**."),
+     L("Dois defeitos davam erro: `W @ x` na ordem errada e o máximo sem `keepdims=True`. Três passavam calados: o `reshape(64, -1).T` embaralhava pixels de imagens diferentes; a normalização tirava a média do lote em vez da média de treino recebida; e a soma sem eixo dividia pelo total do lote. O teste que pega quase todos é simples: **o lote não pode mudar a resposta de uma imagem**.",
+       "Two bugs raised an error: `W @ x` in the wrong order and the max without `keepdims=True`. Three slipped by: `reshape(64, -1).T` scrambled pixels from different images; the normalisation used the batch mean instead of the training mean it received; and the sum without an axis divided by the batch total. The test that catches almost all of them is simple: **the batch must not change one image's answer**."),
      [L("Comece pelo que quebra: que shape `x` precisa ter para `x @ W` funcionar com W (64, K)?", "Start with what breaks: what shape must `x` have for `x @ W` to work with W (64, K)?"),
       L("reshape(64, -1).T dá (B, 64), mas mistura as imagens. O certo é reshape(B, -1).", "reshape(64, -1).T gives (B, 64), but mixes up the images. The right one is reshape(B, -1)."),
       L("Use as `mean` e `std` que chegam na função, e `axis=1, keepdims=True` no máximo e na soma.", "Use the `mean` and `std` the function receives, and `axis=1, keepdims=True` in the max and the sum.")],
-     licao=[p("Este programa tem **quatro** defeitos: dois param com erro, dois passam calados. Leia a mensagem, conserte, rode de novo. Quando parar de reclamar, desconfie: os outros dois só aparecem se você conferir os números.",
-              "This program has **four** bugs: two stop with an error, two slip by silently. Read the message, fix it, run again. When it stops complaining, be suspicious: the other two only show up if you check the numbers.")],
+     licao=[p("Este programa tem **cinco** defeitos: dois param com erro, três passam calados. Leia a mensagem, conserte, rode de novo. Quando parar de reclamar, desconfie: os outros três só aparecem se você conferir os números.",
+              "This program has **five** bugs: two stop with an error, three slip by silently. Read the message, fix it, run again. When it stops complaining, be suspicious: the other three only show up if you check the numbers.")],
      inicial='''
      def predict(images, mean, std, W, b):
          """images: (B, 8, 8); mean, std: (64,); W: (64, K); b: (K,) -> «probabilidades|probabilities» (B, K)"""
@@ -108,7 +110,8 @@ O = oficina("shape", 1, "prisma", L("O erro de shape", "The shape error"),
          return e / e.sum()                              # (B, K)
 
      rng = np.random.default_rng(0)
-     P = predict(rng.random((5, 8, 8)), np.full(64, .5), np.full(64, .3), rng.normal(0, .1, (64, 3)), np.zeros(3))
+     P = predict(rng.random((5, 8, 8)), np.full(64, .5), np.full(64, .3),
+                 rng.normal(0, .1, (64, 3)), np.zeros(3))
      print(P.shape)
      print(P.sum(axis=1).round(3))
      ''',

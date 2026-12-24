@@ -34,6 +34,7 @@ O = oficina("entropia", 3, "gota", L("Entropia cruzada que não estoura", "Cross
       ("np.allclose(softmax(_z), softmax(_z + 500))", L("Somar 500 a todos os logits não pode mudar as probabilidades.", "Adding 500 to every logit must not change the probabilities."))],
      L("Depois do deslocamento o maior expoente é 0 e o resto é negativo: exp fica entre 0 e 1. O pior que pode acontecer é um valor minúsculo arredondar para 0, e isso não contamina ninguém.", "After the shift the largest exponent is 0 and the rest are negative: exp stays between 0 and 1. The worst that can happen is a tiny value rounding to 0, and that contaminates nobody."),
      [L("Qual número, subtraído, faz o maior expoente virar 0?", "Which number, when subtracted, makes the largest exponent 0?"), L("z.max(axis=1, keepdims=True)", "z.max(axis=1, keepdims=True)"), L("Para as probabilidades somarem 1, divida pela soma da linha de `e`.", "For the probabilities to add to 1, divide by the row sum of `e`.")],
+     licao=[p("Complete o softmax com o deslocamento do guia. A primeira linha da saída mostra a versão ingênua quebrando; a segunda tem de mostrar números.", "Complete the softmax using the shift from the guide. The first output line shows the naive version breaking; the second must show numbers.")],
      prova='''
      _z = np.random.default_rng(0).normal(0, 3, (6, 4))
      def _p(z): e = np.exp(z); return e / e.sum(1, keepdims=True)
@@ -64,6 +65,7 @@ O = oficina("entropia", 3, "gota", L("Entropia cruzada que não estoura", "Cross
      L("`logp[np.arange(B), y]` é o índice que mais aparece em código de deep learning: pega, em cada linha, a coluna da classe certa. E repare: a função recebe **logits**. Se alguém passar probabilidades, ela aplica softmax duas vezes e o treino fica lento sem dar erro.",
        "`logp[np.arange(B), y]` is the most common index in deep learning code: in each row, it picks the column of the right class. And notice: the function takes **logits**. If someone passes probabilities, softmax is applied twice and training slows down without any error."),
      [L("log-sum-exp: o log da soma dos exp, linha por linha.", "log-sum-exp: the log of the sum of exps, row by row."), L("`y` já é o número da coluna certa.", "`y` already is the right column number."), L("A perda é a média de −log p.", "The loss is the mean of −log p.")],
+     licao=[p("Complete `log_softmax` com o log-sum-exp e use-o na perda média do lote. `y` traz o número da classe certa de cada linha, como `[0, 1]`.", "Complete `log_softmax` using log-sum-exp and use it in the batch's mean loss. `y` holds the right class index of each row, such as `[0, 1]`.")],
      prova='''
      _r = np.random.default_rng(4); _z = _r.normal(0, 2, (9, 5)); _y = _r.integers(0, 5, 9)
      def _ref(z, y): e = np.exp(z); q = e / e.sum(1, keepdims=True); return -np.mean([np.log(q[i, y[i]]) for i in range(len(y))])
@@ -101,6 +103,7 @@ O = oficina("entropia", 3, "gota", L("Entropia cruzada que não estoura", "Cross
       ("np.allclose(grad_logits(_z, _y), numeric_ref(_z.copy(), _y), atol=1e-6)", L("O sinal ou a escala não batem com a diferença finita. A perda é uma **média**: falta dividir pelo tamanho do lote?", "The sign or the scale does not match the finite difference. The loss is a **mean**: did you divide by the batch size?"))],
      L("Três linhas, e é por elas que passa toda a aprendizagem de um classificador. O padrão \"escrevo o gradiente à mão e confiro por diferença finita\" vale para qualquer camada nova que você inventar.", "Three lines, and all of a classifier's learning flows through them. The pattern \"I write the gradient by hand and check it by finite differences\" works for any new layer you invent."),
      [L("Comece por p = softmax(z).", "Start from p = softmax(z)."), L("y é 1 só na coluna certa: basta tirar 1 dali.", "y is 1 only in the right column: just subtract 1 there."), L("No fim, divida por len(y), porque a perda é a média do lote.", "Finally divide by len(y), because the loss is the batch mean.")],
+     licao=[p("Escreva o gradiente que você viu no guia, agora para um lote. Depois complete o conferente: ele mede a mesma derivada sem usar a fórmula. Se os dois concordam, a fórmula está certa.", "Write the gradient you saw in the guide, now for a batch. Then complete the checker: it measures the same derivative without using the formula. If the two agree, the formula is right.")],
      pronto=L("`softmax` e `cross_entropy`, as versões estáveis que você escreveu.", "`softmax` and `cross_entropy`, the stable versions you wrote."),
      antes='''
      def softmax(z):

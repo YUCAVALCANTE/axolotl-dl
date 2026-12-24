@@ -5,6 +5,7 @@ import { t, tx, L } from './i18n.js';
 import { h, rico, fala, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
+import { falaQueRecolhe } from './recolhe.js';
 import { montarExercicio, tabela } from './exercicios.js';
 import { etapaCodigo } from './codigo.js';
 import { trecho } from './editor.js';
@@ -50,13 +51,13 @@ export function telaOficinas(C, raiz, rodape) {
   limpar(raiz).append(h('div', { class: 'volume tanque oficina' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('header', { class: 'bancada-cena' },
-      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/macarico-cel.webp', width: 780, height: 760 }), h('img', { class: 'bancada-fundo', src: 'img/macarico.webp', width: 1240, height: 520, alt: L('A bancada do maçarico: uma chama violeta aquece a ponta de um bastão de vidro, ao lado de tubos, pinças e uma peça ainda em brasa.', 'The torch bench: a violet flame heats the tip of a glass rod, next to tubes, tweezers and a piece that is still glowing hot.') })),
+      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/macarico-cel.webp', width: 780, height: 1130 }), h('img', { class: 'bancada-fundo', src: 'img/macarico.webp', width: 1240, height: 520, alt: L('A bancada do maçarico: uma chama violeta aquece a ponta de um bastão de vidro, ao lado de tubos, pinças e uma peça ainda em brasa.', 'The torch bench: a violet flame heats the tip of a glass rod, next to tubes, tweezers and a piece that is still glowing hot.') })),
       h('span', { class: 'chama', 'aria-hidden': 'true' }),
       h('div', { class: 'bancada-placa' },
         h('p', { class: 'kicker' }, L('Nível avançado', 'Advanced level')),
         h('h1', { tabindex: '-1' }, L('A bancada do maçarico', 'The torch bench')),
         h('p', {}, L('Nas missões você entendeu a rede. Aqui você a constrói, em Python: 14 peças de vidro, do autograd ao mini-GPT.', 'In the missions you understood the network. Here you build it, in Python: 14 glass pieces, from autograd to a mini-GPT.')),
-        h('p', { class: 'conta-pecas' }, h('b', {}, L(`${n} de ${C.oficinas.length} peças prontas`, `${n} of ${C.oficinas.length} pieces finished`)), abertas < C.oficinas.length ? L(` · ${abertas} abertas para você`, ` · ${abertas} open for you`) : '')),
+        h('p', { class: 'conta-pecas' }, h('b', {}, L(`${n} de ${C.oficinas.length} peças prontas`, `${n} of ${C.oficinas.length} pieces finished`)), abertas < C.oficinas.length ? L(` · ${abertas} ${abertas === 1 ? 'aberta' : 'abertas'} para você`, ` · ${abertas} open for you`) : '')),
       vivo.el),
     h('div', { class: 'prateleiras' }, C.atos.map((a, i) => {
       const daqui = C.oficinas.filter(o => atoDe(C, o) === i + 1);
@@ -106,8 +107,14 @@ export async function telaOficina(C, raiz, id) {
   const peca = h('img', { class: 'peca-na-mao', alt: '', width: 150, height: 150 });
   const balao = h('div', { class: 'balao', role: 'status' });
   const mesa = h('div', { class: 'mesa' });
-  F.lado.append(mesa, h('div', { class: 'lado-base' }, balao, vivo.el));
-  const dizer = txt => { limpar(balao).append(rico(txt)); };
+  const base = h('div', { class: 'lado-base' }, balao, vivo.el);
+  F.lado.append(mesa, base);
+  const conversa = falaQueRecolhe(base, balao, vivo.el);
+  const dizer = txt => { limpar(balao).append(rico(txt)); conversa.mostrar(); };
+  // tela larga: a saída fica ao lado do editor. Tela estreita: logo abaixo dele, antes do retorno.
+  const estreita = matchMedia('(max-width: 1040px)');
+  let porForno = null;
+  estreita.addEventListener('change', () => porForno?.());
   const pintarPeca = () => { peca.src = imagemPeca(C, item); };
   const botao = (rot, cls, fn, attrs = {}) => h('button', { type: 'button', class: `btn ${cls || ''}`, onclick: fn, ...attrs }, rot);
   const kicker = extra => h('p', { class: 'kicker' }, L('Bancada do maçarico', 'Torch bench'), ' · ', tx(O.titulo), extra ? ` · ${extra}` : '');
@@ -122,6 +129,7 @@ export async function telaOficina(C, raiz, id) {
     som.pagina();
     pintarPeca();
     const p = passos[passo];
+    porForno = null;
     palco.classList.toggle('com-forno', typeof p === 'number' && O.etapas[p].tipo === 'codigo');
     if (p === 'guia') guia(); else if (p === 'regra') regra(); else etapa(O.etapas[p], p);
   }
@@ -146,18 +154,24 @@ export async function telaOficina(C, raiz, id) {
     const retorno = h('div', { class: 'retorno', hidden: true });
     const pistas = ex.pistas || [];
     let pista = 0, demo = false, resolvido = false, ocupado = false, erros = 0;
-    limpar(mesa).append(cod ? x.lado : peca);
+    limpar(mesa).append(cod ? '' : peca);
     limpar(F.corpo).append(kicker(L(`etapa\u00a0${i + 1}\u00a0de\u00a0${O.etapas.length}`, `stage\u00a0${i + 1}\u00a0of\u00a0${O.etapas.length}`)),
       h('h1', { tabindex: '-1', class: tx(ex.enunciado).length > 70 ? 'longo' : '' }, tx(ex.enunciado)),
       ex.sozinho ? h('p', { class: 'sozinho' }, L('Aqui quase não há apoio: escreva do seu jeito. As provas olham o que a função faz, e não como ela foi escrita.', 'There is almost no support here: write it your way. The checks look at what the function does, not at how it is written.')) : null,
       (ex.licao || []).map(bloco), x.el, retorno);
-    dizer(cod ? (ex.sozinho ? L('Esta é sua. Se travar, volte às etapas anteriores: as peças estão lá.', 'This one is yours. If you get stuck, go back to the earlier stages: the parts are there.') : L('Preencha as lacunas `___` e rode. Errar aqui não quebra nada.', 'Fill in the `___` blanks and run. Nothing breaks if you get it wrong.')) : L('Pense na conta antes de responder.', 'Think about the sum before answering.'));
+    if (cod) {
+      porForno = () => { if (estreita.matches) x.el.after(x.lado); else mesa.append(x.lado); };
+      porForno();
+      x.area.addEventListener('focus', conversa.calar);
+      x.area.addEventListener('blur', conversa.voltar);
+      x.area.addEventListener('input', conversa.calar);
+    }
+    dizer(cod ? (ex.sozinho ? L('Esta é sua. Se travar, volte às etapas anteriores: as peças estão lá.', 'This one is yours. If you get stuck, go back to the earlier stages: the parts are there.') : !x.lacunas ? L('Este programa está completo, mas tem defeito. Rode, leia o que ele mostra e conserte.', 'This program is complete, but it has faults. Run it, read what it shows and fix it.') : L('Preencha as lacunas `___` e rode. Errar aqui não quebra nada.', 'Fill in the `___` blanks and run. Nothing breaks if you get it wrong.')) : L('Pense na conta antes de responder.', 'Think about the sum before answering.'));
     vivo.reagir(null);
     const rotDica = () => (pista < pistas.length ? `${t('pedirDica')} (${pista + 1}/${pistas.length})` : cod ? L('Ver a solução', 'See the solution') : t('exemplo'));
     const bDica = botao(rotDica(), 'couro', () => {
       if (pista < pistas.length) { dizer(pistas[pista++]); vivo.reagir('pensa'); bDica.textContent = rotDica(); }
       else { mostrarSolucao(); bDica.disabled = true; }
-      balao.scrollIntoView({ block: 'nearest', behavior: suave() });
       anunciar(balao.textContent);
     });
     const bVer = botao(cod ? L('Rodar o código', 'Run the code') : t('verificar'), 'ouro', conferir, cod ? { title: L('Ctrl + Enter também roda', 'Ctrl + Enter also runs') } : {});
@@ -168,7 +182,7 @@ export async function telaOficina(C, raiz, id) {
     function mostrarSolucao() {
       demo = true;
       if (!cod) { limpar(balao).append(h('p', { class: 'balao-tit' }, t('exemplo')), rico(ex.explica)); return; }
-      if (!F.corpo.querySelector('.solucao')) retorno.before(x.solucao());
+      if (!F.corpo.querySelector('.solucao')) x.el.after(x.solucao());
       dizer(L('A solução está embaixo do editor. Leia, feche os olhos e escreva a sua: é assim que ela fica na memória.', 'The solution is below the editor. Read it, look away and write your own: that is how it sticks.'));
       F.corpo.querySelector('.solucao').scrollIntoView({ block: 'nearest', behavior: suave() });
     }
@@ -204,6 +218,7 @@ export async function telaOficina(C, raiz, id) {
       resolvido = true; x.travar();
       if (E.registrarOficina(id, i, { pista, demo })) { const g = Math.round(XP_ETAPA / (demo ? 2 : 1)); xpGanho += g; E.ganharXp(g); }
       mostrarRetorno('ok', 'status', h('p', { class: 'retorno-tit' }, r ? t('certo') : L('O raciocínio', 'The reasoning')), r?.porque ? rico(r.porque) : null, rico(ex.explica));
+      if (r && cod && estreita.matches) x.lado.scrollIntoView({ block: 'start', behavior: suave() }); // primeiro o que o seu código fez; o comentário vem logo abaixo
       dizer(r ? L('O vidro aceitou a forma. Pode seguir.', 'The glass took the shape. You can go on.') : L('Volte aqui com uma conexão melhor e escreva a sua.', 'Come back with a better connection and write your own.'));
       vivo.reagir('feliz'); som.certo(); pintarPeca();
       limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));

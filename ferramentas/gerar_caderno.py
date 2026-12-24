@@ -110,9 +110,9 @@ for name, make in [("MLP", make_mlp), ("CNN", make_cnn)]:
     print(f"{name}: {count(model)} params, val {np.mean(accs):.1%} ± {np.std(accs):.1%}, {len(history)} epochs")"""),
 (M, """## 4. Guardar e abrir de novo / Save and load again
 
-**PT.** Guarde o `state_dict`, e não o objeto inteiro. Ao abrir, use `weights_only=True`: um arquivo de pesos de origem desconhecida pode executar código.
+**PT.** Guarde o `state_dict`, e não o objeto inteiro. Ao abrir, use `weights_only=True` (o padrão desde o PyTorch 2.6): um arquivo de pesos de origem desconhecida pode executar código.
 
-**EN.** Save the `state_dict`, not the whole object. When loading, use `weights_only=True`: a weights file from an unknown source can run code."""),
+**EN.** Save the `state_dict`, not the whole object. When loading, use `weights_only=True` (the default since PyTorch 2.6): a weights file from an unknown source can run code."""),
 (P, """torch.save(results["CNN"][0].state_dict(), "cnn.pt")
 again = make_cnn().to(device)
 again.load_state_dict(torch.load("cnn.pt", map_location=device, weights_only=True))

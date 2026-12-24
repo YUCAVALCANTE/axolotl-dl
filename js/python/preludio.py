@@ -119,12 +119,23 @@ def _linha(e, arquivo="<codigo>"):
     return linha
 
 
+class MuitaSaida(BaseException):
+    """O texto passou do limite: quase sempre um print dentro de um laço sem fim."""
+
+
+class _Saida(io.StringIO):
+    def write(self, s):
+        if self.tell() + len(s) > 400_000:
+            raise MuitaSaida("print")
+        return super().write(s)
+
+
 def _rodar(pedido):
     p = json.loads(pedido)
     _CAMADAS.clear()
     _ARQUIVOS.update(p.get("arquivos") or {})
     sys.modules.pop("synapse", None)
-    saida = io.StringIO()
+    saida = _Saida()
     ns = {"__name__": "__main__", "np": np, "plotar": plotar, "plot": plot, "fronteira": fronteira, "boundary": boundary,
           "imagem": imagem, "image": image, "digitos": digitos, "digits": digits}
     r = {"ok": True, "erro": None, "verifica": None}

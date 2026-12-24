@@ -96,6 +96,7 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
      L("Sorteando foto por foto, centenas de etiquetas do teste teriam uma irmã quase idêntica no treino. Confira também as proporções: se a noite ou um dígito sumir de uma parte, a divisão está mal sorteada, e isso se vê **antes** de treinar.",
        "Drawing photo by photo, hundreds of test tags would have a near-identical sibling in training. Check the proportions too: if night or a digit vanishes from one part, the split is badly drawn, and you can see that **before** training."),
      [L("np.unique(tag) lista cada etiqueta uma vez.", "np.unique(tag) lists each tag once."), L("Teste: as primeiras n_test etiquetas sorteadas; validação: as n_val seguintes.", "Test: the first n_test drawn tags; validation: the next n_val."), L("np.intersect1d devolve o que há em comum, sem repetir.", "np.intersect1d returns what is in common, without repeats.")],
+     licao=[p("Divida as **etiquetas**, e não as fotos: 15% para o teste, 15% para a validação e o resto para o treino. Escreva também o fiscal que conta quantas etiquetas aparecem dos dois lados.", "Split the **tags**, not the photos: 15% for the test, 15% for validation and the rest for training. Also write the inspector that counts how many tags appear on both sides.")],
      dados=["digitos"], pronto=L("`X` (2100, 1, 8, 8), `y` (o dígito), `tag` (de 0 a 699) e `night` (True nas fotos noturnas).", "`X` (2100, 1, 8, 8), `y` (the digit), `tag` (0 to 699) and `night` (True for night photos)."), antes=DADOS,
      prova='''
      _tg = np.random.default_rng(3).integers(0, 200, 3000)
@@ -115,9 +116,11 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
          return distance.«=argmin=»(axis=1)
 
      def scores(pred, y, night):
-         return {"«tudo|all»": (pred == y).mean(), "«dia|day»": (pred == y)[~night].mean(), "«noite|night»": (pred == y)[«=night=»].mean()}
+         return {"«tudo|all»": (pred == y).mean(), "«dia|day»": (pred == y)[~night].mean(),
+                 "«noite|night»": (pred == y)[«=night=»].mean()}
 
-     for name, pred in (("«mais comum|most common»", most_common(ytr, len(yva))), ("«média mais próxima|nearest mean»", nearest_mean(Xtr, ytr, Xva))):
+     for name, pred in (("«mais comum|most common»", most_common(ytr, len(yva))),
+                        ("«média mais próxima|nearest mean»", nearest_mean(Xtr, ytr, Xva))):
          print(f"{name:20s}", {k: round(float(v), 3) for k, v in scores(pred, yva, night_va).items()})
      imagem([Xtr[ytr == c].mean(axis=0)[0] for c in range(10)], list("0123456789"))
      ''',
@@ -127,6 +130,7 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
      L("Sem nenhuma rede, comparar com a foto média já acerta bem mais que chutar. É **esse** o número que a rede precisa vencer. E a noite já aparece como problema antes de existir modelo, o que muda o projeto: talvez uma lâmpada valha mais que uma camada.",
        "Without any network, comparing with the mean photo already does much better than guessing. **That** is the number the network must beat. And night already shows up as a problem before any model exists, which changes the project: perhaps a lamp is worth more than a layer."),
      [L("np.bincount(ytr).argmax() é a classe mais comum.", "np.bincount(ytr).argmax() is the most common class."), L("Xtr[ytr == c] são as fotos da classe c; tire a média no eixo 0.", "Xtr[ytr == c] are the photos of class c; take the mean on axis 0."), L("Distância: vence a menor, argmin.", "Distance: the smallest wins, argmin.")],
+     licao=[p("Escreva duas linhas de base sem rede nenhuma: responder sempre a classe mais comum e comparar a foto com a foto média de cada dígito. Meça as duas no total, de dia e à noite.", "Write two baselines with no network at all: always answer the most common class, and compare the photo with each digit's mean photo. Measure both overall, by day and at night.")],
      dados=["digitos"], pronto=L("`Xtr`, `ytr`, `Xva`, `yva`, `night_va`, já separados por etiqueta. O teste está no cofre.", "`Xtr`, `ytr`, `Xva`, `yva`, `night_va`, already split by tag. The test is in the vault."), antes=DADOS + CORTE,
      prova='''
      def _media():
@@ -151,7 +155,8 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
      for name, make, ink in (("Dense", Dense, "ambar"), ("CNN", CNN, "ciano")):
          found, models = experiment(make, range(3))
          mean, dev = summary(found)
-         print(f"{name:6s} {mean:.1%} ± {dev:.1%}   {size(models[0])} «parâmetros|parameters»   {[round(v, 3) for v in found]}")
+         print(f"{name:6s} {mean:.1%} ± {dev:.1%}   {size(models[0])} «parâmetros|parameters»"
+               f"   {[round(v, 3) for v in found]}")
          plotar([1, 2, 3], found, tipo="pontos", tinta=ink, nome=name)
      ''',
      [("_sementes()", L("Cada volta precisa criar um modelo **novo** com make(seed) e treiná-lo com `fit(modelo, Xtr, ytr, Xva, yva, seed=seed)`.", "Each round must create a **new** model with make(seed) and train it with `fit(model, Xtr, ytr, Xva, yva, seed=seed)`.")),
@@ -160,6 +165,7 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
      L("Só trocar a semente muda o acerto em alguns pontos. Quem publica a melhor semente está publicando a sorte. Três sementes são o mínimo para desconfiar; em trabalho sério, cinco ou mais.",
        "Just changing the seed moves accuracy by a few points. Whoever publishes the best seed is publishing luck. Three seeds are the minimum to get suspicious; in serious work, five or more."),
      [L("make(seed) cria; fit treina e devolve o modelo.", "make(seed) creates; fit trains and returns the model."), L("(predict(model, Xva) == yva).mean()", "(predict(model, Xva) == yva).mean()"), L("np.std tem o argumento ddof.", "np.std has the argument ddof.")],
+     licao=[p("Treine o mesmo modelo com três sementes e resuma em média e desvio. Cada semente precisa de um modelo **novo**; reaproveitar o anterior continuaria o treino dele.", "Train the same model with three seeds and summarise as mean and deviation. Each seed needs a **new** model; reusing the previous one would continue its training.")],
      dados=["digitos"], pronto=L("`Dense(seed)` e `CNN(seed)`; `fit(model, Xtr, ytr, Xva, yva, seed)`, que treina com parada antecipada e devolve o modelo; `predict(model, X)`; `size(model)`.", "`Dense(seed)` and `CNN(seed)`; `fit(model, Xtr, ytr, Xva, yva, seed)`, which trains with early stopping and returns the model; `predict(model, X)`; `size(model)`."), antes=DADOS + CORTE + MODELOS,
      visor={"eixos": {"x": L("semente", "seed"), "y": L("acerto na validação", "validation accuracy")}},
      prova='''
@@ -198,7 +204,8 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
      r = recall(M)
      print("«acerto geral|overall accuracy»:", round((pred == yva).mean(), 3))
      print("«pior dígito|worst digit»:", int(r.argmin()), round(r.min(), 2), "  «troca mais comum|most common swap»:", worst_swap(M))
-     print("«dia|day»:", round((pred == yva)[~night_va].mean(), 3), "  «noite|night»:", round((pred == yva)[night_va].mean(), 3))
+     print("«dia|day»:", round((pred == yva)[~night_va].mean(), 3),
+           "  «noite|night»:", round((pred == yva)[night_va].mean(), 3))
      plotar([str(c) for c in range(10)], r, tipo="barras", tinta="ciano", nome="«acerto por dígito|accuracy per digit»")
      ''',
      [("_conf()", L("A matriz está transposta ou errada: a verdade escolhe a **linha**, a resposta escolhe a **coluna**.", "The matrix is transposed or wrong: the truth picks the **row**, the answer picks the **column**.")),
@@ -207,6 +214,7 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
      L("A mesma rede acerta mais de 80% de dia e menos da metade à noite. O número geral, perto de 77%, não descreve nenhuma das duas situações. O relatório que mostra só a média está escondendo a única informação que muda a decisão.",
        "The same network gets over 80% by day and less than half at night. The overall figure, close to 77%, describes neither situation. A report that shows only the average is hiding the one piece of information that changes the decision."),
      [L("np.add.at(M, (linhas, colunas), 1): linhas = verdade.", "np.add.at(M, (rows, columns), 1): rows = truth."), L("Somar a linha é somar no eixo 1.", "Summing a row is summing over axis 1."), L("Zere a diagonal de E.", "Zero E's diagonal.")],
+     licao=[p("Abra a média: monte a matriz de confusão (linha = verdade, coluna = resposta), o acerto de cada dígito e a troca mais comum. Exemplo: um 4 lido como 6 soma 1 em M[4, 6].", "Open up the average: build the confusion matrix (row = truth, column = answer), each digit's accuracy and the most common swap. Example: a 4 read as a 6 adds 1 to M[4, 6].")],
      dados=["digitos"], pronto=L("`model`: uma CNN já treinada; `predict`, `Xva`, `yva`, `night_va`.", "`model`: a trained CNN; `predict`, `Xva`, `yva`, `night_va`."), antes=DADOS + CORTE + MODELOS + "\nmodel = fit(CNN(1), Xtr, ytr, Xva, yva, seed=1)\n",
      visor={"eixos": {"x": L("dígito", "digit"), "y": L("acerto", "accuracy")}},
      prova='''
@@ -215,7 +223,8 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
      ''', erradas=[("np.add.at(M, (y, pred), 1)", "np.add.at(M, (pred, y), 1)"), ("M.sum(axis=1)", "M.sum(axis=0)"), ("np.fill_diagonal(E, 0)", "pass")]),
    codigo(L("Sozinho: o relatório inteiro", "On your own: the whole report"), '''
      hypothesis = «=""=»
-     #+ # «1. linha de base na validação   2. pelo menos dois modelos, três sementes cada   3. escolha pela validação|1. baseline on validation   2. at least two models, three seeds each   3. choose by validation»
+     #+ # «1. linha de base na validação   2. dois modelos ou mais, três sementes cada|1. baseline on validation   2. two models or more, three seeds each»
+     #+ # «3. escolha pela validação|3. choose by validation»
      #+ # «4. abra o cofre UMA vez: Xte, yte, night_te = vault.open()   5. preencha o relatório|4. open the vault ONCE: Xte, yte, night_te = vault.open()   5. fill in the report»
      hypothesis = "«A CNN ganha da densa em pelo menos 3 pontos, porque as etiquetas saem do lugar entre as fotos.|The CNN beats the dense network by at least 3 points, because the tags shift between photos.»"  #!
      means = np.stack([Xtr[ytr == c].mean(axis=0) for c in range(10)])  #!
@@ -224,7 +233,8 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
      results, trained = {}, {}  #!
      for name, make in makers.items():  #!
          nets = [fit(make(s), Xtr, ytr, Xva, yva, seed=s) for s in range(3)]  #!
-         results[name] = {"val": [float((predict(m, Xva) == yva).mean()) for m in nets], "params": size(nets[0])}  #!
+         results[name] = {"val": [float((predict(m, Xva) == yva).mean()) for m in nets],  #!
+                          "params": size(nets[0])}  #!
          trained[name] = nets  #!
      best = max(results, key=lambda k: np.mean(results[k]["val"]))  #!
      final = trained[best][0]  #!
@@ -256,8 +266,8 @@ O = oficina("projeto", 18, "cofre", L("Projeto final: agora com código", "Final
       ("_base()", L("A linha de base tem de ser medida nas mesmas fotos do teste, ficar acima do chute (cerca de 11%) e abaixo do seu modelo.", "The baseline must be measured on the same test photos, sit above guessing (about 11%) and below your model.")),
       ("report['test'] >= .62", L("Abaixo de 62% no teste. Antes de aumentar a rede, confira se todas as sementes usaram `fit` com a validação certa.", "Below 62% on the test. Before making the network bigger, check that every seed used `fit` with the right validation set.")),
       ("_texto()", L("Falta texto que ajude alguém a decidir: uma hipótese de ao menos 40 letras e dois limites concretos, com número. Um deles precisa falar da noite ou do pior dígito.", "The text does not yet help anyone decide: a hypothesis of at least 40 characters and two concrete limits, with a number. One of them must mention night or the worst digit."))],
-     L("Este relatório responde às seis perguntas e pode ser refeito por outra pessoa com o mesmo código. Compare a sua hipótese com o resultado: se ela caiu, diga. Na nossa rodada ela caiu: a CNN ganhou por 2,6 pontos na validação, e não pelos 3 prometidos. Para continuar sozinho(a): deslocar as fotos no treino, treinar com mais fotos noturnas ou um modelo só para a noite. Qualquer uma pede uma **divisão nova**, porque este teste já foi aberto.",
-       "This report answers the six questions and can be redone by someone else with the same code. Compare your hypothesis with the result: if it fell, say so. In our run it did fall: the CNN won by 2.6 points on validation, not by the promised 3. To go on by yourself: shift the photos in training, train with more night photos or build a model just for night. Any of these calls for a **new split**, because this test has already been opened."),
+     L("Este relatório responde às seis perguntas e pode ser refeito por outra pessoa com o mesmo código. Compare a sua hipótese com o resultado: se ela caiu, diga. Na nossa rodada a CNN ganhou por uns 3 pontos na validação, mas o desvio dela entre sementes também é de uns 3: com três sementes, a hipótese não está confirmada nem derrubada, e é isso que se escreve. Para continuar sozinho(a): deslocar as fotos no treino, treinar com mais fotos noturnas ou um modelo só para a noite. Qualquer uma pede uma **divisão nova**, porque este teste já foi aberto.",
+       "This report answers the six questions and can be redone by someone else with the same code. Compare your hypothesis with the result: if it fell, say so. In our run the CNN won by about 3 points on validation, but its seed-to-seed deviation is also about 3: with three seeds the hypothesis is neither confirmed nor refuted, and that is what you write. To go on by yourself: shift the photos in training, train with more night photos or build a model just for night. Any of these calls for a **new split**, because this test has already been opened."),
      [L("Junte as etapas 2, 3 e 5. Guarde as redes de cada nome para não treinar duas vezes.", "Combine stages 2, 3 and 5. Keep each name's networks so you do not train twice."), L("Escolha com a validação e só então vault.open().", "Choose on validation and only then vault.open()."), L("max(results, key=lambda k: np.mean(results[k][\"val\"]))", "max(results, key=lambda k: np.mean(results[k][\"val\"]))"), L("Por classe: (pred == yte)[yte == c].mean() para c de 0 a 9.", "Per class: (pred == yte)[yte == c].mean() for c from 0 to 9.")],
      licao=[p("Projeto aberto: você escolhe os modelos (pode mudar `Dense(seed, width)`, `CNN(seed, filters)` ou escrever o seu), a linha de base e a hipótese. As provas não conferem **qual** resultado saiu, e sim se dá para confiar nele.", "Open project: you choose the models (you may change `Dense(seed, width)`, `CNN(seed, filters)` or write your own), the baseline and the hypothesis. The checks do not look at **which** result came out, but at whether it can be trusted."),
             p("Cada execução leva alguns segundos, porque treina de seis redes para cima.", "Each run takes a few seconds, because it trains six networks or more.")],

@@ -727,8 +727,8 @@
    "en": "The torch bench"
   },
   "texto": {
-   "pt": "Quem termina um mundo ganha uma peça de vidro para construir em código. São 14 oficinas de Python no próprio navegador, com 72 etapas ao todo. Cada uma começa com apoio e termina com uma função que você escreve sem ajuda, conferida por testes que olham o comportamento. A bancada é um extra: o certificado não depende dela.",
-   "en": "When you finish a world you get a glass piece to build in code. There are 14 Python workshops right in the browser, 72 stages in all. Each one starts with support and ends with a function you write unaided, checked by tests that look at behaviour. The bench is an extra: the certificate does not depend on it."
+   "pt": "Quem termina um mundo ganha uma peça de vidro para construir em código. São 14 oficinas de Python no próprio navegador, com 73 etapas ao todo. Cada uma começa com apoio e termina com uma função que você escreve sem ajuda, conferida por testes que olham o comportamento. A bancada é um extra: o certificado não depende dela.",
+   "en": "When you finish a world you get a glass piece to build in code. There are 14 Python workshops right in the browser, 73 stages in all. Each one starts with support and ends with a function you write unaided, checked by tests that look at behaviour. The bench is an extra: the certificate does not depend on it."
   }
  }
 }

@@ -134,10 +134,10 @@ function entradaOficina() {
   const n = prontas(C), abertas = C.oficinas.filter(o => aberta(C, o)), prox = abertas.find(o => situacaoPeca(C, o) === 'brasa') || abertas.find(o => situacaoPeca(C, o) !== 'pronta');
   const primeira = C.oficinas[0];
   return h('section', { class: 'porta-oficina', 'aria-labelledby': 'of-t' },
-    h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/macarico-cel.webp', width: 780, height: 760 }), h('img', { src: 'img/macarico.webp', alt: '', width: 1240, height: 520, loading: 'lazy' })),
+    h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/macarico-cel.webp', width: 780, height: 1130 }), h('img', { src: 'img/macarico.webp', alt: '', width: 1240, height: 520, loading: 'lazy' })),
     h('div', { class: 'porta-tx' }, h('p', { class: 'kicker' }, L('Nível avançado', 'Advanced level')), h('h2', { id: 'of-t' }, L('A bancada do maçarico', 'The torch bench')),
       h('p', {}, L('14 oficinas de código em Python, no navegador: você escreve o autograd, a CNN, a atenção, um mini-GPT, a difusão e a LoRA, e treina cada um.', '14 Python code workshops, in the browser: you write autograd, the CNN, attention, a mini-GPT, diffusion and LoRA, and train each one.')),
-      h('p', { class: 'conta-pecas' }, h('b', {}, L(`${n} de ${C.oficinas.length} peças prontas`, `${n} of ${C.oficinas.length} pieces finished`)), abertas.length ? L(` · ${abertas.length} abertas para você`, ` · ${abertas.length} open for you`) : L(` · A primeira abre quando você concluir o mundo ${primeira.mundo}`, ` · The first opens when you finish world ${primeira.mundo}`)),
+      h('p', { class: 'conta-pecas' }, h('b', {}, L(`${n} de ${C.oficinas.length} peças prontas`, `${n} of ${C.oficinas.length} pieces finished`)), abertas.length ? L(` · ${abertas.length} ${abertas.length === 1 ? 'aberta' : 'abertas'} para você`, ` · ${abertas.length} open for you`) : L(` · A primeira abre quando você concluir o mundo ${primeira.mundo}`, ` · The first opens when you finish world ${primeira.mundo}`)),
       h('div', { class: 'porta-acoes' }, prox && n + abertas.length ? h('a', { class: 'btn ouro', href: `#/oficina/${prox.id}` }, tx(prox.titulo)) : null, h('a', { class: 'btn couro', href: '#/oficina' }, L('Ver a bancada', 'See the bench')))));
 }
 // no mundo aberto: a peça daquele mundo, em cima do cascalho

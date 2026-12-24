@@ -147,7 +147,7 @@ for nome, cor in (("ciano", CIANO), ("uv", "#a58bff"), ("rosa", ROSA), ("ambar",
 from oficina import PECAS, pecas, cena_macarico
 (IMG / "pecas").mkdir(exist_ok=True)
 foto("macarico", cena_macarico("mq"), 1240, 520, 1, False, 82)
-foto("macarico-cel", cena_macarico("mc", 780, 760), 780, 760, 1, False, 80)
+foto("macarico-cel", cena_macarico("mc", 780, 1130), 780, 1130, 1, False, 80)
 for nome in PECAS:
     for estado in ("fria", "brasa", "acesa"):
         k = f"p{nome[:3]}{estado[0]}"

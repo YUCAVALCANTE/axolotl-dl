@@ -40,7 +40,8 @@ O = oficina("otimizadores", 6, "pesos", L("Otimizadores por dentro", "Optimisers
                  w = w - 0.05 * grad(w, xb, yb)
                  losses.append(((X @ w - y) ** 2).mean())
          print(f"«lote|batch» {size}: {len(losses)} «passos, perda|steps, loss» {losses[-1]:.3f}, w = {w.round(2)}")
-         plotar(np.arange(1, len(losses) + 1), np.log10(losses), nome=f"«lote|batch» {size}", tinta="rosa" if size == 32 else "ciano")
+         plotar(np.arange(1, len(losses) + 1), np.log10(losses),
+                nome=f"«lote|batch» {size}", tinta="rosa" if size == 32 else "ciano")
      ''',
      [("_cobre(10, 3) and _cobre(64, 32) and _cobre(7, 7)", L("Numa época, cada exemplo tem de aparecer exatamente uma vez, inclusive os do último lote, que pode ser menor.", "In one epoch, each example must appear exactly once, including those in the last batch, which may be smaller.")),
       ("_par()", L("X e y se desencontraram: use os **mesmos** índices nos dois.", "X and y got separated: use the **same** indices for both.")),
@@ -48,6 +49,7 @@ O = oficina("otimizadores", 6, "pesos", L("Otimizadores por dentro", "Optimisers
      L("Com o lote inteiro são 4 passos em 4 épocas; com 32, são 128 passos com o mesmo trabalho de leitura. Cada um é mais ruidoso, mas em média aponta para o lugar certo. É por isso que se treina em minilotes, e não só por falta de memória. O eixo do visor é log₁₀ da perda.",
        "With the full batch there are 4 steps in 4 epochs; with 32, there are 128 steps for the same amount of data read. Each is noisier, but on average it points the right way. That is why we train in minibatches, and not just for lack of memory. The viewer's axis is log₁₀ of the loss."),
      [L("`rng.permutation(n)` devolve os números de 0 a n−1 embaralhados.", "`rng.permutation(n)` returns the numbers 0 to n−1 shuffled."), L("O laço anda de `size` em `size`.", "The loop moves in steps of `size`."), L("y usa os mesmos idx de X.", "y uses the same idx as X.")],
+     licao=[p("Complete o gerador de minilotes: sorteia a ordem dos exemplos, corta em pedaços de `size` e entrega X e y com os **mesmos** índices. O programa compara o lote inteiro com lotes de 32 em 4 épocas.", "Complete the minibatch generator: it draws the order of the examples, cuts it into pieces of `size` and delivers X and y with the **same** indices. The program compares the full batch with batches of 32 over 4 epochs.")],
      visor={"eixos": {"x": L("passo", "step"), "y": L("log₁₀ da perda", "log₁₀ of the loss")}},
      prova='''
      def _lotes(n, s, seed=0): X = np.arange(n * 2).reshape(n, 2); return list(minibatches(X, X[:, 0] * 10, s, np.random.default_rng(seed)))
@@ -78,7 +80,8 @@ O = oficina("otimizadores", 6, "pesos", L("Otimizadores por dentro", "Optimisers
 
      # «um vale: 100 vezes mais íngreme em w[0]|a valley: 100 times steeper in w[0]»
      curv = np.array([100.0, 1.0])
-     for name, opt, ink in (("SGD", Momentum(0.015, 0.0), "claro"), ("«momento|momentum»", Momentum(0.015), "ciano"), ("Adam", Adam(0.3), "rosa")):
+     for name, opt, ink in (("SGD", Momentum(0.015, 0.0), "claro"), ("«momento|momentum»", Momentum(0.015), "ciano"),
+                            ("Adam", Adam(0.3), "rosa")):
          w, losses = np.array([1.0, 10.0]), []
          for _ in range(150):
              losses.append(0.5 * (curv * w ** 2).sum())
@@ -92,6 +95,7 @@ O = oficina("otimizadores", 6, "pesos", L("Otimizadores por dentro", "Optimisers
      L("No vale, o SGD, com uma taxa já perto do limite seguro, ainda se arrasta na direção plana; o momento acelera; o Adam trata as duas direções como se tivessem a mesma inclinação. Repare nas ondas da curva do Adam: ele passa do fundo e volta. Aqui o gradiente é limpo e as ondas morrem sozinhas; com minilotes, o ruído as mantém vivas. É por isso que a taxa precisa cair no fim, como você vai fazer adiante.",
        "In the valley, SGD, at a rate already near the safe limit, still crawls along the flat direction; momentum speeds up; Adam treats both directions as if they had the same slope. Notice the ripples in Adam's curve: it overshoots the bottom and comes back. Here the gradient is clean and the ripples die out; with minibatches, the noise keeps them alive. That is why the rate must fall towards the end, as you will do further on."),
      [L("Siga a tabela da abertura, linha por linha.", "Follow the table from the introduction, row by row."), L("s é a média de g ao quadrado.", "s is the mean of g squared."), L("m̂ = m / (1 − β₁ᵗ) e ŝ = s / (1 − β₂ᵗ).", "m̂ = m / (1 − β₁ᵗ) and ŝ = s / (1 − β₂ᵗ).")],
+     licao=[p("Passe as linhas da tabela do guia para código. `step` recebe o peso e o gradiente e devolve o peso novo; o que precisa ser lembrado fica em `self`.", "Turn the rows of the guide's table into code. `step` receives the weight and the gradient and returns the new weight; whatever must be remembered lives in `self`.")],
      visor={"eixos": {"x": L("passo", "step"), "y": L("log₁₀ da perda", "log₁₀ of the loss")}},
      prova='''
      _G = np.random.default_rng(2).normal(size=(25, 4)) * [1, 10, .01, 3]
@@ -115,7 +119,8 @@ O = oficina("otimizadores", 6, "pesos", L("Otimizadores por dentro", "Optimisers
      dica_erro=L("Lembre da correção de viés: depois dela, m̂ = g e ŝ = g².", "Remember bias correction: after it, m̂ = g and ŝ = g².")),
    codigo(L("Taxa que aquece e desce, gradiente que não explode", "A rate that warms up and decays, a gradient that doesn't explode"), '''
      def lr_at(step, base, warmup, total):
-         """«passos de 0 a total-1. Sobe em linha reta até base em `warmup` passos; depois desce em cosseno até 0|steps from 0 to total-1. Rises linearly to base over `warmup` steps; then decays as a cosine to 0»"""
+         """«passos de 0 a total-1. Sobe em linha reta até base em `warmup` passos;|steps from 0 to total-1. Rises linearly to base over `warmup` steps;»
+         «depois desce em cosseno até 0|then decays as a cosine to 0»"""
          if step < warmup:
              return base * «=(step + 1) / warmup=»
          progress = «=(step - warmup) / (total - warmup)=»          # «vai de 0 a 1|goes from 0 to 1»
@@ -141,6 +146,7 @@ O = oficina("otimizadores", 6, "pesos", L("Otimizadores por dentro", "Optimisers
      L("O corte pela norma global muda o **tamanho** do passo e preserva a **direção**. É o cinto de segurança das redes recorrentes e dos transformers, onde um lote raro pode produzir um gradiente mil vezes maior que o normal.",
        "Clipping by the global norm changes the **size** of the step and preserves its **direction**. It is the seat belt of recurrent networks and transformers, where a rare batch can produce a gradient a thousand times larger than usual."),
      [L("No aquecimento, a fração é (passo + 1) sobre warmup.", "During warmup, the fraction is (step + 1) over warmup."), L("Depois: quanto já andou desde o aquecimento, dividido pelo que faltava andar.", "Afterwards: how far you have gone since the warmup, divided by what was left."), L("Norma global: raiz da soma de todos os quadrados de todos os arrays.", "Global norm: the square root of the sum of all squares across all arrays.")],
+     licao=[p("Duas proteções do treino. **Agendamento:** com base 0,01 e aquecimento de 10 passos, o passo 0 usa 0,001 e o passo 9 usa 0,01; depois a taxa desce em cosseno. **Corte:** com gradientes [3, 4] e [12], a norma global é √(9 + 16 + 144) = **13**; com limite 6,5, tudo é multiplicado por 0,5.", "Two protections for training. **Schedule:** with base 0.01 and a 10-step warmup, step 0 uses 0.001 and step 9 uses 0.01; then the rate decays as a cosine. **Clipping:** with gradients [3, 4] and [12], the global norm is √(9 + 16 + 144) = **13**; with a limit of 6.5, everything is multiplied by 0.5.")],
      visor={"eixos": {"x": L("passo", "step"), "y": L("taxa", "rate")}},
      prova='''
      def _direcao():
@@ -201,6 +207,7 @@ O = oficina("otimizadores", 6, "pesos", L("Otimizadores por dentro", "Optimisers
       ("acc >= .95", L("O otimizador está certo, mas a rede não chegou a 95%. Restaure o laço de treino original.", "The optimiser is right, but the network did not reach 95%. Restore the original training loop."))],
      L("Esse é o otimizador da maioria dos modelos de linguagem atuais, com o agendamento junto. O detalhe que mais derruba reimplementações é o contador `t`: um por passo.", "This is the optimiser of most current language models, schedule included. The detail that breaks most reimplementations is the `t` counter: one per step."),
      [L("No `__init__`, uma lista de zeros para m e outra para s, cada um com o shape do parâmetro.", "In `__init__`, one list of zeros for m and another for s, each with the parameter's shape."), L("`t` sobe uma vez no começo de `step`.", "`t` goes up once at the start of `step`."), L("O encolhimento é w −= lr · λ · w, com o w antigo, separado do passo do Adam.", "The shrinking is w −= lr · λ · w, using the old w, separate from Adam's step.")],
+     licao=[p("Escreva a classe inteira. Ela guarda m e s para **cada** parâmetro, aplica a correção de viés, encolhe o peso por fora (w −= lr · λ · w, com o w antigo) e pula quem está com `grad` None. As provas comparam a trajetória com a de referência, e a rede das duas luas tem de passar de 95%.", "Write the whole class. It keeps m and s for **each** parameter, applies bias correction, shrinks the weight outside the average (w −= lr · λ · w, with the old w) and skips parameters whose `grad` is None. The checks compare the trajectory with a reference, and the two-moons network must pass 95%.")],
      pronto=L("`lr_at` (a sua), a rede `forward(params, X)`, `new_params()`, `cross_entropy`, os dados `X` e `y` (duas luas) e um `rng`.", "`lr_at` (yours), the network `forward(params, X)`, `new_params()`, `cross_entropy`, the data `X` and `y` (two moons) and an `rng`."),
      antes='''
      from synapse import Tensor, cross_entropy, param

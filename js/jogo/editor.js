@@ -17,7 +17,7 @@ export function colorir(cod) {
 // Trecho de código só para ler
 export const trecho = (cod, rotulo) => h('pre', { class: 'trecho', tabindex: '0', role: 'region', 'aria-label': rotulo || L('Trecho de código Python', 'Python code snippet') }, h('code', {}, colorir(cod.replace(/\n$/, ''))));
 
-export function criarEditor({ codigo, rotulo, aoMudar, extra }) {
+export function criarEditor({ codigo, rotulo, aoMudar, extra, comLacuna }) {
   const area = h('textarea', { class: 'ed-area', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': rotulo || L('Código Python', 'Python code') });
   const cores = h('pre', { class: 'ed-cores', 'aria-hidden': 'true' }), linhas = h('div', { class: 'ed-linhas', 'aria-hidden': 'true' });
   const pilha = h('div', { class: 'ed-pilha' }, cores, area);
@@ -51,7 +51,7 @@ export function criarEditor({ codigo, rotulo, aoMudar, extra }) {
     if (i >= 0) area.setSelectionRange(i, i + 3);
   };
   const barra = h('div', { class: 'ed-simbolos', role: 'group', 'aria-label': L('Atalhos do editor', 'Editor shortcuts') },
-    h('button', { type: 'button', class: 'simb', onclick: lacuna }, L('próxima ', 'next '), h('span', { 'aria-hidden': 'true' }, '___'), h('span', { class: 'visualmente-oculto' }, L('lacuna', 'blank'))),
+    !comLacuna ? null : h('button', { type: 'button', class: 'simb', onclick: lacuna }, L('próxima ', 'next '), h('span', { 'aria-hidden': 'true' }, '___'), h('span', { class: 'visualmente-oculto' }, L('lacuna', 'blank'))),
     [['    ', L('recuo', 'indent')], ['()', '( )'], ['[]', '[ ]'], ['**', '**'], ['@', '@'], [':', ':']].map(([v, r]) => h('button', { type: 'button', class: 'simb', onclick: () => {
       if (area.readOnly) return;
       area.setRangeText(v, area.selectionStart, area.selectionEnd, 'end'); if (/^(\(\)|\[\])$/.test(v)) area.selectionStart = area.selectionEnd = area.selectionEnd - 1; mudou(); area.focus(); } }, r)), extra);

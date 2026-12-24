@@ -33,7 +33,7 @@ O = oficina("quantizar", 17, "molde", L("Encolher e adaptar", "Shrink and adapt"
    q = round(w / scale)      # [50, -127, 1]
    w_ = q * scale            # [0.50, -1.27, 0.01]   «erro máximo: meia escala|largest error: half a scale»
    ''', "O maior peso define a régua. Um único valor extremo engrossa a régua de todos.", "The largest weight sets the ruler. A single extreme value makes everyone's ruler coarser."),
-   p("**Poda** zera pesos pequenos; só economiza memória e tempo se o formato ou o hardware souber pular zeros. **LoRA** congela os pesos W e aprende uma correção de posto baixo: **W + A·B · (α/r)**, com A (entrada, r) e B (r, saída).", "**Pruning** zeroes small weights; it only saves memory and time if the format or hardware knows how to skip zeros. **LoRA** freezes the weights W and learns a low-rank correction: **W + A·B · (α/r)**, with A (input, r) and B (r, output)."),
+   p("**Poda** zera pesos pequenos; só economiza memória e tempo se o formato ou o hardware souber pular zeros. **LoRA** congela os pesos W e aprende uma correção de posto baixo: **W + A·B · (α/r)**, com A (entrada, r) e B (r, saída). (O artigo usa vetores em coluna e escreve B·A; a ideia é a mesma.)", "**Pruning** zeroes small weights; it only saves memory and time if the format or hardware knows how to skip zeros. **LoRA** freezes the weights W and learns a low-rank correction: **W + A·B · (α/r)**, with A (input, r) and B (r, output). (The paper uses column vectors and writes B·A; the idea is the same.)"),
    p("**Exemplo de LoRA.** Uma camada 1000 × 1000 tem 1 milhão de pesos. Com r = 4: A tem 4.000 e B tem 4.000. Treina-se **0,8%** da camada.", "**LoRA example.** A 1000 × 1000 layer has 1 million weights. With r = 4: A has 4,000 and B has 4,000. You train **0.8%** of the layer.")],
   [termo(L("Escala e ponto zero", "Scale and zero point"), L("O tamanho de cada degrau e o inteiro que representa o número 0.", "The size of each step and the integer that stands for the number 0.")),
    termo(L("Posto", "Rank"), L("Quantas direções independentes uma matriz tem. A·B com r colunas tem posto no máximo r.", "How many independent directions a matrix has. A·B with r columns has rank at most r."))],
@@ -56,7 +56,8 @@ O = oficina("quantizar", 17, "molde", L("Encolher e adaptar", "Shrink and adapt"
      print("«volta|back»", back.round(3), " «maior erro|largest error»", np.abs(back - activation).max().round(4))
      W = weights[0]
      err = np.abs(dequantize(*quantize(W)) - W)
-     print("«pesos|weights»:", W.nbytes // 2, "->", W.size, "bytes;  «maior erro / escala|largest error / scale»:", (err.max() / quantize(W)[1]).round(3))
+     print("«pesos|weights»:", W.nbytes // 2, "->", W.size,
+           "bytes;  «maior erro / escala|largest error / scale»:", (err.max() / quantize(W)[1]).round(3))
      ''',
      [("np.isclose(quantize(_a)[1], .01) and quantize(_a)[2] == 50", L("Para valores de −0,50 a 2,05, a escala é 2,55 / 255 = 0,01 e o ponto zero é 50: o inteiro que representa 0,0.", "For values from −0.50 to 2.05, the scale is 2.55 / 255 = 0.01 and the zero point is 50: the integer that stands for 0.0.")),
       ("quantize(_a)[0].dtype == np.uint8 and quantize(_a)[0].tolist() == [0, 50, 51, 150, 255]", L("Os inteiros não batem com [0, 50, 51, 150, 255]. Primeiro divide e arredonda, depois soma o ponto zero.", "The integers do not match [0, 50, 51, 150, 255]. Divide and round first, then add the zero point.")),
@@ -64,6 +65,7 @@ O = oficina("quantizar", 17, "molde", L("Encolher e adaptar", "Shrink and adapt"
      L("O erro nunca passa de meia escala. O zero precisa ser exato porque aparece o tempo todo: na saída da ReLU, no padding e nos pesos podados. Um zero \"quase zero\" somado milhões de vezes vira um viés.",
        "The error never exceeds half a scale. Zero must be exact because it is everywhere: in the ReLU's output, in padding and in pruned weights. An \"almost zero\" added millions of times becomes a bias."),
      [L("uint8 tem 256 valores, ou seja, 255 degraus.", "uint8 has 256 values, that is, 255 steps."), L("O menor valor deve cair no inteiro 0: zero = −low / scale.", "The lowest value must land on integer 0: zero = −low / scale."), L("(q.astype(float) − zero) * scale", "(q.astype(float) − zero) * scale")],
+     licao=[p("A régua do guia é simétrica. Quando os valores não são, como na saída de uma ReLU, desperdiça-se metade dela. A versão **assimétrica** usa os 256 inteiros de 0 a 255 e um **ponto zero**: q = round(x / escala) + zero. Exemplo: de −0,50 a 2,05 são 2,55; a escala é 0,01, o zero é 50 e 1,0 vira 150.", "The guide's ruler is symmetric. When the values are not, as in a ReLU's output, half of it is wasted. The **asymmetric** version uses the 256 integers from 0 to 255 and a **zero point**: q = round(x / scale) + zero. Example: from −0.50 to 2.05 is 2.55; the scale is 0.01, the zero is 50 and 1.0 becomes 150.")],
      dados=["digitos"], pronto=L("`weights`: [W1, b1, W2, b2, W3, b3] de uma rede 64 → 128 → 128 → 10 que lê dígitos.", "`weights`: [W1, b1, W2, b2, W3, b3] of a 64 → 128 → 128 → 10 network that reads digits."),
      antes=REDE, prova='''
      _a = np.array([-.5, 0, .013, 1., 2.05])
@@ -78,7 +80,7 @@ O = oficina("quantizar", 17, "molde", L("Encolher e adaptar", "Shrink and adapt"
              biggest = np.abs(W).max(axis=«=0=», keepdims=True)
          else:
              biggest = np.abs(W).max()
-         scale = biggest / levels
+         scale = np.maximum(biggest, 1e-12) / levels      # «canal todo em zero não pode dividir por zero|an all-zero channel must not divide by zero»
          return np.clip(np.round(W / scale), -levels, levels) * scale
 
      print("«original|original»:", accuracy(uneven))
@@ -96,6 +98,7 @@ O = oficina("quantizar", 17, "molde", L("Encolher e adaptar", "Shrink and adapt"
      L("Nesta rede os neurônios têm escalas muito diferentes, como acontece em convoluções separáveis. Com uma régua só, o neurônio mais forte dita o degrau e os fracos viram zero: em 8 bits o acerto cai de 97% para 83%. Uma escala por canal custa 128 números a mais por camada e devolve quase tudo. É uma escolha comum para os pesos de camadas assim.",
        "In this network the neurons have very different scales, as happens in separable convolutions. With a single ruler, the strongest neuron sets the step and the weak ones become zero: at 8 bits accuracy drops from 97% to 83%. One scale per channel costs 128 extra numbers per layer and gives back almost everything. It is a common choice for the weights of layers like these."),
      [L("Um bit guarda o sinal: sobram bits − 1.", "One bit stores the sign: bits − 1 remain."), L("O máximo de cada coluna: axis = 0.", "The maximum of each column: axis = 0."), L("2 ** (bits - 1) - 1", "2 ** (bits - 1) - 1")],
+     licao=[p("Complete a quantização simétrica com qualquer número de bits, com uma escala para a matriz toda ou uma por neurônio de saída. Depois compare as duas colunas da saída, de 8 a 4 bits.", "Complete symmetric quantisation for any number of bits, with one scale for the whole matrix or one per output neuron. Then compare the two output columns, from 8 to 4 bits.")],
      dados=["digitos"], pronto=L("`uneven`: a mesma rede, com o mesmo acerto, em que cada neurônio foi multiplicado por um fator e o peso seguinte dividido por ele (a ReLU permite); `accuracy(weights)`.", "`uneven`: the same network, with the same accuracy, in which each neuron was multiplied by a factor and the next weight divided by it (ReLU allows this); `accuracy(weights)`."),
      visor={"eixos": {"x": L("neurônio, em ordem", "neuron, sorted"), "y": L("log₁₀ do maior peso", "log₁₀ of the largest weight")}},
      antes=REDE + '''
@@ -128,13 +131,15 @@ uneven = [_w[0] * _s, _w[1] * _s, _w[2] / _s[:, None] * _t, _w[3] * _t, _w[4] / 
      for fraction in (0.5, 0.8, 0.9):
          masks = [prune_mask(w, fraction) if w.ndim == 2 else np.ones(w.shape, bool) for w in weights]
          cut = [w * m for w, m in zip(weights, masks)]
-         print(f"«sem|without» {fraction:.0%}:  «só cortar|cut only» {accuracy(cut):.3f}   «cortar e treinar|cut and train» {accuracy(finetune(weights, masks)):.3f}")
+         print(f"«sem|without» {fraction:.0%}:  «só cortar|cut only» {accuracy(cut):.3f}"
+               f"   «cortar e treinar|cut and train» {accuracy(finetune(weights, masks)):.3f}")
      ''',
      [("_mascara()", L("A máscara tirou os pesos errados. Importa o **módulo**: −2 é grande, 0,01 é pequeno.", "The mask removed the wrong weights. What matters is the **magnitude**: −2 is large, 0.01 is small.")),
       ("_zeros()", L("Pesos podados voltaram a ser diferentes de zero durante o treino. Aplique a máscara de novo depois de cada passo.", "Pruned weights became non-zero again during training. Apply the mask again after each step."))],
      L("Cortar 80% de uma vez derruba o acerto para uns 81%; 150 passos depois ele volta para cerca de 97%. A rede tinha muita folga. Dois avisos: uma matriz com 80% de zeros guardada do jeito comum ocupa o **mesmo** espaço, e em placas comuns não roda mais rápido. Para ganhar tempo de verdade, podam-se neurônios ou canais inteiros.",
        "Cutting 80% at once drops accuracy to about 81%; 150 steps later it is back to around 97%. The network had a lot of slack. Two warnings: a matrix with 80% zeros stored the usual way takes the **same** space, and on ordinary GPUs it runs no faster. To truly gain time, whole neurons or channels are pruned."),
      [L("np.abs(W) dentro do quantile.", "np.abs(W) inside the quantile."), L("O passo do AdamW mexe em todos os pesos, até nos zerados.", "AdamW's step moves every weight, even the zeroed ones."), L("p.data = p.data * m", "p.data = p.data * m")],
+     licao=[p("Escolha quais pesos saem e garanta que eles **continuem** fora durante o novo treino. A saída mostra o acerto só com o corte e depois dos 150 passos.", "Choose which weights go and make sure they **stay** out during the new training. The output shows accuracy with the cut alone and after the 150 steps.")],
      dados=["digitos"], antes=REDE, pronto=L("`weights`, `forward`, `accuracy`, `Xtr`, `ytr`, `Tensor`, `AdamW`, `cross_entropy`.", "`weights`, `forward`, `accuracy`, `Xtr`, `ytr`, `Tensor`, `AdamW`, `cross_entropy`."), prova='''
      def _mascara(): W = np.array([[-2., .01], [.5, -.02], [3., -1.]]); return prune_mask(W, .4).tolist() == [[True, False], [True, False], [True, True]]
      def _zeros(): m = [prune_mask(w, .7) if w.ndim == 2 else np.ones(w.shape, bool) for w in weights]; f = finetune(weights, m, 5); return all(np.all(a[~b] == 0) for a, b in zip(f, m)) and not np.allclose(f[0], weights[0] * m[0])
@@ -195,6 +200,7 @@ uneven = [_w[0] * _s, _w[1] * _s, _w[2] / _s[:, None] * _t, _w[3] * _t, _w[4] / 
      L("Menos de um décimo dos pesos treinados leva a câmera espelhada de 40% para mais de 90%. A rede original segue intacta: cada cliente recebe um arquivinho de correção, que se liga e desliga. Mas repare no preço: **com** a correção, a câmera normal piora muito. E seja honesto(a) sobre o tamanho do ganho: nesta rede minúscula, treinar do zero com as mesmas 200 fotos dá cerca de 94%. A LoRA vence quando a base é enorme e recomeçar é impossível.",
        "Training under a tenth of the weights takes the mirrored camera from 40% to over 90%. The original network stays intact: each client gets a small correction file that can be switched on and off. But notice the price: **with** the correction, the normal camera gets much worse. And be honest about the size of the gain: in this tiny network, training from scratch with the same 200 photos gives about 94%. LoRA wins when the base is huge and starting over is impossible."),
      [L("A aleatória e B em zero: a correção nasce nula, e B recebe gradiente no primeiro passo.", "A random and B at zero: the correction is born null, and B gets a gradient at the first step."), L("Saída: x @ Tensor(W) + (x @ A) @ B * escala + Tensor(b).", "Output: x @ Tensor(W) + (x @ A) @ B * scale + Tensor(b)."), L("merge: W + A.data @ B.data * escala.", "merge: W + A.data @ B.data * scale."), L("adapt: o laço de sempre, com `run(layers, X[idx])` e só os params das camadas.", "adapt: the usual loop, with `run(layers, X[idx])` and only the layers' params.")],
+     licao=[p("Escreva a camada com a correção, a fusão e o treino, com só 200 fotos espelhadas. O que se cobra: a camada nasce **igual** à original, os pesos originais não mudam, `merge()` faz a mesma conta e o acerto na câmera espelhada chega a **85%**.", "Write the corrected layer, the merge and the training, with only 200 mirrored photos. What is required: the layer is born **equal** to the original, the original weights do not change, `merge()` does the same computation and accuracy on the mirrored camera reaches **85%**.")],
      dados=["digitos"], pronto=L("`weights` (rede 64 → 128 → 128 → 10), `run(layers, X)`, que passa X pelas três camadas com ReLU no meio, `mirror(X)`, `accuracy(weights, X)`, `Tensor`, `AdamW`, `cross_entropy`, `Xtr`, `ytr`, `Xva`, `yva`.", "`weights` (64 → 128 → 128 → 10 network), `run(layers, X)`, which passes X through the three layers with ReLU in between, `mirror(X)`, `accuracy(weights, X)`, `Tensor`, `AdamW`, `cross_entropy`, `Xtr`, `ytr`, `Xva`, `yva`."),
      sozinho=True, antes=REDE + '''
 def mirror(X): return X.reshape(-1, 8, 8)[:, :, ::-1].reshape(-1, 64)
