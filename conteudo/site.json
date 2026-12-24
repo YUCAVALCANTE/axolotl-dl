@@ -6,7 +6,7 @@
  "slogan": "Build networks. Understand learning.",
  "num": 16,
  "linha": "Core Learning Games",
- "versao_css": 2,
+ "versao_css": 3,
  "esquema": "dark",
  "cores": {
   "fundo": "#150d2c"
@@ -20,8 +20,8 @@
    "en": "Free deep learning course, from neuron to transformer · Axolotl.dl"
   },
   "desc": {
-   "pt": "Curso grátis de deep learning e redes neurais, jogando: 18 mundos de tensores, backpropagation, otimização, CNN, RNN, embeddings, atenção, transformers e modelos generativos. Em breve, em português e inglês.",
-   "en": "Free deep learning and neural networks course, played as a game: 18 worlds of tensors, backpropagation, optimisation, CNNs, RNNs, embeddings, attention, transformers and generative models. Coming soon, in Portuguese and English."
+   "pt": "Curso grátis de deep learning e redes neurais, jogando: 17 mundos e 14 oficinas de código em Python, com tensores, backpropagation, otimização, CNN, RNN, embeddings, atenção, transformers e modelos generativos. Em português e inglês.",
+   "en": "Free deep learning and neural networks course, played as a game: 17 worlds and 14 Python code workshops, with tensors, backpropagation, optimisation, CNNs, RNNs, embeddings, attention, transformers and generative models. In Portuguese and English."
   },
   "ensina": [
    "deep learning",
@@ -720,5 +720,15 @@
     "en": "Keyboard and visible focus, curves and networks with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
    }
   }
- ]
+ ],
+ "avancado": {
+  "titulo": {
+   "pt": "A bancada do maçarico",
+   "en": "The torch bench"
+  },
+  "texto": {
+   "pt": "Quem termina um mundo ganha uma peça de vidro para construir em código. São 14 oficinas de Python no próprio navegador, com 73 etapas ao todo. Cada uma começa com apoio e termina com uma função que você escreve sem ajuda, conferida por testes que olham o comportamento. A bancada é um extra: o certificado não depende dela.",
+   "en": "When you finish a world you get a glass piece to build in code. There are 14 Python workshops right in the browser, 73 stages in all. Each one starts with support and ends with a function you write unaided, checked by tests that look at behaviour. The bench is an extra: the certificate does not depend on it."
+  }
+ }
 }

@@ -1,8 +1,8 @@
 name: Testes
 
 # Roda a cada envio e a cada pull request: confere se os arquivos gerados estão em dia com o conteúdo, a sintaxe do
-# JavaScript e testa o jogo no Chromium: joga as 34 missões (os laboratórios treinam a rede de verdade), o projeto final e o certificado, a conta com o Supabase
-# simulado e a auditoria de acessibilidade (axe, WCAG 2.2 AA) em todas as telas, no computador, no iPhone e em 320 px.
+# JavaScript, as respostas das 14 oficinas de código em Python e testa o jogo no Chromium: joga as 34 missões (os laboratórios treinam a rede de verdade), as
+# oficinas (com o Python rodando no navegador), o projeto final e o certificado, a conta com o Supabase simulado e a auditoria de acessibilidade (axe, WCAG 2.2 AA) em todas as telas, no computador, no iPhone e em 320 px.
 on:
   push:
     branches: [main]  # nas outras branches, os testes rodam no pull request
@@ -14,7 +14,7 @@ permissions:
 jobs:
   conteudo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -23,18 +23,27 @@ jobs:
         run: |
           python3 ferramentas/gerar_conteudo.py --conferir
           python3 ferramentas/conferir_respostas.py
+          python3 ferramentas/gerar_oficinas.py --conferir
+          python3 ferramentas/gerar_caderno.py --conferir
           python3 ferramentas/gerar_pagina.py --conferir
           python3 ferramentas/gerar_aulas.py --conferir
           python3 scripts/gerar.py --conferir
       - name: Sintaxe do JavaScript
-        run: for f in js/jogo/*.js testes/*.mjs; do node --experimental-default-type=module --check "$f"; done; node --check js/site.js
+        run: for f in js/jogo/*.js testes/*.mjs; do node --experimental-default-type=module --check "$f"; done; node --check js/site.js; node --check js/python/trabalhador.js
       - name: Manifest, ruleset e conteúdo são JSON válido
         run: |
           python3 -m json.tool manifest.webmanifest > /dev/null
           python3 -m json.tool docs/github/ruleset-axolotl-dl.json > /dev/null
           python3 -m json.tool conteudo/jogo.json > /dev/null
+          for f in conteudo/oficinas/*.json cadernos/*.ipynb; do python3 -m json.tool "$f" > /dev/null; done
       - name: Laboratórios (a configuração inicial falha e a solução cumpre a meta)
         run: node testes/laboratorio.mjs
+      - name: Oficinas de código (soluções passam, enganos comuns e esboços não, treinos curtos)
+        # A mesma versão do NumPy que o Pyodide 0.27.2 usa no navegador.
+        run: |
+          python3 -m venv /tmp/oficinas
+          /tmp/oficinas/bin/pip install --quiet numpy==2.0.2
+          /tmp/oficinas/bin/python testes/oficinas.py
       - name: Contador comum da Code Fauna (cópia vazia para os testes locais)
         # As páginas carregam /code-fauna/js/medicao.js, servido pelo hub em produção.
         # Aqui o servidor local serve só este repositório, então criamos um arquivo vazio no mesmo caminho.
@@ -46,5 +55,7 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           node testes/jogo.mjs http://localhost:8765/
+          node testes/bancada.mjs http://localhost:8765/
+          LINGUA=en OFICINAS=shape,quebrado,gpt node testes/bancada.mjs http://localhost:8765/
           node testes/conta.mjs http://localhost:8765/
           node testes/acessibilidade.mjs http://localhost:8765/

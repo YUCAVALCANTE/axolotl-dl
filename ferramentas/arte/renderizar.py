@@ -22,6 +22,7 @@ QUAIS = set(sys.argv[1:])
 def foto(nome, svg, w, h, escala=1, transparente=True, qualidade=82, formato="webp"):
     if QUAIS and not any(nome.startswith(q) for q in QUAIS):
         return
+    (TMP / nome).parent.mkdir(exist_ok=True)
     html = TMP / f"{nome}.html"
     html.write_text(f"<!doctype html><html><head><meta charset='utf-8'>{CSS}</head><body>{svg}</body></html>", encoding="utf-8")
     png = TMP / f"{nome}.png"
@@ -142,3 +143,12 @@ def frasco(k, cor):
 for nome, cor in (("ciano", CIANO), ("uv", "#a58bff"), ("rosa", ROSA), ("ambar", AMBAR)):
     k = "fr" + nome[:3]
     foto(f"frasco-{nome}", svg("-52 -66 104 124", 104, 124, defs(k) + frasco(k, cor)), 104, 124, 2)
+# ---------- a bancada do maçarico (nível avançado): a cena e as 14 peças, em três estados ----------
+from oficina import PECAS, pecas, cena_macarico
+(IMG / "pecas").mkdir(exist_ok=True)
+foto("macarico", cena_macarico("mq"), 1240, 520, 1, False, 82)
+foto("macarico-cel", cena_macarico("mc", 780, 1130), 780, 1130, 1, False, 80)
+for nome in PECAS:
+    for estado in ("fria", "brasa", "acesa"):
+        k = f"p{nome[:3]}{estado[0]}"
+        foto(f"pecas/{nome}-{estado}", svg("-80 -80 160 160", 160, 160, defs(k) + pecas(k, nome, estado)), 160, 160, 2, True, 80)

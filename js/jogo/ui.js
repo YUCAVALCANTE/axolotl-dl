@@ -33,11 +33,13 @@ export const limpar = el => {
   return { append: (...k) => { el.append(...k.flat(Infinity).filter(x => x != null && x !== false)); return el; } };
 };
 
-// Texto do conteúdo com **destaque** (só negrito; nada de HTML vindo do JSON)
+// Texto do conteúdo com **destaque**, `código` e [link](https://…); nada de HTML vindo do JSON
 export function rico(o, tag = 'p', attrs = {}) {
   const el = h(tag, attrs);
-  String(tx(o)).split(/(\*\*[^*]+\*\*)/).forEach(p => {
-    if (/^\*\*[^*]+\*\*$/.test(p)) el.append(h('strong', {}, p.slice(2, -2)));
+  String(tx(o)).split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^)\s]+\))/).forEach(p => {
+    if (/^\*\*[^*]+\*\*$/.test(p)) { const forte = p.slice(2, -2); el.append(h('strong', {}, forte)); }
+    else if (/^`[^`]+`$/.test(p)) el.append(h('code', {}, p.slice(1, -1)));
+    else if (/^\[[^\]]+\]\(https:/.test(p)) { const [, rot, href] = p.match(/^\[([^\]]+)\]\(([^)]+)\)$/); el.append(h('a', { href, target: '_blank', rel: 'noopener' }, rot)); }
     else if (p) el.append(p);
   });
   return el;

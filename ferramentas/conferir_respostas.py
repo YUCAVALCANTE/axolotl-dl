@@ -1,7 +1,7 @@
 """Confere se a resposta certa não denuncia a si mesma pela posição ou pelo tamanho.
 
-Vale para as perguntas de escolha única (etapas, transferência e revisão) e para as
-decisões do projeto final. Roda no CI: se alguém escrever perguntas novas com a certa
+Vale para as perguntas de escolha única (etapas, transferência e revisão), para as
+decisões do projeto final e, numa conta à parte, para as oficinas de código. Roda no CI: se alguém escrever perguntas novas com a certa
 sempre em A ou sempre a mais longa, o teste falha.
 """
 import json, sys
@@ -35,6 +35,11 @@ def medir(c):
     return len(lista), pos, longa
 
 
+def oficinas():
+    """as escolhas das oficinas, no mesmo formato de uma missão (são poucas: a conta delas é separada)"""
+    return {"missoes": {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((RAIZ / "conteudo/oficinas").glob("*.json")) if p.stem != "indice"}}
+
+
 def main():
     c = json.loads((RAIZ / "conteudo" / "jogo.json").read_text(encoding="utf-8"))
     n, pos, longa = medir(c)
@@ -51,6 +56,12 @@ def main():
         print(f"  certa é a mais longa ({lg}): {q} ({parte:.0%})")
         if parte > MAX_MAIS_LONGA:
             falhas.append(f"a certa é a mais longa em {parte:.0%} das perguntas ({lg}); limite {MAX_MAIS_LONGA:.0%}")
+    n, pos, longa = medir(oficinas())
+    print(f"{n} perguntas de escolha única nas oficinas: certas por posição {dict(sorted(pos.items()))}, mais longas {longa}")
+    if max(pos.values()) > n / 2 or len(pos) < 3:
+        falhas.append("nas oficinas, a certa se concentra numa posição")
+    if max(longa.values()) > n / 2:
+        falhas.append("nas oficinas, a certa é a mais longa em mais da metade")
     if falhas:
         print("FALHOU:\n  " + "\n  ".join(falhas))
         sys.exit(1)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera as páginas estáticas das aulas do Axolotl.dl (SEO e leitura sem JavaScript).
 
-aulas/index.html lista os 12 mundos; aulas/NN/index.html traz, para cada mundo, as três missões com o caso,
+aulas/index.html lista os 17 mundos; aulas/NN/index.html traz, para cada mundo, as duas missões com o caso,
 a ideia central, as palavras novas e a regra que vai para o diário, mais o convite para praticar no jogo.
 O conteúdo vem de conteudo/jogo.json (gerado por ferramentas/gerar_conteudo.py).
 
@@ -52,7 +52,7 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=2">
+<link rel="stylesheet" href="{r}css/jogo.css?v=3">
 <link rel="stylesheet" href="{r}css/aula.css?v=1">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
@@ -113,6 +113,16 @@ def pagina_mundo(C, m):
       <p class="regra-aula"><span>Para o diário:</span> {rico(mi["regra"]["pt"])}</p>
       <p lang="en" class="em-ingles"><span>In English:</span> {e(mi["titulo"]["en"])}. {rico(mi["regra"]["en"])}</p>
     </section>''')
+    for o in C["oficinas"]:   # as peças do nível avançado que nascem deste mundo
+        if o["mundo"] != n:
+            continue
+        blocos.append(f'''    <section class="pagina capitulo" aria-labelledby="o-{o["id"]}">
+      <p class="kicker">Nível avançado · oficina de código</p>
+      <h2 id="o-{o["id"]}">{e(o["titulo"]["pt"])}</h2>
+      <p>{rico(o["resumo"]["pt"])} São {o["etapas"]} etapas em Python, no navegador, com cerca de {o["minutos"]} minutos. A oficina abre quando você conclui este mundo no jogo.</p>
+      <p><a class="btn couro" href="../../#/oficina">Ver a bancada do maçarico</a></p>
+      <p lang="en" class="em-ingles"><span>In English:</span> {e(o["titulo"]["en"])}. {rico(o["resumo"]["en"])}</p>
+    </section>''')
     ant = f'<a href="../{n - 1:02d}/">‹ Mundo {n - 1}</a>' if n > 1 else '<span></span>'
     prox = f'<a href="../{n + 1:02d}/">Mundo {n + 1} ›</a>' if n < len(C["mundos"]) else '<a href="../../#/projeto">Projeto final ›</a>'
     return cabeca(titulo, desc, url, 2, ld) + f'''<main id="aula" class="aula-in">
@@ -140,10 +150,12 @@ def pagina_indice(C):
         itens = "\n".join(f'        <li><a href="{m["numero"]:02d}/"><span class="num">{m["numero"]}</span> <span><strong>{e(m["tema"]["pt"])}</strong><br>{e(m["sabe"]["pt"])}</span></a></li>'
                           for m in C["mundos"] if m["ato"] == a)
         atos.append(f'    <section class="pagina capitulo" aria-labelledby="a{a}">\n      <h2 id="a{a}">Ato {a} · {e(ato["nome"]["pt"])}</h2>\n      <ol class="indice">\n{itens}\n      </ol>\n    </section>')
+    itens = "\n".join(f'        <li><a href="../#/oficina"><span class="num">{k}</span> <span><strong>{e(o["titulo"]["pt"])}</strong><br>{rico(o["resumo"]["pt"])}</span></a></li>' for k, o in enumerate(C["oficinas"], 1))
+    atos.append(f'    <section class="pagina capitulo" aria-labelledby="av">\n      <h2 id="av">Nível avançado · A bancada do maçarico</h2>\n      <p>{len(C["oficinas"])} oficinas de código em Python, no navegador. Cada uma abre quando você conclui o mundo dela.</p>\n      <ol class="indice">\n{itens}\n      </ol>\n    </section>')
     return cabeca(titulo, desc, url, 1, ld) + f'''<main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../">Axolotl.dl</a> › Aulas</nav>
   <header class="aula-topo">
-    <p class="kicker-claro">Curso grátis · 17 mundos · 34 casos</p>
+    <p class="kicker-claro">Curso grátis · 17 mundos · 34 casos · {len(C["oficinas"])} oficinas de código</p>
     <h1>Aulas de deep learning</h1>
     <p class="sub">{e(desc)} Cada aula resume o que o jogo ensina; para praticar com casos, dicas e revisão, jogue.</p>
     <p><a class="btn" href="../">Jogar o Axolotl.dl</a> <a class="btn couro" href="../ementa/">Ver a ementa</a></p>
@@ -155,6 +167,7 @@ def pagina_indice(C):
 
 def arquivos():
     C = json.loads((RAIZ / "conteudo/jogo.json").read_text(encoding="utf-8"))
+    C["oficinas"] = json.loads((RAIZ / "conteudo/oficinas/indice.json").read_text(encoding="utf-8"))
     out = {RAIZ / "aulas/index.html": pagina_indice(C)}
     for m in C["mundos"]:
         out[RAIZ / f'aulas/{m["numero"]:02d}/index.html'] = pagina_mundo(C, m)

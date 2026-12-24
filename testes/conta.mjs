@@ -4,6 +4,8 @@
 // 2) Quem não entra não baixa a biblioteca nem faz requisição de conta.
 // 3) "Entrar" carrega a biblioteca e leva ao login com PKCE, com a volta para o jogo.
 // 4) Com uma sessão guardada (como a de outro jogo), o jogo abre conectado, lê e grava o progresso na nuvem.
+// 5) O progresso das oficinas (nível avançado) junta o aparelho com a nuvem na chave separada "avancado"; uma conta de
+//    antes das oficinas continua valendo, e o código que a pessoa escreve nunca sai do aparelho.
 // Uso: node testes/conta.mjs http://localhost:8765/   (servidor na raiz do repositório)
 import { createRequire } from 'module';
 import { createHash } from 'crypto';
@@ -35,7 +37,8 @@ ok(createHash('sha256').update(fs.readFileSync(lib)).digest('hex') === SHA256, `
 const { chromium } = require('playwright');
 const b = await chromium.launch();
 
-async function abrir(preparar) {
+async function abrir(preparar, nuvem = null) {
+  const gravados = [];
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-BR' });
   const erros = [], pedidos = [];
   await ctx.route(SB + '/**', r => {
@@ -45,7 +48,11 @@ async function abrir(preparar) {
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
     if (u.includes('/auth/v1/settings')) return r.fulfill({ headers: cors, json: { external: { google: true, github: true, azure: false } } });
     if (u.includes('/auth/v1/authorize')) return r.fulfill({ contentType: 'text/html', body: '<p>login simulado</p>' });
-    if (u.includes(`/rest/v1/${TABELA}`)) return q.method() === 'GET' ? r.fulfill({ headers: cors, json: [] }) : r.fulfill({ status: 201, headers: cors });
+    if (u.includes(`/rest/v1/${TABELA}`)) {
+      if (q.method() === 'GET') return r.fulfill({ headers: cors, json: nuvem ? [{ dados: nuvem }] : [] });
+      gravados.push(q.postData() || '');
+      return r.fulfill({ status: 201, headers: cors });
+    }
     return r.fulfill({ status: 404, headers: cors, json: {} });
   });
   const p = await ctx.newPage();
@@ -54,7 +61,13 @@ async function abrir(preparar) {
   if (preparar) await p.addInitScript(...preparar);
   await p.goto(BASE);
   await p.locator('.conta-btn').first().waitFor();
-  return { ctx, p, erros, pedidos };
+  return { ctx, p, erros, pedidos, gravados };
+}
+
+function sessaoGuardada() {
+  const agora = Math.floor(Date.now() / 1000), b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const user = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'teste@example.com', user_metadata: { full_name: 'Pessoa Teste' }, app_metadata: { provider: 'github' } };
+  return JSON.stringify({ access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, role: 'authenticated', exp: agora + 3600 })}.teste`, refresh_token: 'teste', token_type: 'bearer', expires_in: 3600, expires_at: agora + 3600, user });
 }
 
 // 2 e 3) sem conta, e depois "Entrar"
@@ -82,16 +95,41 @@ async function abrir(preparar) {
 
 // 4) sessão guardada
 {
-  const agora = Math.floor(Date.now() / 1000), b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const user = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'teste@example.com', user_metadata: { full_name: 'Pessoa Teste' }, app_metadata: { provider: 'github' } };
-  const sessao = { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, role: 'authenticated', exp: agora + 3600 })}.teste`, refresh_token: 'teste', token_type: 'bearer', expires_in: 3600, expires_at: agora + 3600, user };
-  const { ctx, p, erros, pedidos } = await abrir([([k, s]) => localStorage.setItem(k, s), [SESSAO, JSON.stringify(sessao)]]);
+  const { ctx, p, erros, pedidos } = await abrir([([k, s]) => localStorage.setItem(k, s), [SESSAO, sessaoGuardada()]]);
   const dentro = await p.locator('.conta-btn.dentro').first().waitFor({ timeout: 10000 }).then(() => true, () => false);
   ok(dentro, 'com sessão guardada, o jogo abre conectado');
   ok(pedidos.some(x => x.startsWith(`GET /rest/v1/${TABELA}`)), 'lê o progresso da nuvem');
   ok(pedidos.some(x => x.startsWith(`POST /rest/v1/${TABELA}`)), 'grava o progresso na nuvem');
   ok(!erros.length, `sem erros na página: ${erros.join(' | ')}`);
   await ctx.close();
+}
+
+// 5) o nível avançado na conta
+{
+  const feita = () => ({ etapas: { 0: { pista: 0, demo: false } }, transf: null, concluida: true, concluidaEm: 1, passo: 0, previsoes: {}, erros: [] });
+  const base = avancado => ({ v: 1, licoes: {}, dias: [], meta: { porSemana: 3 }, revisao: {}, revisoes: [], antesVisto: true, diagnostico: false, xp: 100, missoes: { m01a: feita(), m01b: feita() }, ...(avancado ? { avancado } : {}) });
+  const local = { ...base({ entropia: { etapas: { 0: { pista: 0, demo: false, em: 5 } }, passo: 2, concluida: false }, shape: { etapas: { 1: { pista: 0, demo: false, em: 5 } }, passo: 3, concluida: false } }), ajustes: { animacoes: false, sons: false, metricas: false } };
+  const SEGREDO = 'def meu_rascunho_particular(): pass';
+  const entrar = async nuvem => {
+    const t = await abrir([([k, s, l, c]) => { localStorage.setItem(k, s); if (!localStorage.getItem('axolotl-dl:v1')) { localStorage.setItem('axolotl-dl:v1', l); localStorage.setItem('axolotl-dl:rascunhos', JSON.stringify({ 'shape:1': c })); } }, [SESSAO, sessaoGuardada(), JSON.stringify(local), SEGREDO]], nuvem);
+    for (let i = 0; i < 100 && !t.gravados.length; i++) await t.p.waitForTimeout(100);
+    ok(t.gravados.length > 0, 'grava na nuvem depois de juntar');
+    t.enviado = [JSON.parse(t.gravados.at(-1) || '{}')].flat()[0].dados || {};
+    t.aqui = await t.p.evaluate(() => JSON.parse(localStorage.getItem('axolotl-dl:v1')));
+    ok(!t.gravados.join().includes('meu_rascunho_particular'), 'o código escrito nunca vai para a nuvem');
+    ok(!t.erros.length, `sem erros na página: ${t.erros.join(' | ')}`);
+    await t.ctx.close();
+    return t;
+  };
+  const nova = await entrar(base({ gpt: { etapas: { 0: { pista: 0, demo: false, em: 3 } }, passo: 0, concluida: true, concluidaEm: 9 }, shape: { etapas: { 0: { pista: 0, demo: false, em: 3 }, 1: { pista: 0, demo: true, em: 3 } }, passo: 1, concluida: true, concluidaEm: 8 } }));
+  for (const [onde, st] of [['aparelho', nova.aqui], ['nuvem', nova.enviado]]) {
+    const v = st.avancado || {};
+    ok(v.gpt?.concluida && v.entropia?.passo === 2, `${onde}: as peças dos dois lados se juntam`);
+    ok(v.shape?.concluida && v.shape.concluidaEm === 8 && v.shape.etapas[0] && v.shape.etapas[1].demo === false, `${onde}: a mesma peça fica com o melhor dos dois lados`);
+    ok(Object.keys(st.missoes).sort().join() === 'm01a,m01b', `${onde}: as oficinas não entram em "missoes"`);
+  }
+  const antiga = await entrar(base());
+  ok(antiga.enviado.avancado?.entropia?.passo === 2 && antiga.aqui.missoes.m01b.concluida, 'conta de antes das oficinas: nada se perde e as peças do aparelho sobem');
 }
 
 await b.close();
