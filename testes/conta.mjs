@@ -108,7 +108,7 @@ function sessaoGuardada() {
 {
   const feita = () => ({ etapas: { 0: { pista: 0, demo: false } }, transf: null, concluida: true, concluidaEm: 1, passo: 0, previsoes: {}, erros: [] });
   const base = avancado => ({ v: 1, licoes: {}, dias: [], meta: { porSemana: 3 }, revisao: {}, revisoes: [], antesVisto: true, diagnostico: false, xp: 100, missoes: { m01a: feita(), m01b: feita() }, ...(avancado ? { avancado } : {}) });
-  const local = { ...base({ entropia: { etapas: { 0: { pista: 0, demo: false, em: 5 } }, passo: 2, concluida: false }, shape: { etapas: { 1: { pista: 0, demo: false, em: 5 } }, passo: 3, concluida: false } }), ajustes: { animacoes: false, sons: false, metricas: false } };
+  const local = { ...base({ entropia: { etapas: { 0: { pista: 0, demo: false, em: 5 } }, passo: 2, concluida: false }, shape: { etapas: { 1: { pista: 0, demo: false, em: 5 } }, passo: 3, concluida: false }, intrusao: { etapas: { 0: { pista: 1, demo: false, em: 5 } }, passo: 1, concluida: false } }), ajustes: { animacoes: false, sons: false, metricas: false } };
   const SEGREDO = 'def meu_rascunho_particular(): pass';
   const entrar = async nuvem => {
     const t = await abrir([([k, s, l, c]) => { localStorage.setItem(k, s); if (!localStorage.getItem('axolotl-dl:v1')) { localStorage.setItem('axolotl-dl:v1', l); localStorage.setItem('axolotl-dl:rascunhos', JSON.stringify({ 'shape:1': c })); } }, [SESSAO, sessaoGuardada(), JSON.stringify(local), SEGREDO]], nuvem);
@@ -121,11 +121,12 @@ function sessaoGuardada() {
     await t.ctx.close();
     return t;
   };
-  const nova = await entrar(base({ gpt: { etapas: { 0: { pista: 0, demo: false, em: 3 } }, passo: 0, concluida: true, concluidaEm: 9 }, shape: { etapas: { 0: { pista: 0, demo: false, em: 3 }, 1: { pista: 0, demo: true, em: 3 } }, passo: 1, concluida: true, concluidaEm: 8 } }));
+  const nova = await entrar(base({ gpt: { etapas: { 0: { pista: 0, demo: false, em: 3 } }, passo: 0, concluida: true, concluidaEm: 9 }, shape: { etapas: { 0: { pista: 0, demo: false, em: 3 }, 1: { pista: 0, demo: true, em: 3 } }, passo: 1, concluida: true, concluidaEm: 8 }, mama: { etapas: { 5: { pista: 0, demo: false, em: 4 } }, passo: 0, concluida: true, concluidaEm: 7 } }));
   for (const [onde, st] of [['aparelho', nova.aqui], ['nuvem', nova.enviado]]) {
     const v = st.avancado || {};
     ok(v.gpt?.concluida && v.entropia?.passo === 2, `${onde}: as peças dos dois lados se juntam`);
     ok(v.shape?.concluida && v.shape.concluidaEm === 8 && v.shape.etapas[0] && v.shape.etapas[1].demo === false, `${onde}: a mesma peça fica com o melhor dos dois lados`);
+    ok(v.mama?.concluida && v.intrusao?.passo === 1, `${onde}: as peças da segunda fornada também se juntam`);
     ok(Object.keys(st.missoes).sort().join() === 'm01a,m01b', `${onde}: as oficinas não entram em "missoes"`);
   }
   const antiga = await entrar(base());

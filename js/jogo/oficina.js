@@ -1,5 +1,5 @@
 // Axolotl.dl: o nível avançado. Um lugar do laboratório: a bancada do maçarico. Em cima, o fogo e as ferramentas; atrás, as
-// prateleiras de vidro com as 14 peças. Peça fria = ainda não começou; em brasa = pela metade; acesa = pronta.
+// prateleiras de vidro com as 21 peças. Peça fria = ainda não começou; em brasa = pela metade; acesa = pronta.
 // Rotas: #/oficina (a bancada) e #/oficina/ID (uma peça na mão). O progresso mora em estado.avancado, à parte do curso.
 import { t, tx, L } from './i18n.js';
 import { h, rico, fala, anunciar, limpar } from './ui.js';
@@ -56,7 +56,7 @@ export function telaOficinas(C, raiz, rodape) {
       h('div', { class: 'bancada-placa' },
         h('p', { class: 'kicker' }, L('Nível avançado', 'Advanced level')),
         h('h1', { tabindex: '-1' }, L('A bancada do maçarico', 'The torch bench')),
-        h('p', {}, L('Nas missões você entendeu a rede. Aqui você a constrói, em Python: 14 peças de vidro, do autograd ao mini-GPT.', 'In the missions you understood the network. Here you build it, in Python: 14 glass pieces, from autograd to a mini-GPT.')),
+        h('p', {}, L(`Nas missões você entendeu a rede. Aqui você a constrói, em Python: ${C.oficinas.length} peças de vidro, do autograd ao mini-GPT e a três casos reais.`, `In the missions you understood the network. Here you build it, in Python: ${C.oficinas.length} glass pieces, from autograd to a mini-GPT and three real cases.`)),
         h('p', { class: 'conta-pecas' }, h('b', {}, L(`${n} de ${C.oficinas.length} peças prontas`, `${n} of ${C.oficinas.length} pieces finished`)), abertas < C.oficinas.length ? L(` · ${abertas} ${abertas === 1 ? 'aberta' : 'abertas'} para você`, ` · ${abertas} open for you`) : '')),
       vivo.el),
     h('div', { class: 'prateleiras' }, C.atos.map((a, i) => {

@@ -33,6 +33,8 @@ def fonte(txt, k, inicial):
             linhas.append(li)
     r = "\n".join(linhas)
     r = re.sub(r"«=(.*?)=»", "___" if inicial else r"\1", r, flags=re.S)
+    for m in re.finditer(r"«([^«»]*)»", r):  # um texto bilíngue tem uma barra só: «pt|en» (uma barra a mais no texto corta as duas versões)
+        assert m.group(1).count("|") == 1, m.group(0)
     r = _idioma(r, k)
     assert "«" not in r and "»" not in r, r
     return r.rstrip() + "\n"

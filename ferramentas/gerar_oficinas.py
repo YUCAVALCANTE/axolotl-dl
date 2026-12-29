@@ -33,6 +33,9 @@ for o in todas():
     txt = junta({**o, "etapas": [limpa(ex) for ex in o["etapas"]]})
     arquivos[f"{o['id']}.json"] = txt
     indice.append({k: o[k] for k in ("id", "mundo", "peca", "titulo", "resumo", "minutos")} | {"etapas": len(o["etapas"]), "v": hashlib.sha256(txt.encode()).hexdigest()[:8]})
+# na bancada, a ordem é a dos mundos: as peças novas (acrescentadas ao fim de NOMES, para não mover nenhuma opção antiga)
+# entram na prateleira do mundo delas, e o projeto, do mundo 18, continua sendo a última peça
+indice.sort(key=lambda o: o["mundo"])
 assert len({o["id"] for o in indice}) == len({o["peca"] for o in indice}) == len(indice)
 arquivos["indice.json"] = junta(indice)
 

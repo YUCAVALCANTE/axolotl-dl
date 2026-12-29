@@ -4,6 +4,7 @@
 - fronteira()/boundary(): pinta a região que um modelo dá a cada classe.
 - imagem()/image(): mostra matrizes como imagem (filtros, mapas de atenção, dígitos).
 - digitos()/digits(): 1.797 dígitos escritos à mão, 8 x 8 (UCI, CC BY 4.0).
+- fashion_mnist(), breast_cancer(), telco_churn(), kddcup(): as bases das oficinas novas (fontes em ferramentas/preparar_dados.py).
 - _rodar(): executa o código, guarda a saída e roda as verificações da etapa, na ordem.
 """
 import ast
@@ -110,6 +111,58 @@ def digitos():
 digits = digitos
 
 
+FASHION = ["T-shirt/top", "Trouser", "Pullover", "Dress", "Coat", "Sandal", "Shirt", "Sneaker", "Bag", "Ankle boot"]
+
+
+def fashion_mnist():
+    """(X, y): 500 peças de roupa do Fashion-MNIST (Zalando, MIT), 50 por classe, reduzidas a 14 x 14, de 0 a 1. Nomes em FASHION."""
+    linhas = _ARQUIVOS["fashion.txt"].split()
+    bruto = np.frombuffer("".join(linhas).encode(), dtype=np.uint8).reshape(len(linhas), 197) - 97
+    return bruto[:, 1:].reshape(-1, 14, 14) / 16.0, bruto[:, 0].astype(int)
+
+
+def pretrained_body():
+    """Os pesos da CNN pequena pré-treinada nos dígitos 0 a 4: [W1 (8, 1, 3, 3), b1 (8, 1, 1), W2 (16, 8, 3, 3), b2 (16, 1, 1)]."""
+    out = []
+    for l in _ARQUIVOS["pretreino.txt"].strip().split("\n"):
+        forma, *v = l.split()
+        out.append(np.array(v, dtype=float).reshape([int(n) for n in forma.split("x")]))
+    return out
+
+
+def breast_cancer():
+    """(X, y, names): 569 exames, 30 medidas cada (UCI, CC BY 4.0). y = 1 quando o tumor é maligno."""
+    m = np.array([[float(v) for v in l.split(",")] for l in _ARQUIVOS["mama.txt"].split()])
+    names = [f"{a} {b}" for a in ("mean", "error", "worst") for b in ("radius", "texture", "perimeter", "area", "smoothness", "compactness", "concavity", "concave points", "symmetry", "fractal dimension")]
+    return m[:, 1:], m[:, 0].astype(int), names
+
+
+def telco_churn():
+    """dict coluna -> array: 2.000 clientes da base de exemplo Telco Customer Churn (IBM, Apache-2.0).
+    Colunas de texto viram arrays de str; tenure, MonthlyCharges e TotalCharges, de float (TotalCharges vazio vira nan)."""
+    cab, *linhas = _ARQUIVOS["churn.txt"].strip().split("\n")
+    cab = json.loads(cab)
+    cats, num = list(cab["categorias"]), [c for c in cab["colunas"] if c not in cab["categorias"]]
+    partes = [l.split(",") for l in linhas]
+    d = {c: np.array([cab["categorias"][c][ord(p[0][i]) - 97] for p in partes]) for i, c in enumerate(cats)}
+    for j, c in enumerate(num, 1):
+        d[c] = np.array([float(p[j]) if p[j] else np.nan for p in partes])
+    return {c: d[c] for c in cab["colunas"]}
+
+
+def kddcup():
+    """dict coluna -> array: 1.140 conexões sorteadas do KDD Cup 1999 (UCI, CC BY 4.0), com as 41 colunas e o rótulo.
+    protocol_type, service, flag e label são texto; o resto é número (as taxas, de 0 a 1)."""
+    nomes, *linhas = _ARQUIVOS["kdd.txt"].strip().split("\n")
+    nomes = nomes.split(",")
+    partes = [l.split(",") for l in linhas]
+    d = {}
+    for j, n in enumerate(nomes):
+        col = [p[j] for p in partes]
+        d[n] = np.array(col) if n in ("protocol_type", "service", "flag", "label") else np.array(col, dtype=float) / (100 if n.endswith("_rate") else 1)
+    return d
+
+
 def _linha(e, arquivo="<codigo>"):
     linha = getattr(e, "lineno", None) if isinstance(e, SyntaxError) else None
     if linha is None:
@@ -137,7 +190,8 @@ def _rodar(pedido):
     sys.modules.pop("synapse", None)
     saida = _Saida()
     ns = {"__name__": "__main__", "np": np, "plotar": plotar, "plot": plot, "fronteira": fronteira, "boundary": boundary,
-          "imagem": imagem, "image": image, "digitos": digitos, "digits": digits}
+          "imagem": imagem, "image": image, "digitos": digitos, "digits": digits,
+          "fashion_mnist": fashion_mnist, "FASHION": FASHION, "pretrained_body": pretrained_body, "breast_cancer": breast_cancer, "telco_churn": telco_churn, "kddcup": kddcup}
     r = {"ok": True, "erro": None, "verifica": None}
     with contextlib.redirect_stdout(saida), contextlib.redirect_stderr(io.StringIO()), warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")

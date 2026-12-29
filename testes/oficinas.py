@@ -23,12 +23,19 @@ from oficinas import todas  # noqa: E402
 LIMITE = 3.0
 quais = [a for a in sys.argv[1:] if not a.startswith("-")]
 falhas, n, enganos, lento = [], 0, 0, (0, "")
-digitos = (RAIZ / "conteudo/oficinas/digitos.txt").read_text(encoding="utf-8")
+_dados = {}
+
+
+def dados(nomes):
+    """os arquivos que a etapa pede (digitos, fashion, mama, churn, kdd), lidos uma vez só"""
+    for d in nomes:
+        _dados.setdefault(d, (RAIZ / f"conteudo/oficinas/{d}.txt").read_text(encoding="utf-8"))
+    return {f"{d}.txt": _dados[d] for d in nomes}
 
 
 def rodar(ex, k, cod):
     pedido = {"codigo": cod, "antes": (ex.get("antes") or {}).get(k, ""), "prova": (ex.get("prova") or {}).get(k, ""),
-              "verifica": [v["teste"] for v in ex["verifica"]], "arquivos": {"digitos.txt": digitos} if "digitos" in ex.get("dados", []) else {}}
+              "verifica": [v["teste"] for v in ex["verifica"]], "arquivos": dados(ex.get("dados", []))}
     t = time.perf_counter()
     return json.loads(preludio._rodar(json.dumps(pedido))), time.perf_counter() - t
 
