@@ -48,6 +48,7 @@ const ir = async (p, h) => { await p.goto(`${BASE}?lang=${LG}#/`); await p.goto(
   ok(await p.locator('.selos').first().locator('li').count() === 10, 'as 10 contas de antes continuam no mesmo fio');
   ok(await p.locator('.selos').first().locator('li.ganho').count() >= 6, 'concluído antes: as contas ganhas continuam ganhas');
   await ir(p, '#/oficina');
+  await p.locator('.peca a').nth(OFICINAS.length - 1).waitFor({ timeout: 5000 }).catch(() => {});
   ok(await p.locator('.peca a').count() === OFICINAS.length, `quem concluiu o curso tem as ${OFICINAS.length} peças abertas`);
   const st = await ler(p);
   ok(Object.keys(st.missoes).length === 35 && st.missoes['projeto-final'].nota === 95, 'abrir a bancada não mexe nas missões nem no projeto');
@@ -76,6 +77,19 @@ const ir = async (p, h) => { await p.goto(`${BASE}?lang=${LG}#/`); await p.goto(
   await ir(s, '#/');
   ok(await s.locator('.neuronio.completo[data-mundo]').count() === 17, 'sem o índice das oficinas, o curso abre do mesmo jeito');
   await s.context().close();
+}
+
+// quem terminou as 14 peças da primeira fornada continua com a conta "Nível avançado" depois que as 7 novas chegaram
+{
+  const NOVAS = ['arquiteturas', 'transferencia', 'autoencoder', 'autoencoder2', 'mama', 'churn', 'intrusao'];
+  const st = antigo(34, true);
+  st.avancado = Object.fromEntries(OFICINAS.filter(o => !NOVAS.includes(o.id)).map(o => [o.id, { etapas: {}, passo: o.etapas.length, concluida: true }]));
+  const q = await abrir(st);
+  await ir(q, '#/conquistas');
+  const fio = q.locator('.selos').nth(1).locator('li');
+  ok(await fio.filter({ hasText: T('Nível avançado', 'Advanced level') }).first().getAttribute('class') === 'ganho', 'as 14 primeiras peças continuam valendo a conta "Nível avançado"');
+  ok(await fio.filter({ hasText: T('Segunda fornada', 'Second batch') }).first().getAttribute('class') !== 'ganho', 'a conta das 7 peças novas só acende com elas');
+  await q.context().close();
 }
 
 // ---------- 2) cada oficina, com o Python de verdade ----------
@@ -117,7 +131,7 @@ for (const O of OFICINAS.filter(o => QUAIS.includes(o.id))) {
   ok(Object.keys(st.missoes).length === 35, 'as oficinas não entram em "missoes", que o certificado conta');
   await ir(p, '#/oficina');
   ok(await p.locator('.peca.pronta').count() === QUAIS.length, 'as peças prontas acendem na bancada');
-  if (QUAIS.length === OFICINAS.length) { await ir(p, '#/conquistas'); ok(await p.locator('.selos').nth(1).locator('li.ganho').count() === 3, 'o fio do nível avançado acende inteiro'); }
+  if (QUAIS.length === OFICINAS.length) { await ir(p, '#/conquistas'); ok(await p.locator('.selos').nth(1).locator('li.ganho').count() === 4, 'o fio do nível avançado acende inteiro (as 4 contas)'); }
 }
 await p.context().close();
 if (tempos.length) {
