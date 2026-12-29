@@ -210,7 +210,8 @@ O = oficina("intrusao", 16, "sentinela", L("Detecção de intrusão com autoenco
 
      false_alarm = «=alarm[~is_attack].mean()=»
      precision = «=(alarm & is_attack).sum() / alarm.sum()=»
-     print(f"«limiar|threshold» {threshold:.4f}   «alarme falso|false alarms» {false_alarm:.1%}   «recall dos ataques|attack recall» {alarm[is_attack].mean():.1%}   «precisão|precision» {precision:.1%}")
+     print(f"«limiar|threshold» {threshold:.4f}   «alarme falso|false alarms» {false_alarm:.1%}")
+     print(f"«recall dos ataques|attack recall» {alarm[is_attack].mean():.1%}   «precisão|precision» {precision:.1%}")
      pca = pca_errors(Xtr, design(te, enc)) > np.percentile(pca_errors(Xtr, design(va, enc)), 98)
      print(f"{'':13s} «autoencoder|autoencoder»   PCA k=4")
      rb, rp = recall_by_type(alarm, y[te]), recall_by_type(pca, y[te])

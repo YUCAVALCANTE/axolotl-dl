@@ -217,10 +217,10 @@ O = oficina("mama", 16, "celula", L("Câncer de mama: MLP contra regressão log�
      stats = fit_scaler(X[tr])
      model = fit(Logistic(), transform(X[tr], stats), y[tr], epochs=40)
      p_test = proba(model, transform(X[te], stats))
-     for name, cut in (("0,5", 0.5), (f"{t:.3f}", t)):
+     for name, cut in (("0.500", 0.5), (f"{t:.3f}", t)):
          pred = p_test >= cut
-         print(f"«limiar|threshold» {name:>6s}   «sensibilidade|sensitivity» {recall(pred, y[te]):.1%}   «especificidade|specificity» {specificity(pred, y[te]):.1%}"
-               f"   «malignos que passaram|malignant cases missed» {int((~pred & (y[te] == 1)).sum())}")
+         print(f"«limiar|threshold» {name}   «sensibilidade|sensitivity» {recall(pred, y[te]):.1%}   «especificidade|specificity» {specificity(pred, y[te]):.1%}")
+         print(f"«  malignos que passaram|  malignant cases missed»: {int((~pred & (y[te] == 1)).sum())}")
      ''',
      [("_limiar()", L("O limiar deve ser a probabilidade do maligno de posição `need` na fila do maior para o menor (índice need − 1): assim exatamente `need` malignos ficam com p ≥ t.", "The threshold must be the probability of the malignant case at position `need` in the queue from largest to smallest (index need − 1): that way exactly `need` malignant cases have p ≥ t.")),
       ("_maior()", L("O limiar cumpre a sensibilidade, mas não é o maior possível: um limiar menor que o necessário marca benignos à toa.", "The threshold meets the sensitivity, but it is not the largest possible: a threshold lower than necessary flags benign cases for nothing.")),
