@@ -56,7 +56,7 @@ export function telaOficinas(C, raiz, rodape) {
       h('div', { class: 'bancada-placa' },
         h('p', { class: 'kicker' }, L('Nível avançado', 'Advanced level')),
         h('h1', { tabindex: '-1' }, L('A bancada do maçarico', 'The torch bench')),
-        h('p', {}, L(`Nas missões você entendeu a rede. Aqui você a constrói, em Python: ${C.oficinas.length} peças de vidro, do autograd ao mini-GPT, com a ResNet, os autoencoders e três casos reais no caminho.`, `In the missions you understood the network. Here you build it, in Python: ${C.oficinas.length} glass pieces, from autograd to a mini-GPT, with ResNet, autoencoders and three real cases along the way.`)),
+        h('p', {}, L(`Nas missões você entendeu a rede. Aqui você a constrói, em Python: ${C.oficinas.length} peças de vidro, do autograd ao mini-GPT e a três casos reais.`, `In the missions you understood the network. Here you build it, in Python: ${C.oficinas.length} glass pieces, from autograd to a mini-GPT and three real cases.`)),
         h('p', { class: 'conta-pecas' }, h('b', {}, L(`${n} de ${C.oficinas.length} peças prontas`, `${n} of ${C.oficinas.length} pieces finished`)), abertas < C.oficinas.length ? L(` · ${abertas} ${abertas === 1 ? 'aberta' : 'abertas'} para você`, ` · ${abertas} open for you`) : '')),
       vivo.el),
     h('div', { class: 'prateleiras' }, C.atos.map((a, i) => {

@@ -508,6 +508,14 @@ dialog hr { border: 0; height: 12px; }
 }
 @media (max-width: 380px) {
   .topo .marca { font-size: 1rem; }
+  /* em 320 px a marca não cabia entre o voltar e os três botões e passava por baixo do botão do idioma */
+  .topo-in { padding-inline: 10px; gap: 4px; }
+  .topo-acoes { gap: 4px; }
+  .topo .voltar-cf { min-width: 36px; }
+  .topo .conta-btn:not(.dentro) { padding: 0 10px; }
+  /* a placa da bancada fica sobre a cena: em telas estreitas ela sobe um pouco e a letra encolhe, para não cobrir o maçarico */
+  .bancada-cena .bancada-placa { top: 72px; }
+  .bancada-placa p { font-size: .94rem; line-height: 1.5; }
   .entrada h1 { font-size: 2rem; }
   .btn.grande { padding: 0 20px; font-size: 1rem; }
   .lab-campo select { min-width: 0; width: 100%; }
