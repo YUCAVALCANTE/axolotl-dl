@@ -20,7 +20,7 @@ _lv, _N = levels_of(tr), numeric(tr); _st = (_N.mean(axis=0), _N.std(axis=0))
 def design(idx): return np.concatenate([one_hot(data[c][idx], _lv[c]) for c in CATEGORICAL] + [(numeric(idx) - _st[0]) / _st[1]], axis=1)
 Xtr, Xva, Xte = design(tr), design(va), design(te)
 class Model:
-    """h = 0: regressão logística; h > 0: MLP com uma camada escondida"""
+    """«h = 0: regressão logística; h > 0: MLP com uma camada escondida|h = 0: logistic regression; h > 0: MLP with one hidden layer»"""
     def __init__(self, d, h=0, seed=0):
         r = np.random.default_rng(seed); self.h = h
         self.params = [param((d, h), rng=r), Tensor(np.zeros(h), True), param((h, 2), .05, r), Tensor(np.zeros(2), True)] if h else [param((d, 2), .01, r), Tensor(np.zeros(2), True)]
@@ -56,7 +56,7 @@ def _mais(a, b):
     return {k: a[k] + b[k] for k in a}
 
 
-O = oficina("churn", 16, "porta", L("Churn: one-hot, classes raras e limiar por custo", "Churn: one-hot, rare classes and a cost threshold"),
+O = oficina("churn", 16, "porta", L("Churn com regressão logística ponderada", "Churn with weighted logistic regression"),
   L("Prever quem vai cancelar numa operadora: codificar categorias, desconfiar da acurácia com 26% de positivos, pesar a perda e escolher o limiar pelo dinheiro, contra uma regra simples.", "Predicting who will cancel at a telecom: encode categories, distrust accuracy with 26% positives, weight the loss and choose the threshold by money, against a simple rule."),
   "teo", 75,
   L("O Téo foi parar num estágio de verão numa operadora de telefonia e internet. A gerente mostra a planilha de clientes (a base de exemplo **Telco Customer Churn**, que a IBM publica para ensino) e explica o plano: ligar para quem tem risco de cancelar e oferecer um desconto. \"Cada ligação com desconto custa R$ 100. Se o cliente fica, a empresa deixa de perder uns R$ 1.000. Mas só 3 em cada 10 aceitam. Para quem eu ligo?\"",
@@ -253,14 +253,14 @@ O = oficina("churn", 16, "porta", L("Churn: one-hot, classes raras e limiar por 
      print(f"«com ligação a R$ 250|with a $250 call»: R$ {money(d2(te), te, offer=250):,.0f}   «regra|rule» R$ {money(rule, te, offer=250):,.0f}   «ligações|calls» {d2(te).sum()}")
      ''',
      [("_forma()", L("`build_policy()` deve devolver uma função que, para uma lista de clientes, devolve um array booleano do mesmo tamanho.", "`build_policy()` must return a function that, for a list of customers, returns a boolean array of the same length.")),
-      ("_sem_teste()", L("A política usou rótulos do teste. Ela só pode olhar `y[tr]` e `y[va]`.", "The policy used test labels. It may only look at `y[tr]` and `y[va]`.")),
+      ("_sem_teste()", L("A política usou rótulos do teste, ao ser montada ou ao decidir. Ela só pode olhar `y[tr]` e `y[va]`.", "The policy used test labels, while being built or while deciding. It may only look at `y[tr]` and `y[va]`.")),
       ("money(decide(te), te) >= money(rule, te) + 500", L("A sua política não ganha da regra do contrato por pelo menos R$ 500 no teste. O limiar precisa sair do lucro na validação.", "Your policy does not beat the contract rule by at least $500 on the test. The threshold must come from profit on validation.")),
-      ("_caro()", L("Com a ligação a R$ 250, a política precisa ligar para menos gente e não dar prejuízo, enquanto a regra perde dinheiro.", "With the call at $250, the policy must call fewer people and not lose money, while the rule loses money.")),
+      ("_caro()", L("Com a ligação a R$ 250, a política precisa ligar para no máximo um terço das pessoas de antes e perder no máximo R$ 1.500 no teste (perto do limiar certo, cada ligação quase empata), enquanto a regra perde mais de R$ 10.000. Passe os custos adiante até a escolha do limiar.", "With the call at $250, the policy must call at most a third of the people it called before and lose at most $1,500 on the test (near the right threshold, each call almost breaks even), while the rule loses more than $10,000. Pass the costs along to the choice of threshold.")),
       ("_semente()", L("Com outra semente, a política perdeu para a regra do contrato. A margem varia com a semente, mas perder para a regra indica que o limiar não saiu do lucro.", "With another seed, the policy lost to the contract rule. The margin varies with the seed, but losing to the rule means the threshold did not come from profit."))],
      L("A mesma planilha, dois preços de ligação, duas políticas diferentes, e nenhum modelo novo. A R$ 250, ligar só compensa se p · 0,3 · 1.000 > 250, isto é, p acima de 0,83; quase ninguém chega lá, e a melhor política é praticamente não ligar, o que já é melhor que os R$ 23.800 de prejuízo da regra. É assim que churn funciona no trabalho: o modelo entrega probabilidades, o negócio entrega custos, e a política junta os dois. Repare também que a margem sobre a regra muda com a semente (de quase zero a mais de R$ 2.000 nas sementes que testamos): com 400 clientes na validação, o limiar escolhido balança. Por isso se repete o experimento antes de prometer um número. Duas ressalvas para o relatório: os 30% de aceite e os R$ 1.000 são suposições da gerente, e o lucro depende delas tanto quanto do modelo; e esta é uma base de exemplo, feita para ensino, que não representa os clientes de nenhuma operadora real.",
        "The same spreadsheet, two call prices, two different policies, and no new model. At $250, calling only pays off if p · 0.3 · 1,000 > 250, that is, p above 0.83; almost nobody gets there, and the best policy is practically not to call, which already beats the rule's $23,800 loss. That is how churn works at work: the model delivers probabilities, the business delivers costs, and the policy combines the two. Notice too that the margin over the rule changes with the seed (from almost zero to over $2,000 in the seeds we tried): with 400 customers in validation, the chosen threshold wobbles. That is why you repeat the experiment before promising a number. Two caveats for the report: the 30% acceptance and the $1,000 are the manager's assumptions, and the profit depends on them as much as on the model; and this is a sample dataset, made for teaching, that does not represent the customers of any real company."),
      [L("Treine com Xtr; escolha o limiar pelo lucro em Xva; devolva uma função que aplica o modelo e o limiar.", "Train on Xtr; choose the threshold by profit on Xva; return a function that applies the model and the threshold."), L("Os custos são parâmetros: o limiar muda com eles.", "The costs are parameters: the threshold changes with them."), L("lambda idx: proba(m, design(idx)) >= t", "lambda idx: proba(m, design(idx)) >= t")],
-     licao=[p("Junte tudo numa função que recebe os custos e devolve a decisão para qualquer lista de clientes. O que se cobra: não olhar o teste, ganhar da regra do contrato por pelo menos R$ 500 no teste, adaptar-se quando a ligação fica cara e não perder para a regra com outra semente.", "Put everything into a function that receives the costs and returns the decision for any list of customers. What is required: do not look at the test, beat the contract rule by at least $500 on the test, adapt when the call gets expensive and not lose to the rule with another seed.")],
+     licao=[p("Junte tudo numa função que recebe os custos e devolve a decisão para qualquer lista de clientes. O que se cobra: não olhar o teste, ganhar da regra do contrato por pelo menos R$ 500 no teste, adaptar-se quando a ligação fica cara (ligar para bem menos gente, sem prejuízo grande) e não perder para a regra com outra semente.", "Put everything into a function that receives the costs and returns the decision for any list of customers. What is required: do not look at the test, beat the contract rule by at least $500 on the test, adapt when the call gets expensive (call far fewer people, with no big loss) and not lose to the rule with another seed.")],
      dados=["churn"], pronto=_mais(PRONTO_D, _mais(PRONTO_M, L(" E `design(idx)`, que codifica qualquer lista de clientes.", " And `design(idx)`, which encodes any list of customers."))), sozinho=True, antes=BASE + PREPARO + TREINO + '''
 _y0 = y
 _toques = []
@@ -278,10 +278,10 @@ class _Vigia:
      def _sem_teste():
          global y
          y = _Vigia(); _toques.clear()
-         try: build_policy(seed=2)
+         try: build_policy(seed=2)(te)  # a vigia fica ligada também quando a política decide
          finally: y = _y0
          return not any(np.isin(a, te).any() for a in _toques if a.dtype.kind in "iu")
-     def _caro(): c = d2(te); return c.sum() < decide(te).sum() and money(c, te, offer=250) >= 0 > money(rule, te, offer=250)
+     def _caro(): c = d2(te); return c.sum() <= decide(te).sum() / 3 and money(c, te, offer=250) >= -1500 and money(rule, te, offer=250) < -10000
      def _semente():
          try: d = build_policy(seed=1)
          except TypeError: d = build_policy()

@@ -34,7 +34,7 @@ def fit(model, X, y, epochs=60, lr=0.01, seed=0):
             j = o[i:i + 32]; l = cross_entropy(model(X[j]), y[j]); opt.zero_grad(); l.backward(); opt.step()
     return model
 def proba(model, X):
-    """P(maligno) para cada exame"""
+    """«P(maligno) para cada exame|P(malignant) for each exam»"""
     with no_grad(): return model(X).softmax().data[:, 1]
 def recall(pred, y): return float((pred & (y == 1)).sum() / max(1, (y == 1).sum()))
 def specificity(pred, y): return float((~pred & (y == 0)).sum() / max(1, (y == 0).sum()))
@@ -308,7 +308,6 @@ def proba(model, A):
      prova='''
      def _cobre():
          _vistos.clear(); evaluate(lambda i: Logistic(seed=i), k=4, seed=3)
-         Z = transform  # as linhas medidas: as maiores chamadas de proba em cada dobra são as dobras de fora
          return len(_vistos) == 8 and sum(len(v) for v in _vistos[1::2]) == len(y)
      def _sem_vazar():
          _log.clear(); evaluate(lambda i: Logistic(seed=i), k=4, seed=5)

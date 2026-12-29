@@ -4,7 +4,7 @@ gerados ficam no repositório e cada oficina baixa o seu só quando abre.
 
   python3 ferramentas/preparar_dados.py /pasta/com/os/arquivos/baixados
 
-Fontes e licenças (também no README e na aba "Para ir além" de cada oficina):
+Fontes e licenças (também no README, em conteudo/oficinas/LICENCAS-DADOS.txt e na aba "Para ir além" de cada oficina):
   fashion.txt  Fashion-MNIST, Zalando Research, MIT. github.com/zalandoresearch/fashion-mnist (t10k, o conjunto de teste)
   mama.txt     Breast Cancer Wisconsin (Diagnostic), Wolberg, Street e Mangasarian, UCI, CC BY 4.0
                (cópia distribuída pelo scikit-learn: sklearn/datasets/data/breast_cancer.csv)
@@ -20,7 +20,11 @@ import numpy as np
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "conteudo" / "oficinas"
-SHA = {"kddcup.data_10_percent.gz": "8045aca0d84e70e622d1148d7df782496f6333bf6eb979a1b0837c42a9fd9561"}
+SHA = {"kddcup.data_10_percent.gz": "8045aca0d84e70e622d1148d7df782496f6333bf6eb979a1b0837c42a9fd9561",
+       "t10k-images-idx3-ubyte.gz": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073",   # MD5 bef4ecab..., o publicado pela Zalando
+       "t10k-labels-idx1-ubyte.gz": "67da17c76eaffca5446c3361aaab5c3cd6d1c2608764d35dfb1850b086bf8dd5",   # MD5 bb300cfd..., o publicado pela Zalando
+       "breast_cancer.csv": "fed3eb72d0575ef6192293f5093c6e801b1476b577d0386bf4455504522172ed",
+       "Telco-Customer-Churn.csv": "16320c9c1ec72448db59aa0a26a0b95401046bef5d02fd3aeb906448e3055e91"}
 FONTES = {
     "t10k-images-idx3-ubyte.gz": "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/t10k-images-idx3-ubyte.gz",
     "t10k-labels-idx1-ubyte.gz": "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/t10k-labels-idx1-ubyte.gz",
