@@ -58,4 +58,5 @@ jobs:
           node testes/bancada.mjs http://localhost:8765/
           LINGUA=en OFICINAS=shape,quebrado,gpt node testes/bancada.mjs http://localhost:8765/
           node testes/conta.mjs http://localhost:8765/
+          node testes/nuvem.mjs http://localhost:8765/
           node testes/acessibilidade.mjs http://localhost:8765/
