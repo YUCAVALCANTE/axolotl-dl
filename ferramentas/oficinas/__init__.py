@@ -2,7 +2,7 @@
 from importlib import import_module
 
 NOMES = ["shape", "entropia", "autograd", "otimizadores", "mlp", "pytorch", "quebrado", "cnn", "rnn", "atencao", "gpt", "difusao", "quantizar", "projeto",
-         "arquiteturas", "transferencia", "autoencoder", "autoencoder2", "mama", "churn"]
+         "arquiteturas", "transferencia", "autoencoder", "autoencoder2", "mama", "churn", "intrusao"]
 
 
 def todas():
