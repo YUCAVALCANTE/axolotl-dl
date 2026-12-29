@@ -1,7 +1,7 @@
 name: Testes
 
 # Roda a cada envio e a cada pull request: confere se os arquivos gerados estão em dia com o conteúdo, a sintaxe do
-# JavaScript, as respostas das 14 oficinas de código em Python e testa o jogo no Chromium: joga as 34 missões (os laboratórios treinam a rede de verdade), as
+# JavaScript, as respostas das 21 oficinas de código em Python e testa o jogo no Chromium: joga as 34 missões (os laboratórios treinam a rede de verdade), as
 # oficinas (com o Python rodando no navegador), o projeto final e o certificado, a conta com o Supabase simulado e a auditoria de acessibilidade (axe, WCAG 2.2 AA) em todas as telas, no computador, no iPhone e em 320 px.
 on:
   push:

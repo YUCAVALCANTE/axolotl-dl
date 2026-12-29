@@ -143,7 +143,7 @@ def frasco(k, cor):
 for nome, cor in (("ciano", CIANO), ("uv", "#a58bff"), ("rosa", ROSA), ("ambar", AMBAR)):
     k = "fr" + nome[:3]
     foto(f"frasco-{nome}", svg("-52 -66 104 124", 104, 124, defs(k) + frasco(k, cor)), 104, 124, 2)
-# ---------- a bancada do maçarico (nível avançado): a cena e as 14 peças, em três estados ----------
+# ---------- a bancada do maçarico (nível avançado): a cena e as 21 peças, em três estados ----------
 from oficina import PECAS, pecas, cena_macarico
 (IMG / "pecas").mkdir(exist_ok=True)
 foto("macarico", cena_macarico("mq"), 1240, 520, 1, False, 82)

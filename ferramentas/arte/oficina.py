@@ -1,4 +1,4 @@
-"""A bancada do maçarico (nível avançado): a cena e as 14 peças de vidro, cada uma em três estados:
+"""A bancada do maçarico (nível avançado): a cena e as 21 peças de vidro, cada uma em três estados:
 fria (vidro incolor, ainda sem trabalho), brasa (recém-saída do fogo, pela metade) e acesa (pronta, reagindo à luz negra)."""
 import math, random
 from vidro import *
@@ -6,7 +6,9 @@ from vidro import *
 BRASA, QUENTE = "#ff9a3c", "#ffe2a0"
 UVC = "#a58bff"
 PECAS = {"prisma": CIANO, "gota": CIANO, "corrente": UVC, "pesos": UVC, "camadas": UVC, "ponte": UVC, "rachada": UVC, "lente": ROSA,
-         "espiral": ROSA, "olhar": ROSA, "letras": AMBAR, "nevoa": AMBAR, "molde": AMBAR, "cofre": AMBAR}
+         "espiral": ROSA, "olhar": ROSA, "letras": AMBAR, "nevoa": AMBAR, "molde": AMBAR, "cofre": AMBAR,
+         # a segunda fornada: arquiteturas e transfer learning (ato 3), autoencoders e os três casos reais (ato 4)
+         "coluna": ROSA, "enxerto": ROSA, "ampulheta": AMBAR, "filtro": AMBAR, "celula": AMBAR, "porta": AMBAR, "sentinela": AMBAR}
 
 
 def pecas(k, nome, estado):
@@ -79,6 +81,47 @@ def pecas(k, nome, estado):
     elif nome == "cofre":
         s = vd("M-54,-46 C-54,-52 -50,-56 -44,-56 H44 C50,-56 54,-52 54,-46 V50 C54,56 50,60 44,60 H-44 C-50,60 -54,56 -54,50Z", esp=5) + vd("M-38,-40 H38 V44 H-38Z", luz(lambda c: f'<circle cx="0" cy="2" r="20" fill="none" stroke="{c}" stroke-width="5"/>' + bola(0, 2, 6)(c) + linha("M0,-6 V-26 M0,10 V30 M-8,2 H-28 M8,2 H28", 3.4)(c)), 3)
         s += tubo("M-40,60 V68 M40,60 V68", 9, False) + brilho("M-46,10 V-42 C-46,-46 -44,-48 -40,-48 H-18", 3) + bolhas([(46, 40, 1.8), (46, -30, 1.4)])
+    elif nome == "coluna":
+        # ResNet: três blocos 3 x 3 empilhados e o atalho de vidro que pula por fora e soma no topo
+        bloco = lambda y: vd(f"M-44,{y} H20 V{y+30} H-44Z", luz(lambda c: "".join(f'<rect x="{-38+i*20}" y="{y+5+j*7}" width="13" height="5" rx="1.5" fill="{c}" fill-opacity="{(.95, .45, .75)[(i+j) % 3]}"/>' for i in range(3) for j in range(3))), 3)
+        s = vd("M-54,60 H30 V70 H-54Z", esp=2) + bloco(26) + bloco(-10) + bloco(-46) + tubo("M20,44 C58,40 58,-46 20,-52", 8)
+        s += luz(lambda c: f'<circle cx="-12" cy="-62" r="9" fill="none" stroke="{c}" stroke-width="3"/>' + linha("M-12,-67 V-57 M-17,-62 H-7", 2.6)(c)) + tubo("M-12,-46 V-53", 5, False) + brilho("M-40,52 V32", 2.4) + brilho("M-40,-16 V-4", 2.2) + bolhas([(44, 0, 1.8), (38, 30, 1.4)])
+    elif nome == "enxerto":
+        # transfer learning: o tronco congelado (sem luz) e o galho novo enxertado, que acende
+        s = base + tubo("M-6,58 C-8,30 -2,8 -10,-18 C-14,-34 -24,-44 -36,-52", 12, False) + tubo("M-10,-18 C-24,-26 -46,-22 -58,-30", 7, False)
+        s += vd("M-14,-10 C-14,-16 2,-16 2,-10 V-2 C2,4 -14,4 -14,-2Z", luz(bola(-6, -6, 4)), 2.4)
+        s += tubo("M-4,-6 C14,-14 28,-30 34,-52", 8) + vd("M34,-52 C24,-62 30,-76 44,-72 C54,-68 54,-54 34,-52Z", luz(lambda c: f'<path d="M36,-55 C38,-62 42,-66 46,-68" fill="none" stroke="{c}" stroke-width="3" stroke-linecap="round"/>' + bola(42, -62, 4)(c)), 2.6)
+        s += vd("M18,-30 C10,-40 18,-50 28,-44 C34,-40 30,-30 18,-30Z", luz(bola(24, -38, 3)), 2) + brilho("M-14,40 C-16,20 -12,4 -16,-12", 2.6) + bolhas([(-30, 30, 1.8), (20, 10, 1.4)])
+    elif nome == "ampulheta":
+        # autoencoder: muitos pontos em cima, um fio no gargalo, a imagem refeita embaixo
+        r = random.Random(7)
+        cima = "".join(f'<circle cx="{r.uniform(-30, 30):.1f}" cy="{r.uniform(-54, -30):.1f}" r="2.3" fill="@" fill-opacity="{r.uniform(.5, .95):.2f}"/>' for _ in range(26))
+        baixo = "".join(f'<rect x="{-28+i*12}" y="{30+j*9}" width="9" height="6" rx="1.6" fill="@" fill-opacity="{(.95, .55, .8, .4, .9)[(i*2+j) % 5]}"/>' for i in range(5) for j in range(3))
+        s = vd("M-50,-70 H50 V-64 H-50Z", esp=2) + vd("M-50,64 H50 V70 H-50Z", esp=2)
+        s += vd("M-40,-64 C-40,-30 -6,-14 -6,0 C-6,14 -40,30 -40,64 H40 C40,30 6,14 6,0 C6,-14 40,-30 40,-64Z", luz(lambda c: cima.replace("@", c) + linha("M0,-24 V22", 2.4)(c) + baixo.replace("@", c)), 4)
+        s += brilho("M-32,-56 C-30,-36 -16,-24 -10,-14", 3) + brilho("M-32,56 C-30,42 -22,30 -14,22", 2.6)
+    elif nome == "filtro":
+        # denoising: ruído espalhado entra pelo funil, sai uma onda limpa
+        r = random.Random(11)
+        ruido = "".join(f'<circle cx="{r.uniform(-40, 40):.1f}" cy="{r.uniform(-62, -36):.1f}" r="{r.uniform(1.4, 3):.1f}" fill="@" fill-opacity="{r.uniform(.35, .9):.2f}"/>' for _ in range(30))
+        s = vd("M-56,-68 H56 L10,-12 V18 H-10 V-12Z", luz(lambda c: ruido.replace("@", c)), 4) + vd("M-56,-68 H56 V-62 H-56Z", esp=2)
+        s += vd("M-54,30 H54 V62 H-54Z", luz(lambda c: f'<path d="M-46,48 C-34,30 -22,30 -12,46 S10,62 20,46 S40,32 46,42" fill="none" stroke="{c}" stroke-width="3.6" stroke-linecap="round"/>'), 3)
+        s += tubo("M0,18 V30", 6) + brilho("M-44,-60 L-6,-16", 3) + bolhas([(-40, 56, 1.6), (44, 36, 1.4)])
+    elif nome == "celula":
+        # câncer de mama: a lâmina com uma célula; o núcleo irregular é o que se mede
+        s = vd("M-66,44 H66 V58 H-66Z", esp=2) + vd("M-50,4 a50,40 0 1,0 100,0 a50,40 0 1,0 -100,0Z", luz(lambda c: f'<path d="M-14,-8 C-6,-22 16,-18 20,-6 C26,6 14,22 0,18 C-12,16 -24,4 -14,-8Z" fill="{c}" fill-opacity=".9"/>' + linha("M-38,-6 C-30,-24 -10,-30 6,-28", 2)(c).replace("<path", '<path opacity=".55"') + bola(28, -18, 2.6)(c) + bola(-30, 18, 2)(c)), 4)
+        s += vd("M-10,-62 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0Z", esp=2) + tubo("M-2,-54 V-42", 5, False) + brilho("M-42,-8 C-36,-22 -22,-32 -6,-34", 3) + bolhas([(34, 20, 1.8), (-22, 28, 1.4)])
+    elif nome == "porta":
+        # churn: a porta entreaberta de vidro, com a luz de quem está saindo
+        s = vd("M-48,62 V-58 C-48,-64 -44,-68 -38,-68 H38 C44,-68 48,-64 48,-58 V62 H38 V-56 H-38 V62Z", esp=3.4)
+        s += vd("M-38,-56 H38 V62 H-38Z", luz(lambda c: f'<path d="M-38,-56 H8 L-4,62 H-38Z" fill="{c}" fill-opacity=".28"/>' + linha("M-24,40 L-10,40 M-12,34 L-4,40 L-12,46", 3)(c)), 2)
+        s += vd("M8,-56 L34,-62 V68 L-4,62Z", luz(bola(20, 6, 3.4)), 3) + vd("M-62,62 H62 V70 H-62Z", esp=2) + brilho("M14,-40 L10,40", 2.6)
+    elif nome == "sentinela":
+        # detecção de intrusão: a torre de vigia que só conhece o normal e acende quando algo foge dele
+        s = vd("M-26,58 L-14,-30 H14 L26,58Z", luz(lambda c: linha("M-16,30 H16 M-12,4 H12", 2.4)(c).replace("<path", '<path opacity=".6"')), 3.4) + vd("M-62,58 H62 V68 H-62Z", esp=2)
+        s += vd("M-20,-56 H20 V-30 H-20Z", luz(lambda c: bola(0, -43, 7)(c)), 3) + vd("M-24,-62 H24 L18,-74 H-18Z", esp=2.4)
+        s += luz(lambda c: f'<path d="M7,-46 L70,-64 V-24Z" fill="{c}" fill-opacity=".22"/>' + linha("M7,-43 L70,-44", 1.6)(c).replace("<path", '<path opacity=".7"'))
+        s += luz(lambda c: bola(-54, 40, 3)(c) + bola(-44, 22, 2.2)(c) + bola(52, 30, 4.6)(BRASA if estado == "acesa" else c)) + brilho("M-18,46 L-8,-22", 2.8)
     return s
 
 

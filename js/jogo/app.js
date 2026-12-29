@@ -136,7 +136,7 @@ function entradaOficina() {
   return h('section', { class: 'porta-oficina', 'aria-labelledby': 'of-t' },
     h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/macarico-cel.webp', width: 780, height: 1130 }), h('img', { src: 'img/macarico.webp', alt: '', width: 1240, height: 520, loading: 'lazy' })),
     h('div', { class: 'porta-tx' }, h('p', { class: 'kicker' }, L('Nível avançado', 'Advanced level')), h('h2', { id: 'of-t' }, L('A bancada do maçarico', 'The torch bench')),
-      h('p', {}, L('14 oficinas de código em Python, no navegador: você escreve o autograd, a CNN, a atenção, um mini-GPT, a difusão e a LoRA, e treina cada um.', '14 Python code workshops, in the browser: you write autograd, the CNN, attention, a mini-GPT, diffusion and LoRA, and train each one.')),
+      h('p', {}, L(`${C.oficinas.length} oficinas de código em Python, no navegador: você escreve o autograd, a CNN, a ResNet, autoencoders, a atenção, um mini-GPT, a difusão e a LoRA, treina cada um e resolve três casos com dados reais.`, `${C.oficinas.length} Python code workshops, in the browser: you write autograd, the CNN, ResNet, autoencoders, attention, a mini-GPT, diffusion and LoRA, train each one and solve three cases with real data.`)),
       h('p', { class: 'conta-pecas' }, h('b', {}, L(`${n} de ${C.oficinas.length} peças prontas`, `${n} of ${C.oficinas.length} pieces finished`)), abertas.length ? L(` · ${abertas.length} ${abertas.length === 1 ? 'aberta' : 'abertas'} para você`, ` · ${abertas.length} open for you`) : L(` · A primeira abre quando você concluir o mundo ${primeira.mundo}`, ` · The first opens when you finish world ${primeira.mundo}`)),
       h('div', { class: 'porta-acoes' }, prox && n + abertas.length ? h('a', { class: 'btn ouro', href: `#/oficina/${prox.id}` }, tx(prox.titulo)) : null, h('a', { class: 'btn couro', href: '#/oficina' }, L('Ver a bancada', 'See the bench')))));
 }
@@ -376,7 +376,7 @@ async function iniciar() {
   aplicarAjustes();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', aplicarAjustes);
   try {
-    const oficinas = fetch('conteudo/oficinas/indice.json?v=1').then(x => (x.ok ? x.json() : []));
+    const oficinas = fetch('conteudo/oficinas/indice.json?v=2').then(x => (x.ok ? x.json() : []));
     oficinas.catch(() => {});
     const r = await fetch('conteudo/jogo.json?v=2');
     C = await r.json();

@@ -35,10 +35,14 @@ export const AVANCADAS = [
     medir: (C, st) => [Math.min(1, pecas(C, st).length), 1] },
   { id: 'mao-livre', icone: 'pena', nome: { pt: 'Mão livre', en: 'Freehand' }, desc: { pt: 'Escrever 5 funções finais sem ver a solução.', en: 'Write 5 final functions without seeing the solution.' },
     medir: (C, st) => [Math.min(5, C.oficinas.filter(o => { const u = st.avancado?.[o.id]?.etapas?.[o.etapas - 1]; return u && !u.demo; }).length), 5] },
-  { id: 'avancado', icone: 'coroa', nome: { pt: 'Nível avançado', en: 'Advanced level' }, desc: { pt: 'Terminar as 14 peças da bancada.', en: 'Finish all 14 pieces on the bench.' },
-    medir: (C, st) => [pecas(C, st).length, C.oficinas.length] },
+  { id: 'avancado', icone: 'coroa', nome: { pt: 'Nível avançado', en: 'Advanced level' }, desc: { pt: 'Terminar as 14 peças da primeira fornada da bancada.', en: 'Finish the 14 pieces of the bench\'s first batch.' },
+    medir: (C, st) => [pecas(C, st, o => !SEGUNDA.has(o.id)).length, C.oficinas.filter(o => !SEGUNDA.has(o.id)).length] },
+  { id: 'segunda-fornada', icone: 'escudo', nome: { pt: 'Segunda fornada', en: 'Second batch' }, desc: { pt: 'Terminar as 7 peças novas: arquiteturas, transfer learning, autoencoders e os três casos reais.', en: 'Finish the 7 new pieces: architectures, transfer learning, autoencoders and the three real cases.' },
+    medir: (C, st) => [pecas(C, st, o => SEGUNDA.has(o.id)).length, C.oficinas.filter(o => SEGUNDA.has(o.id)).length] },
 ];
-const pecas = (C, st) => C.oficinas.filter(o => st.avancado?.[o.id]?.concluida);
+// as peças que chegaram depois: a conta "Nível avançado" continua medindo as 14 primeiras, para ninguém perder o que já ganhou
+const SEGUNDA = new Set(['arquiteturas', 'transferencia', 'autoencoder', 'autoencoder2', 'mama', 'churn', 'intrusao']);
+const pecas = (C, st, filtro = () => true) => C.oficinas.filter(o => filtro(o) && st.avancado?.[o.id]?.concluida);
 export const contasAvancadas = (C, st) => AVANCADAS.map(c => { const [a, b] = c.medir(C, st); return { ...c, a, b, ganha: b > 0 && a >= b }; });
 
 export function calcularConquistas(C, st) {

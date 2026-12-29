@@ -48,7 +48,7 @@ const ir = async (p, h) => { await p.goto(`${BASE}?lang=${LG}#/`); await p.goto(
   ok(await p.locator('.selos').first().locator('li').count() === 10, 'as 10 contas de antes continuam no mesmo fio');
   ok(await p.locator('.selos').first().locator('li.ganho').count() >= 6, 'concluído antes: as contas ganhas continuam ganhas');
   await ir(p, '#/oficina');
-  ok(await p.locator('.peca a').count() === OFICINAS.length, 'quem concluiu o curso tem as 14 peças abertas');
+  ok(await p.locator('.peca a').count() === OFICINAS.length, `quem concluiu o curso tem as ${OFICINAS.length} peças abertas`);
   const st = await ler(p);
   ok(Object.keys(st.missoes).length === 35 && st.missoes['projeto-final'].nota === 95, 'abrir a bancada não mexe nas missões nem no projeto');
   await p.context().close();

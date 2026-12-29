@@ -252,7 +252,7 @@ pagina = f'''<!doctype html>
       <dl class="frascos revela">
         <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-ciano.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("Para quem é", "Who it is for"), "dt")}{T(S["sobre"]["publico"], "dd")}</div>
         <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-uv.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("Lugar na coleção", "Place in the collection"), "dt")}{T(S["sobre"]["lugar"], "dd")}</div>
-        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-rosa.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("No jogo", "In the game"), "dt")}{T(L(f"{n_mundos} mundos, 34 missões, um laboratório em que a rede treina de verdade, 14 oficinas de código e certificado. Nº {S['num']:02d} da coleção.", f"{n_mundos} worlds, 34 missions, a lab where the network really trains, 14 code workshops and a certificate. No. {S['num']:02d} in the collection."), "dd")}</div>
+        <div><span class="frasco" aria-hidden="true"><img src="../img/frasco-rosa.webp" alt="" width="104" height="124" loading="lazy"></span>{T(L("No jogo", "In the game"), "dt")}{T(L(f"{n_mundos} mundos, 34 missões, um laboratório em que a rede treina de verdade, {len(OFICINAS)} oficinas de código e certificado. Nº {S['num']:02d} da coleção.", f"{n_mundos} worlds, 34 missions, a lab where the network really trains, {len(OFICINAS)} code workshops and a certificate. No. {S['num']:02d} in the collection."), "dd")}</div>
       </dl>
     </div>
   </section>

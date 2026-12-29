@@ -20,8 +20,8 @@
    "en": "Free deep learning course, from neuron to transformer · Axolotl.dl"
   },
   "desc": {
-   "pt": "Curso grátis de deep learning e redes neurais, jogando: 17 mundos e 14 oficinas de código em Python, com tensores, backpropagation, otimização, CNN, RNN, embeddings, atenção, transformers e modelos generativos. Em português e inglês.",
-   "en": "Free deep learning and neural networks course, played as a game: 17 worlds and 14 Python code workshops, with tensors, backpropagation, optimisation, CNNs, RNNs, embeddings, attention, transformers and generative models. In Portuguese and English."
+   "pt": "Curso grátis de deep learning e redes neurais, jogando: 17 mundos e 21 oficinas de código em Python, com tensores, backpropagation, otimização, CNN, RNN, embeddings, atenção, transformers, autoencoders e modelos generativos. Em português e inglês.",
+   "en": "Free deep learning and neural networks course, played as a game: 17 worlds and 21 Python code workshops, with tensors, backpropagation, optimisation, CNNs, RNNs, embeddings, attention, transformers, autoencoders and generative models. In Portuguese and English."
   },
   "ensina": [
    "deep learning",
@@ -31,7 +31,8 @@
    "atenção e transformers",
    "embeddings",
    "regularização",
-   "modelos generativos"
+   "modelos generativos",
+   "autoencoders"
   ]
  },
  "hero": {
@@ -727,8 +728,8 @@
    "en": "The torch bench"
   },
   "texto": {
-   "pt": "Quem termina um mundo ganha uma peça de vidro para construir em código. São 14 oficinas de Python no próprio navegador, com 73 etapas ao todo. Cada uma começa com apoio e termina com uma função que você escreve sem ajuda, conferida por testes que olham o comportamento. A bancada é um extra: o certificado não depende dela.",
-   "en": "When you finish a world you get a glass piece to build in code. There are 14 Python workshops right in the browser, 73 stages in all. Each one starts with support and ends with a function you write unaided, checked by tests that look at behaviour. The bench is an extra: the certificate does not depend on it."
+   "pt": "Quem termina um mundo ganha uma peça de vidro para construir em código. São 21 oficinas de Python no próprio navegador, com 111 etapas ao todo. Cada uma começa com apoio e termina com uma função que você escreve sem ajuda, conferida por testes que olham o comportamento. A bancada é um extra: o certificado não depende dela.",
+   "en": "When you finish a world you get a glass piece to build in code. There are 21 Python workshops right in the browser, 111 stages in all. Each one starts with support and ends with a function you write unaided, checked by tests that look at behaviour. The bench is an extra: the certificate does not depend on it."
   }
  }
 }

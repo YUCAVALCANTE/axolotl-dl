@@ -18,7 +18,7 @@ Deep learning do zero, em português e inglês, sem instalar nada e sem conta.
 - **6 tipos de exercício**: escolha, várias certas, classificar, ordenar, conta e **laboratório**. No laboratório a pessoa muda camadas, neurônios, ativação, taxa de aprendizado, otimizador, dropout ou parada antecipada, e uma rede neural de verdade treina na tela (`js/jogo/rede.js`, JavaScript puro, sem bibliotecas), com o mapa de decisão e as curvas de perda de treino e de validação.
 - **Ajuda em degraus**: duas dicas e depois "Ver o raciocínio" (a etapa conta como demonstração e rende metade do XP).
 - **Certeza antes de responder** na primeira etapa de cada missão, revisão espaçada (Leitner), "Já sei um pouco" por ato, sequência de dias, meta semanal, níveis de Larva a Mestre do Synapse e contas de vidro como selos.
-- **Nível avançado, a bancada do maçarico**: 14 oficinas de código em Python que rodam no navegador (Pyodide + NumPy), com 73 etapas, 55 delas de código. A pessoa escreve entropia cruzada estável, um autograd, SGD com momento, Adam e AdamW, uma MLP, convolução, RNN e GRU, atenção com máscara e cache, um mini-GPT com tokenizador BPE, um modelo de difusão, quantização, poda e LoRA, conserta treinos quebrados e executa o projeto final. Cada oficina abre quando o mundo dela é concluído e termina com uma função em branco. É um extra: fica num campo à parte (`avancado`) e não muda missões, projeto nem certificado. As 34 missões + 14 oficinas de código formam o curso inteiro.
+- **Nível avançado, a bancada do maçarico**: 21 oficinas de código em Python que rodam no navegador (Pyodide + NumPy), com 111 etapas, 85 delas de código. A pessoa escreve entropia cruzada estável, um autograd, SGD com momento, Adam e AdamW, uma MLP, convolução, RNN e GRU, atenção com máscara e cache, um mini-GPT com tokenizador BPE, um modelo de difusão, quantização, poda e LoRA, conta os parâmetros e as operações da AlexNet, da VGG e da ResNet, faz data augmentation e transfer learning, autoencoders subcompletos, esparsos, denoising, contrativos e empilhados, e três casos reais (câncer de mama, churn e detecção de intrusão), conserta treinos quebrados e executa o projeto final. Cada oficina abre quando o mundo dela é concluído e termina com uma função em branco. É um extra: fica num campo à parte (`avancado`) e não muda missões, projeto nem certificado. As 34 missões + 14 oficinas de código formam o curso inteiro.
 - **Caderno de PyTorch** para o Colab (`cadernos/do-numpy-ao-pytorch.ipynb`), ligado à oficina "Do NumPy ao PyTorch".
 - **Projeto final**: "Duas redes, uma comparação honesta", relatório com 7 decisões e nota mínima 70.
 - **Certificado com código** (sigla AXL), conferido pelo banco no servidor; conta opcional com Google, GitHub ou Microsoft.
@@ -41,9 +41,9 @@ npm install --no-save playwright@1.66.0 axe-core@4
 mkdir -p code-fauna/js && printf '// vazio\n' > code-fauna/js/medicao.js
 python3 -m http.server 8765 &
 node testes/laboratorio.mjs                           # os 6 laboratórios: inicial falha, solução cumpre
-pip install numpy==2.0.2 && python3 testes/oficinas.py   # as 14 oficinas: soluções passam, enganos e esboços não, cada treino em até 3 s
+pip install numpy==2.0.2 && python3 testes/oficinas.py   # as 21 oficinas: soluções passam, enganos e esboços não, cada treino em até 3 s
 node testes/jogo.mjs http://localhost:8765/          # joga as 34 missões, projeto, certificado, revisão, inglês e celular
-node testes/bancada.mjs http://localhost:8765/       # joga as 14 oficinas com o Python no navegador (baixa o Pyodide do jsDelivr)
+node testes/bancada.mjs http://localhost:8765/       # joga as 21 oficinas com o Python no navegador (baixa o Pyodide do jsDelivr)
 node testes/conta.mjs http://localhost:8765/         # conta opcional com o Supabase simulado
 node testes/acessibilidade.mjs http://localhost:8765/ # axe WCAG 2.2 AA em todas as telas, 3 larguras
 ```
@@ -55,3 +55,11 @@ O CI (`.github/workflows/testes.yml`, check `conteudo`) roda tudo isso e confere
 Código sob AGPL-3.0 (`LICENSE`); conteúdo educacional e arte sob CC BY-NC-SA 4.0 (`LICENSE-CONTEUDO`). Fontes sob SIL OFL 1.1 (`fontes/OFL.txt`); supabase-js sob MIT (`js/vendor/LICENSE-supabase-js.txt`). Nome e logo seguem a política de marca da Code Fauna.
 
 As oficinas usam o [Pyodide](https://pyodide.org) 0.27.2 (MPL 2.0) e o NumPy (BSD), baixados do jsDelivr só quando a pessoa abre uma oficina de código. As imagens de dígitos (`conteudo/oficinas/digitos.txt`) vêm do conjunto [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80), de E. Alpaydin e C. Kaynak (UCI Machine Learning Repository), sob CC BY 4.0.
+
+As oficinas do nível avançado mais novas trazem, cada uma, uma amostra pequena de uma base pública, baixada só quando a oficina abre e gerada por `ferramentas/preparar_dados.py`, que confere a soma de verificação de cada arquivo de origem:
+
+- `fashion.txt`: 500 imagens (50 por classe) do conjunto de teste do [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist), da Zalando Research, reduzidas para 14 × 14; licença MIT.
+- `mama.txt`: os 569 exames do [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17), de W. Wolberg, W. Street e O. Mangasarian (UCI Machine Learning Repository); CC BY 4.0.
+- `churn.txt`: 2.000 dos 7.043 clientes do [Telco Customer Churn](https://github.com/IBM/telco-customer-churn-on-icp4d), base de exemplo da IBM; Apache-2.0.
+- `kdd.txt`: 1.140 conexões, sorteadas por tipo, do arquivo de 10% do [KDD Cup 1999](https://archive.ics.uci.edu/dataset/130), de S. Stolfo e colegas (UCI Machine Learning Repository); CC BY 4.0. A cópia foi conferida pela soma SHA-256 que o scikit-learn publica para o mesmo arquivo.
+- `pretreino.txt`: pesos de uma rede convolucional pequena treinada pelo próprio script com os dígitos acima (0 a 4), para a oficina de transfer learning.
