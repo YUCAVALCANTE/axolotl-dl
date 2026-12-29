@@ -94,7 +94,7 @@ O = oficina("autoencoder2", 15, "filtro", L("Autoencoder denoising, contrativo e
          return model
 
      def sensitivity(model, X, eps=0.01, seed=0):
-         """«quanto o código anda quando cada imagem é empurrada eps numa direção aleatória|how far the code moves when each image is nudged eps in a random direction»"""
+         """«quanto o código anda quando cada dígito é empurrado eps numa direção aleatória|how far the code moves when each digit is nudged eps in a random direction»"""
          d = np.random.default_rng(seed).normal(size=X.shape)
          d = eps * d / np.linalg.norm(d, axis=1, keepdims=True)
          with no_grad():

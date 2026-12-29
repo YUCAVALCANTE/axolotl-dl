@@ -103,7 +103,7 @@ O = oficina("arquiteturas", 9, "coluna", L("AlexNet, VGG e ResNet: contar, compa
          return total
 
      for name, spec in (("AlexNet", ALEXNET), ("VGG-16", VGG16)):
-         print(f"{name:8s} {macs(spec) / 1e9:6.2f} «bilhões de MACs por imagem|billion MACs per image»")
+         print(f"{name:8s} {macs(spec) / 1e9:6.2f} «bilhões de MACs por foto de entrada|billion MACs per input photo»")
      print(f"VGG-16 / AlexNet: {macs(VGG16) / macs(ALEXNET):.0f}x «mais conta|more computing»")
      ''',
      [("out_side(224, 11, 4, 2) == 55 and out_side(55, 3, 2, 0) == 27 and out_side(8, 3, 1, 1) == 8", L("O lado da saída é ⌊(n + 2 · borda − k) / passo⌋ + 1, com divisão inteira (`//`).", "The output side is ⌊(n + 2 · pad − k) / stride⌋ + 1, with integer division (`//`).")),

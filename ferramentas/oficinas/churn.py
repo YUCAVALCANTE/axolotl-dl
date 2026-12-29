@@ -56,7 +56,7 @@ def _mais(a, b):
     return {k: a[k] + b[k] for k in a}
 
 
-O = oficina("churn", 16, "porta", L("Churn: one-hot, desbalanceamento e limiar por custo", "Churn: one-hot, imbalance and a cost-based threshold"),
+O = oficina("churn", 16, "porta", L("Churn: one-hot, classes raras e limiar por custo", "Churn: one-hot, rare classes and a cost threshold"),
   L("Prever quem vai cancelar numa operadora: codificar categorias, desconfiar da acurácia com 26% de positivos, pesar a perda e escolher o limiar pelo dinheiro, contra uma regra simples.", "Predicting who will cancel at a telecom: encode categories, distrust accuracy with 26% positives, weight the loss and choose the threshold by money, against a simple rule."),
   "teo", 75,
   L("O Téo foi parar num estágio de verão numa operadora de telefonia e internet. A gerente mostra a planilha de clientes (a base de exemplo **Telco Customer Churn**, que a IBM publica para ensino) e explica o plano: ligar para quem tem risco de cancelar e oferecer um desconto. \"Cada ligação com desconto custa R$ 100. Se o cliente fica, a empresa deixa de perder uns R$ 1.000. Mas só 3 em cada 10 aceitam. Para quem eu ligo?\"",
