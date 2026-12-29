@@ -121,6 +121,15 @@ def fashion_mnist():
     return bruto[:, 1:].reshape(-1, 14, 14) / 16.0, bruto[:, 0].astype(int)
 
 
+def pretrained_body():
+    """Os pesos da CNN pequena pré-treinada nos dígitos 0 a 4: [W1 (8, 1, 3, 3), b1 (8, 1, 1), W2 (16, 8, 3, 3), b2 (16, 1, 1)]."""
+    out = []
+    for l in _ARQUIVOS["pretreino.txt"].strip().split("\n"):
+        forma, *v = l.split()
+        out.append(np.array(v, dtype=float).reshape([int(n) for n in forma.split("x")]))
+    return out
+
+
 def breast_cancer():
     """(X, y, names): 569 exames, 30 medidas cada (UCI, CC BY 4.0). y = 1 quando o tumor é maligno."""
     m = np.array([[float(v) for v in l.split(",")] for l in _ARQUIVOS["mama.txt"].split()])
@@ -182,7 +191,7 @@ def _rodar(pedido):
     saida = _Saida()
     ns = {"__name__": "__main__", "np": np, "plotar": plotar, "plot": plot, "fronteira": fronteira, "boundary": boundary,
           "imagem": imagem, "image": image, "digitos": digitos, "digits": digits,
-          "fashion_mnist": fashion_mnist, "FASHION": FASHION, "breast_cancer": breast_cancer, "telco_churn": telco_churn, "kddcup": kddcup}
+          "fashion_mnist": fashion_mnist, "FASHION": FASHION, "pretrained_body": pretrained_body, "breast_cancer": breast_cancer, "telco_churn": telco_churn, "kddcup": kddcup}
     r = {"ok": True, "erro": None, "verifica": None}
     with contextlib.redirect_stdout(saida), contextlib.redirect_stderr(io.StringIO()), warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")

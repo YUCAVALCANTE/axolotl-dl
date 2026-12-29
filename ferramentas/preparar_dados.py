@@ -9,6 +9,8 @@ Fontes e licenças (também no README e na aba "Para ir além" de cada oficina):
   mama.txt     Breast Cancer Wisconsin (Diagnostic), Wolberg, Street e Mangasarian, UCI, CC BY 4.0
                (cópia distribuída pelo scikit-learn: sklearn/datasets/data/breast_cancer.csv)
   churn.txt    Telco Customer Churn, dados de exemplo da IBM, Apache-2.0. github.com/IBM/telco-customer-churn-on-icp4d
+  pretreino.txt  pesos de uma CNN pequena pré-treinada nos dígitos 0 a 4 (com deslocamentos), para a oficina de transferência.
+               Gerado aqui mesmo, a partir de digitos.txt (UCI, CC BY 4.0), com o synapse: python3 ferramentas/preparar_dados.py --pretreino
   kdd.txt      KDD Cup 1999 Data (arquivo de 10%), Stolfo et al., UCI, CC BY 4.0. O arquivo baixado precisa ter o
                mesmo SHA-256 que o scikit-learn publica para a cópia do original da UCI (sklearn/datasets/_kddcup99.py).
 """
@@ -101,7 +103,36 @@ def kdd(pasta):
     return ",".join(KDD_NOMES) + "\n" + "\n".join(corpo) + "\n"
 
 
+def pretreino():
+    """A "rede pronta para baixar" da oficina de transferência: conv 1→8, conv 8→16, max pool; treinada nos dígitos 0 a 4."""
+    sys.path.insert(0, str(RAIZ / "js" / "python"))
+    import preludio
+    from synapse import Tensor, param, AdamW, cross_entropy, conv2d, max_pool2d
+    preludio._ARQUIVOS["digitos.txt"] = (SAIDA / "digitos.txt").read_text(encoding="utf-8")
+    X, y = preludio.digitos()
+    o = np.random.default_rng(0).permutation(len(X))
+    X, y = X[o][:, None], y[o]
+    X, y = X[y < 5], y[y < 5]
+    r = np.random.default_rng(5)
+    P = np.pad(X, ((0, 0), (0, 0), (1, 1), (1, 1)))
+    desloca = lambda: np.stack([P[i, :, a:a + 8, b:b + 8] for i, (a, b) in enumerate(r.integers(0, 3, (len(X), 2)))])
+    Xa, ya = np.concatenate([X] + [desloca() for _ in range(3)]), np.tile(y, 4)
+    g = np.random.default_rng(0)
+    w = [param((8, 1, 3, 3), rng=g), Tensor(np.zeros((8, 1, 1)), True), param((16, 8, 3, 3), rng=g), Tensor(np.zeros((16, 1, 1)), True), param((64, 5), .05, g), Tensor(np.zeros(5), True)]
+    corpo = lambda x: max_pool2d((conv2d((conv2d(Tensor(x), w[0]) + w[1]).relu(), w[2]) + w[3]).relu(), 2).reshape(len(x), -1)
+    opt = AdamW(w, lr=.01, weight_decay=.01)
+    for _ in range(4):
+        q = g.permutation(len(Xa))
+        for i in range(0, len(Xa), 32):
+            j = q[i:i + 32]
+            l = cross_entropy(corpo(Xa[j]) @ w[4] + w[5], ya[j]); opt.zero_grad(); l.backward(); opt.step()
+    return "".join("x".join(map(str, t.data.shape)) + " " + " ".join(f"{v:.5g}" for v in t.data.ravel()) + "\n" for t in w[:4])
+
+
 if __name__ == "__main__":
+    if "--pretreino" in sys.argv:
+        (SAIDA / "pretreino.txt").write_text(pretreino(), encoding="utf-8")
+        sys.exit(print("pretreino.txt gravado"))
     pasta = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     for nome, f in (("fashion", fashion), ("mama", mama), ("churn", churn), ("kdd", kdd)):
         txt = f(pasta)
