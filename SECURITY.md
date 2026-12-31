@@ -4,7 +4,7 @@ Encontrou uma falha? Não abra uma issue pública. Use **Security → Report a v
 
 ## O que o jogo faz para se proteger
 
-- **Conta opcional.** Sem conta, o progresso fica só no navegador (localStorage) e nada de login é carregado. Com conta (Google, GitHub ou Microsoft, pelo Supabase com PKCE), cada pessoa só lê e grava a própria linha em `progresso_dl` (RLS). Apagar a conta apaga tudo (`apagar_minha_conta`).
+- **Conta a partir da segunda missão.** Sem conta, o progresso fica só no navegador (localStorage) e nada de login é carregado. Com conta (Google, GitHub ou Microsoft, pelo Supabase com PKCE), cada pessoa só lê e grava a própria linha em `progresso_dl` (RLS). Apagar a conta apaga tudo (`apagar_minha_conta`).
 - **Certificado conferido no servidor**: o código é emitido por uma função do banco que lê o progresso salvo; o navegador não grava na tabela de certificados.
 - **Métricas anônimas**: só eventos (missão aberta, etapa concluída), nunca o que a pessoa digita.
 - **Content Security Policy** em todas as páginas: nenhum script ou estilo inline, tudo servido do próprio site; conexões só com o Supabase e o contador GoatCounter.

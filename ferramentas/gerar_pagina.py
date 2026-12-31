@@ -8,7 +8,7 @@ OFICINAS = json.loads((RAIZ / "conteudo" / "oficinas" / "indice.json").read_text
 e = lambda s: html.escape(str(s), quote=False)
 URL = "https://yucavalcante.com/axolotl-dl/"
 DESC = ("Jogue o Axolotl.dl: aprenda deep learning do zero, de graça, consertando uma rede neural de vidro no laboratório Synapse: "
-        "tensores, neurônio, gradiente, backpropagation, CNN, LSTM, embeddings, atenção e transformers, treinando redes de verdade no navegador. Sem instalar nada e sem conta.")
+        "tensores, neurônio, gradiente, backpropagation, CNN, LSTM, embeddings, atenção e transformers, treinando redes de verdade no navegador. Sem instalar nada e com a primeira missão sem conta.")
 ld = {"@context": "https://schema.org", "@type": "Course", "name": "Axolotl.dl · Curso de deep learning grátis",
       "description": "Deep learning do zero, jogando: tensores, perceptron e ativações, propagação e perda, gradiente e backpropagation, otimização, redes densas, regularização, convolução, transferência, RNN e LSTM, embeddings, atenção, transformers, autoencoders e difusão, avaliação e eficiência. Gratuito, em português e inglês.",
       "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True, "url": URL, "image": URL + "img/og.jpg",

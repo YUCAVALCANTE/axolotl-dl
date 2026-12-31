@@ -11,7 +11,7 @@ No laboratório Synapse, uma rede de módulos adaptativos parou de aprender. Com
 
 ## O jogo
 
-Deep learning do zero, em português e inglês, sem instalar nada e sem conta.
+Deep learning do zero, em português e inglês, sem instalar nada e com a primeira missão sem conta.
 
 - **18 mundos em 4 atos** (Descobrir, Fundamentar, Investigar, Entregar). Cada mundo é um neurônio de vidro na rede do laboratório, que acende quando você o conclui: tensores, neurônio, forward, gradiente, backprop, otimização, camadas densas, generalização, convolução, visão, sequências, embeddings, atenção, transformers, modelos generativos, avaliação, eficiência e o projeto final.
 - **34 missões**, cada uma um caso com abertura, etapas, um caso novo para transferir a ideia e a regra que vai para o diário. Os 4 desafios de ato fecham cada camada da rede.
@@ -21,7 +21,7 @@ Deep learning do zero, em português e inglês, sem instalar nada e sem conta.
 - **Nível avançado, a bancada do maçarico**: 21 oficinas de código em Python que rodam no navegador (Pyodide + NumPy), com 111 etapas, 85 delas de código. A pessoa escreve entropia cruzada estável, um autograd, SGD com momento, Adam e AdamW, uma MLP, convolução, RNN e GRU, atenção com máscara e cache, um mini-GPT com tokenizador BPE, um modelo de difusão, quantização, poda e LoRA, conta os parâmetros e as operações da AlexNet, da VGG e da ResNet, faz data augmentation e transfer learning, autoencoders subcompletos, esparsos, denoising, contrativos e empilhados, e três casos reais (câncer de mama, churn e detecção de intrusão), conserta treinos quebrados e executa o projeto final. Cada oficina abre quando o mundo dela é concluído e termina com uma função em branco. É um extra: fica num campo à parte (`avancado`) e não muda missões, projeto nem certificado. As 34 missões + 21 oficinas de código formam o curso inteiro.
 - **Caderno de PyTorch** para o Colab (`cadernos/do-numpy-ao-pytorch.ipynb`), ligado à oficina "Do NumPy ao PyTorch".
 - **Projeto final**: "Duas redes, uma comparação honesta", relatório com 7 decisões e nota mínima 70.
-- **Certificado com código** (sigla AXL), conferido pelo banco no servidor; conta opcional com Google, GitHub ou Microsoft.
+- **Certificado com código** (sigla AXL), conferido pelo banco no servidor; conta com Google, GitHub ou Microsoft.
 - Arte em **vidro de maçarico num aquário sob luz negra**: o vidro comum quase some, o vidro reagente acende. Axolote leucístico (Axolotl), peixe-zebra (Téo, aprendiz) e água-viva-de-água-doce (Profa. Hana, mentora).
 
 ## Como mexer
@@ -44,7 +44,7 @@ node testes/laboratorio.mjs                           # os 6 laboratórios: inic
 pip install numpy==2.0.2 && python3 testes/oficinas.py   # as 21 oficinas: soluções passam, enganos e esboços não, cada treino em até 3 s
 node testes/jogo.mjs http://localhost:8765/          # joga as 34 missões, projeto, certificado, revisão, inglês e celular
 node testes/bancada.mjs http://localhost:8765/       # joga as 21 oficinas com o Python no navegador (baixa o Pyodide do jsDelivr)
-node testes/conta.mjs http://localhost:8765/         # conta opcional com o Supabase simulado
+node testes/conta.mjs http://localhost:8765/         # conta com o Supabase simulado
 node testes/acessibilidade.mjs http://localhost:8765/ # axe WCAG 2.2 AA em todas as telas, 3 larguras
 ```
 
