@@ -1093,3 +1093,7 @@ a.peca-in:hover img, a.peca-in:focus-visible img { transform: translateY(-5px) r
   .palco.palco-oficina.com-forno { padding-bottom: 170px; }
   .lado-base.calado { display: none; }
 }
+
+/* janela de entrar: ícone do tamanho do texto */
+.marca-prov { width: 22px; height: 22px; flex: none; }
+.provedores .btn { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; }
