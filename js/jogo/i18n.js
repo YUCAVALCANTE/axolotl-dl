@@ -45,7 +45,7 @@ const T = {
     quemAxolotl: 'Axolotl, guia do laboratório', quemTeo: 'Téo, aprendiz', quemHana: 'Profa. Hana, pesquisadora',
     rodape: 'Axolotl.dl faz parte da Code Fauna. Gratuito e open source.', privacidade: 'Privacidade', termosUso: 'Termos de uso', ementa: 'Ementa', codigo: 'Código no GitHub',
     erroCarregar: 'Não deu para abrir o jogo. Tente atualizar a página.', semArmazenamento: 'Este navegador não deixa guardar o progresso. Dá para jogar, mas ele some ao fechar.',
-    nivelNome1: 'Larva', nivelNome2: 'Neurônio aceso', nivelNome3: 'Camada escondida', nivelNome4: 'Rede funda', nivelNome5: 'Treinador de redes', nivelNome6: 'Arquiteto de modelos', nivelNome7: 'Mestre do Synapse',
+    nivelNome1: 'Larva', nivelNome2: 'Neurônio aceso', nivelNome3: 'Camada escondida', nivelNome4: 'Rede funda', nivelNome5: 'Treinador de redes', nivelNome6: 'Arquiteto de modelos', nivelNome7: 'Mestre do Synapse', nivelNome8: 'Domador de gradientes', nivelNome9: 'Voz da atenção', nivelNome10: 'Lenda do Synapse',
   },
   en: {
     titulo: 'Free deep learning course, as a game · Axolotl.dl',
@@ -74,7 +74,7 @@ const T = {
     quemAxolotl: 'Axolotl, lab guide', quemTeo: 'Téo, apprentice', quemHana: 'Prof. Hana, researcher',
     rodape: 'Axolotl.dl is part of Code Fauna. Free and open source.', privacidade: 'Privacy', termosUso: 'Terms of use', ementa: 'Syllabus', codigo: 'Code on GitHub',
     erroCarregar: 'Could not open the game. Try reloading the page.', semArmazenamento: 'This browser won\'t let us save progress. You can play, but it is lost when you close it.',
-    nivelNome1: 'Larva', nivelNome2: 'Lit neuron', nivelNome3: 'Hidden layer', nivelNome4: 'Deep network', nivelNome5: 'Network trainer', nivelNome6: 'Model architect', nivelNome7: 'Synapse master',
+    nivelNome1: 'Larva', nivelNome2: 'Lit neuron', nivelNome3: 'Hidden layer', nivelNome4: 'Deep network', nivelNome5: 'Network trainer', nivelNome6: 'Model architect', nivelNome7: 'Synapse master', nivelNome8: 'Gradient tamer', nivelNome9: 'Voice of attention', nivelNome10: 'Synapse legend',
   },
 };
 
