@@ -1,5 +1,6 @@
 // Axolotl.dl: abertura do jogo, rotas e telas do laboratório (início, mapa da rede, mundo, diário, contas de vidro).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/oficina[/ID]  #/diario  #/conquistas  #/certificado
+import { nomeDoMundo } from './nomes.js';
 import { t, tx, L, getLang, setLang, idiomaInicial } from './i18n.js';
 import { h, s, rico, anunciar, limpar, retrato } from './ui.js';
 import * as E from './estado.js';
@@ -180,7 +181,7 @@ function ladoInicial(ai) {
 function conteudoNeuronio(num, nome, tema, esfera, faixas, oculto) {
   return [
     h('span', { class: 'nr-esfera', 'aria-hidden': 'true' }, h('img', { src: `img/esfera-${esfera}.webp`, alt: '', width: 96, height: 96, loading: 'lazy' }), h('span', { class: 'nr-num' }, String(num).padStart(2, '0'))),
-    h('span', { class: 'nr-tx' }, h('span', { class: 'nr-nome', lang: 'en' }, nome), h('span', { class: 'nr-tema' }, tema),
+    h('span', { class: 'nr-tx' }, h('span', { class: 'nr-nome' }, nome), h('span', { class: 'nr-tema' }, tema),
       faixas ? h('span', { class: 'nr-faixas', 'aria-hidden': 'true' }, faixas) : null),
     oculto ? h('span', { class: 'visualmente-oculto' }, `. ${oculto}`) : null];
 }
@@ -190,7 +191,7 @@ function neuronio(m, cor) {
   const f = feitasNoMundo(m), n = m.missoes.length;
   const esfera = lib ? cor : 'apagada';
   const faixas = m.missoes.map(id => h('i', { class: situacao(C, id) === 'concluida' ? 'cheia' : '' }));
-  const conteudo = conteudoNeuronio(m.numero, m.nome, tx(m.tema), esfera, faixas, lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: m.numero - 1 }));
+  const conteudo = conteudoNeuronio(m.numero, nomeDoMundo(m.nome), tx(m.tema), esfera, faixas, lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: m.numero - 1 }));
   return h('li', { class: `neuronio cor-${cor}${lib ? '' : ' travado'}${f === n ? ' completo' : f ? ' meio' : ''}`, 'data-mundo': m.numero },
     lib ? h('a', { href: `#/mundo/${m.numero}` }, conteudo) : h('span', { class: 'neuronio-in', 'aria-disabled': 'true' }, conteudo));
 }
@@ -264,7 +265,7 @@ function telaMundo(n) {
         h('span', { class: 'mundo-esfera', 'aria-hidden': 'true' }, h('img', { src: `img/esfera-${cor}.webp`, alt: '', width: 96, height: 96 }), icone(m.icone)),
         h('div', { class: 'mundo-tit' },
           h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(ato.nome)} · ${t('mundo', { n: m.numero })}`),
-          h('h1', { tabindex: '-1' }, h('span', { lang: 'en' }, m.nome), h('small', {}, tx(m.tema))),
+          h('h1', { tabindex: '-1' }, nomeDoMundo(m.nome), h('small', {}, tx(m.tema))),
           rico(m.missao, 'p', { class: 'lead' }))),
       h('section', { class: 'mundo-missoes', 'aria-labelledby': 'sum-t' },
         h('h2', { id: 'sum-t', class: 'visualmente-oculto' }, t('sumario')),
@@ -298,7 +299,7 @@ function telaDiario() {
       h('p', { class: 'sub' }, L('Cada missão concluída grava a sua regra numa placa de vidro, pendurada na esfera do mundo.', 'Each mission you complete engraves its rule on a glass plate, hanging from the world\'s sphere.')),
       feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: `placa cor-${COR_ATO[m.ato - 1]}` },
         h('span', { class: 'placa-esfera', 'aria-hidden': 'true' }, h('img', { src: `img/esfera-${COR_ATO[m.ato - 1]}.webp`, alt: '', width: 96, height: 96, loading: 'lazy' })),
-        h('h2', {}, h('span', { class: 'placa-n' }, String(m.numero).padStart(2, '0')), ' ', h('span', { lang: 'en' }, m.nome), h('small', {}, tx(m.tema))),
+        h('h2', {}, h('span', { class: 'placa-n' }, String(m.numero).padStart(2, '0')), ' ', nomeDoMundo(m.nome), h('small', {}, tx(m.tema))),
         h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span')))))))
         : h('div', { class: 'vazio placa' }, h('img', { src: 'img/retrato-axolotl.webp', alt: '', width: 72, height: 72 }),
           h('p', {}, L('O diário ainda está vazio. Cada missão concluída deixa aqui a sua regra.', 'The journal is still empty. Each mission you complete leaves its rule here.')))),
