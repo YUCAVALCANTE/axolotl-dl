@@ -1116,3 +1116,10 @@ a.peca-in:hover img, a.peca-in:focus-visible img { transform: translateY(-5px) r
   .casa-faixa > .placar { grid-column: 1 / -1; margin-top: 20px; align-self: stretch; }
 }
 @media (max-width: 760px) { .cena-in { aspect-ratio: auto; height: clamp(150px, calc(100svh - 610px), 74vw); } }
+
+/* o Axolotl vai de um mundo para o outro no mapa; clicar no bicho faz ele falar */
+.axolotl-vivo { cursor: pointer; }
+.neuronio { position: relative; }
+.marco-anda { position: absolute; z-index: 5; pointer-events: none; left: 50%; margin-left: -118px; top: 14px; width: 84px; } .marco-anda img { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) { .marco-anda { margin-left: 30px; top: 24px; width: 62px; } }
+.axolotl-vivo.na-cena { pointer-events: auto; }
