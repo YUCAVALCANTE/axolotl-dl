@@ -76,6 +76,20 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 
   await p.reload(); await p.locator('.axolotl-vivo:visible').first().waitFor(); ok(await fala() === 0 && await acerta() === 0, 'a escolha fica guardada');
   ok(!p.erros.length, `sem erro na página ${p.erros}`);
 }
+// o bicho olha para a opção marcada, trabalha enquanto o código roda, e a conquista nova entra com o gesto do jogo
+{
+  const gestos = (p, id) => p.evaluate(id => document.getAnimations().filter(a => a.id === id).length, id);
+  const marca = p => p.evaluate(() => { const o = document.createElement('label'); o.innerHTML = '<input type="radio">'; document.querySelector('main').append(o); o.firstChild.click(); });
+  const nova = p => p.evaluate(async () => { const { avisoNovas, CONQUISTAS } = await import('./js/jogo/conquistas.js'); const el = avisoNovas(CONQUISTAS.slice(0, 2)); el.id = 'nova'; document.querySelector('main').append(el); return el.getAnimations({ subtree: true }).length; });
+  const p = await abrir(60000); await p.waitForTimeout(600); p.on('pageerror', e => ok(false, e.message));
+  await marca(p); ok(await gestos(p, 'olha') === 1, 'o bicho olha para a opção marcada');
+  await p.waitForTimeout(1300); ok(await gestos(p, 'olha') === 0, 'e volta ao normal');
+  const trabalha = await p.evaluate(async () => { const { trabalhando } = await import('./js/jogo/espera.js'); const conta = () => document.getAnimations().filter(a => a.id === 'trabalha').length; let fim; const r = trabalhando(new Promise(f => { fim = f; })); const durante = conta(); fim(7); return [durante, await r, await new Promise(f => setTimeout(() => f(conta()), 50))]; });
+  ok(String(trabalha) === '1,7,0', `trabalha enquanto o código roda e para quando ele responde (${trabalha})`);
+  ok(await nova(p) > 0, 'a conquista nova entra com o gesto dela'); await p.waitForTimeout(2200);
+  ok(await p.evaluate(() => document.getElementById('nova').getAnimations({ subtree: true }).every(a => a.playState === 'finished')), 'uma vez só');
+  const q = await abrir(60000, { reducedMotion: 'reduce' }); await marca(q); ok(await gestos(q, 'olha') === 0 && await nova(q) === 0, 'com movimento reduzido, nada se mexe');
+}
 await b.close();
 console.log(`${oks} conferências ok, ${falhas} falharam`);
 process.exit(falhas ? 1 : 0);
