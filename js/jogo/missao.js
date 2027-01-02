@@ -1,5 +1,6 @@
 // Axolotl.dl: uma missão inteira em tela focada.
 // Abertura (o caso e a ideia) → etapas → caso novo (transferência) → regra para o diário → resultado.
+import { aindaFechada } from './cuidados.js';
 import { nomeCurto } from './nomes.js';
 import { t, tx, L } from './i18n.js';
 import { h, rico, fala, anunciar, limpar } from './ui.js';
@@ -14,9 +15,12 @@ import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
 const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
 
+// Nas perguntas de resposta pronta, chutar até acertar não dá a marca máxima. Onde se monta, roda ou escreve, tentar faz parte e não conta.
+const RESPOSTA = ['escolha', 'multipla', 'classificar', 'ordenar', 'numero'];
+
 export function telaMissao(C, raiz, id) {
   const mi = C.missoes[id];
-  if (!mi || !liberada(C, id)) { location.hash = '#/'; return; }
+  if (!mi || !liberada(C, id)) { if (mi) aindaFechada(); location.replace('#/'); return; }
   const mundo = C.mundos[mi.mundo - 1];
   const posNoMundo = mundo.missoes.indexOf(id) + 1;
   const reg = E.missao(id);
@@ -107,7 +111,7 @@ export function telaMissao(C, raiz, id) {
     reagir(null);
     const x = montarExercicio(ex);
     const retorno = h('div', { class: 'retorno', hidden: true });
-    let pista = 0, demo = false, resolvido = false, certeza = null;
+    let chutes = 0, pista = 0, demo = false, resolvido = false, certeza = null;
     const npistas = (ex.pistas || []).length;
     const certezaEl = (!transf && indice === 0) ? h('fieldset', { class: 'certeza' }, h('legend', {}, t('certeza')),
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', {}, t(`certeza${n}`))); })) : null;
@@ -151,7 +155,7 @@ export function telaMissao(C, raiz, id) {
         // depois de acertar, a certeza fica marcada e travada; se a pessoa não escolheu, o bloco sai
         if (certezaEl) { if (certeza) certezaEl.querySelectorAll('input').forEach(i => { i.disabled = true; }); else certezaEl.hidden = true; }
         const primeira = transf ? !reg.transf : !reg.etapas[indice];
-        E.registrarEtapa(id, indice, { pista, demo, transf });
+        E.registrarEtapa(id, indice, { pista, demo, transf, erro: chutes });
         if (primeira) { const g = (transf ? XP_TRANSF : XP_ETAPA) / (demo ? 2 : 1); xpGanho += g; E.ganharXp(g); }
         retorno.className = 'retorno ok'; retorno.setAttribute('role', 'status');
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, t('certo')),
@@ -164,6 +168,7 @@ export function telaMissao(C, raiz, id) {
         mostrarRetorno(retorno);
         anunciar(`${t('certo')} ${retorno.textContent}`);
       } else {
+        if (RESPOSTA.includes(ex.tipo)) chutes++;
         if (r.porque || r.msg) E.registrarErro(id, r.detalhe || '');
         retorno.className = 'retorno nao'; retorno.setAttribute('role', 'alert');
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.quase ? t('quase') : t('ainda')),

@@ -1,5 +1,6 @@
 // Axolotl.dl: abertura do jogo, rotas e telas do laboratório (início, mapa da rede, mundo, diário, contas de vidro).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/oficina[/ID]  #/diario  #/conquistas  #/certificado
+import { aindaFechada } from './cuidados.js';
 import { nomeDoMundo } from './nomes.js';
 import { t, tx, L, getLang, setLang, idiomaInicial } from './i18n.js';
 import { h, s, rico, anunciar, limpar, retrato, cliqueSeparado } from './ui.js';
@@ -268,7 +269,7 @@ function fiosCelular(svg, palco, base) {
 // ---------- um mundo: a esfera aberta, pendurada no alto, com as missões penduradas nela como contas ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
-  if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
+  if (!m || !mundoLiberado(C, m)) { if (m) aindaFechada(); location.replace('#/'); return; }
   const ato = C.atos[m.ato - 1];
   const cor = COR_ATO[m.ato - 1];
   const vivo = axolotlVivo({ classe: 'no-mundo' });
